@@ -8,6 +8,8 @@ test("parses origins, records, multiline data, and comments", () => {
       "$TTL 3600",
       "@ IN SOA ns.example.test. hostmaster.example.test. (",
       "  2026112601 3600 600 604800 300 )",
+      "mail 300 IN MX (",
+      "  10 mx.example.test. )",
       "@ 300 IN NS ns.example.test.",
       "ns.example.test. IN NS ns.example.test.",
       "www 60 IN A 192.0.2.10 ; edge address",
@@ -26,6 +28,13 @@ test("parses origins, records, multiline data, and comments", () => {
       ttl: null,
       class: "IN",
       data: "ns.example.test. hostmaster.example.test. 2026112601 3600 600 604800 300",
+    },
+    {
+      name: "mail.example.test.",
+      type: "MX",
+      ttl: "300",
+      class: "IN",
+      data: "10 mx.example.test.",
     },
     { name: "example.test.", type: "NS", ttl: "300", class: "IN", data: "ns.example.test." },
     {

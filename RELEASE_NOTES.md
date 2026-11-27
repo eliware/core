@@ -24,6 +24,7 @@
 - Replace stale dashboard values with an unavailable state when a status request fails.
 - Reject malformed WireGuard dump rows and DNS zone records with unclosed parentheses.
 - Validate public dashboard hostnames and prevent status file write failures from interrupting deployments.
+- Preserve the owner from the first line of each multiline DNS record.
 
 ## 15.2.4 — 2026-11-20
 
