@@ -45,7 +45,7 @@ Install Core as a development dependency in each router configuration repository
 npm install --save-dev @eliware/core@latest
 ```
 
-Follow the [router installation guide](docs/router-installation.md) to prepare a router host.
+Follow the [router installation overview](docs/router-installation.md) to set up a router.
 
 ## Usage
 
@@ -68,7 +68,7 @@ Run the browser checks separately with `npm run screenshots` or `npm run lightho
 ## Troubleshooting
 
 Read the [CLI guide](docs/cli-application.md) for validation errors.
-Read the [installation guide](docs/router-installation.md) for host setup problems.
+Read the [host setup](docs/router-installation/host-preparation.md) and [network access](docs/router-installation/network-access.md) guides for setup help.
 Read the [web application guide](docs/web-application.md) for server and webhook problems.
 
 ## Security
@@ -83,7 +83,7 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 
 ## Operations
 
-Use the [router installation guide](docs/router-installation.md) to install services and configuration links.
+Use the [configuration](docs/router-installation/configuration.md) and [Core application](docs/router-installation/core-service.md) procedures to install managed applications and links.
 Read the [web application guide](docs/web-application.md) for dashboard and deployment operations.
 
 ## Commands

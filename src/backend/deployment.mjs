@@ -1,7 +1,7 @@
 import { execFile as nodeExecFile } from "node:child_process";
 import { promisify } from "node:util";
 import assembleDeploymentManager from "./deployment/manager.mjs";
-import recoverDeployment from "./deployment/recovery.mjs";
+import recoverDeployment from "./deployment/recovery-unit.mjs";
 import acquireDeploymentLock from "./deployment/lock.mjs";
 import loadServiceCatalog from "../service-catalog/load.mjs";
 import readCoreVersion from "./deployment/core/version.mjs";

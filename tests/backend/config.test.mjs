@@ -10,16 +10,13 @@ jest.unstable_mockModule("../../src/backend/config/application.mjs", () => ({
 }));
 const { default: loadApplicationConfig } = await import("../../src/backend/config.mjs");
 
-test("coordinates environment mapping and settings validation", () => {
-  const environment = { PORT: "8080" };
-  const values = { port: "8080" };
-  const settings = { tcpEndpoint: 8080 };
-  loadApplicationEnvironment.mockReturnValue(values);
-  loadApplicationSettings.mockReturnValue(settings);
+test("propagates validation errors from application settings", () => {
+  loadApplicationEnvironment.mockReturnValue({ port: "8080" });
+  loadApplicationSettings.mockImplementation(() => {
+    throw new Error("Invalid application settings.");
+  });
 
-  expect(loadApplicationConfig({ environment })).toBe(settings);
-  expect(loadApplicationEnvironment).toHaveBeenCalledWith(environment);
-  expect(loadApplicationSettings).toHaveBeenCalledWith(values);
+  expect(() => loadApplicationConfig({ environment: {} })).toThrow("Invalid application settings.");
   loadApplicationEnvironment.mockReset();
   loadApplicationSettings.mockReset();
 });
