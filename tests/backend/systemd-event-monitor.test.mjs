@@ -265,23 +265,3 @@ test("force-stops journal children that ignore SIGTERM", async () => {
   await failedStop;
   expect(failedLog.warn).toHaveBeenCalledWith("Systemd event stream could not be force-stopped");
 });
-
-test("logs when an event callback fails", async () => {
-  const child = childProcess();
-  const log = { warn: jest.fn() };
-  const monitor = createSystemdEventMonitor({
-    units: ["named.service"],
-    spawn: () => child,
-    log,
-    onEvent: async () => {
-      throw new Error("callback failed");
-    },
-  });
-  monitor.start();
-  child.stdout.write(
-    `${JSON.stringify({ UNIT: "named.service", MESSAGE: "Stopped Name Server." })}\n`,
-  );
-  for (let index = 0; index < 12; index += 1) await Promise.resolve();
-  expect(log.warn).toHaveBeenCalledWith("Systemd event handling failed for named.service");
-  await monitor.stop();
-});

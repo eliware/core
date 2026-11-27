@@ -103,21 +103,18 @@ test("does not overlap status requests", async () => {
   await flushStatusRequest();
 });
 
-test("reports failed requests and tolerates a missing status label", async () => {
+test("refreshes status without a stale banner", async () => {
   const document = dashboardDocument();
-  delete document.elements["[data-status]"];
-  renderHome(document, {
-    fetcher: async () => ({ ok: false }),
-    setIntervalFn: () => undefined,
-  });
-  await flushStatusRequest();
+  delete document.elements["[data-stale-banner]"];
   renderHome(document, {
     fetcher: async () => ({ ok: true, json: async () => ({}) }),
     setIntervalFn: () => undefined,
-    now: () => new Date("invalid"),
   });
   await flushStatusRequest();
-  document.elements["[data-status]"] = element();
+});
+
+test("shows an unavailable update time for an invalid clock value", async () => {
+  const document = dashboardDocument();
   renderHome(document, {
     fetcher: async () => ({ ok: true, json: async () => ({}) }),
     setIntervalFn: () => undefined,
@@ -127,9 +124,9 @@ test("reports failed requests and tolerates a missing status label", async () =>
   expect(document.elements["[data-status]"].textContent).toBe("Updated —");
 });
 
-test("refreshes status without a stale banner", async () => {
+test("refreshes the dashboard without a status label", async () => {
   const document = dashboardDocument();
-  delete document.elements["[data-stale-banner]"];
+  delete document.elements["[data-status]"];
   renderHome(document, {
     fetcher: async () => ({ ok: true, json: async () => ({}) }),
     setIntervalFn: () => undefined,

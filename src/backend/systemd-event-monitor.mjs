@@ -1,8 +1,7 @@
 import { spawn as nodeSpawn } from "node:child_process";
-import { AsyncLocalStorage } from "node:async_hooks";
 import { createInterface } from "node:readline";
 import createSystemdEventTransitions from "./systemd/event/transitions.mjs";
-const deliveryContext = new AsyncLocalStorage();
+import createSystemdEventDelivery from "./systemd-event-monitor/delivery.mjs";
 
 export default function createSystemdEventMonitor({
   units = [],
@@ -18,30 +17,17 @@ export default function createSystemdEventMonitor({
 } = {}) {
   const uniqueUnits = [...new Set(units)];
   const transitionJournalLine = createSystemdEventTransitions(uniqueUnits, now);
+  const eventDelivery = createSystemdEventDelivery({ onEvent, log });
   let child;
   let reader;
   let childExit = Promise.resolve();
   let childExited = true;
   let stopped = true;
   let restartTimer;
-  let deliveryQueue = Promise.resolve();
 
   function handleLine(line) {
     const event = transitionJournalLine(line);
-    if (event) void deliver(event);
-  }
-
-  function deliver(event) {
-    const previousDelivery = deliveryQueue;
-    const currentDelivery = previousDelivery.then(async () => {
-      try {
-        await deliveryContext.run(true, () => onEvent(event));
-      } catch {
-        log.warn(`Systemd event handling failed for ${event.name}`);
-      }
-    });
-    deliveryQueue = currentDelivery;
-    return currentDelivery;
+    if (event) void eventDelivery.deliver(event);
   }
 
   function scheduleRestart(message, failedChild) {
@@ -122,7 +108,7 @@ export default function createSystemdEventMonitor({
         }
       }
     }
-    if (deliveryContext.getStore() !== true) await deliveryQueue;
+    await eventDelivery.wait();
   }
 
   return { start, stop };

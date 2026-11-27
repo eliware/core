@@ -18,6 +18,30 @@ test("shows retry text when the status endpoint fails", async () => {
   expect(status.textContent).toContain("unavailable");
 });
 
+test("marks the stale status as unavailable after a failed request", async () => {
+  const status = {};
+  const banner = {};
+  const stateDot = { dataset: {} };
+  const document = {
+    querySelector: (selector) =>
+      ({
+        "[data-status]": status,
+        "[data-health-list]": {},
+        "[data-stale-banner]": banner,
+        "[data-state-dot]": stateDot,
+      })[selector] ?? null,
+  };
+  renderHome(document, {
+    fetcher: async () => ({ ok: false }),
+    setIntervalFn: () => undefined,
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(status.textContent).toContain("unavailable");
+  expect(banner.hidden).toBe(false);
+  expect(stateDot.dataset.state).toBe("unavailable");
+});
+
 test("reports when documents do not have the dashboard", () => {
   const status = {};
   const document = { querySelector: (selector) => (selector === "[data-status]" ? status : null) };

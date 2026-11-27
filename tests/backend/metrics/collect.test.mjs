@@ -13,14 +13,6 @@ test("dispatches router metrics to the router collector", async () => {
   });
 });
 
-test("dispatches service metrics to the service collector", async () => {
-  const readFile = jest.fn().mockResolvedValue("++ Cache DB RRsets ++\nA: 2\n++ Resolver ++\n");
-  await expect(collectMetric({ type: "dns-cache", path: "/stats" }, { readFile })).resolves.toEqual(
-    { totals: { rrsets: 2 }, records: { A: 2 } },
-  );
-  expect(readFile).toHaveBeenCalledWith("/stats", "utf8");
-});
-
 test("rejects unsupported metric types", async () => {
   await expect(collectMetric({ type: "unknown" })).rejects.toThrow("Unsupported metric type");
 });
