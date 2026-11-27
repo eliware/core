@@ -1,4 +1,4 @@
-export const apiExampleSchema = {
+const apiExampleSchema = {
   params: {
     type: "object",
     properties: {
@@ -23,17 +23,6 @@ export const apiExampleSchema = {
     required: ["name"],
     additionalProperties: false,
   },
-  response: {
-    200: {
-      type: "object",
-      properties: {
-        id: { type: "string" },
-        name: { type: "string" },
-        description: { type: "string" },
-        source: { type: "string" },
-      },
-      required: ["id", "name"],
-      additionalProperties: false,
-    },
-  },
 };
+
+export { apiExampleSchema };
