@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import validatePackageMetadata from "../../src/preflight/package-metadata.mjs";
+import validatePackageMetadata from "../../../src/preflight/package/metadata.mjs";
 
 const packageJson = { name: "@eliware/core1", version: "15.2.0" };
 const lock = {

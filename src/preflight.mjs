@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import listRepositoryFiles from "./repo-files.mjs";
 import parseConfigFile from "./config-parser.mjs";
 import validateConfigFiles from "./preflight-config.mjs";
-import validatePackageMetadata from "./preflight/package-metadata.mjs";
+import checkPackageMetadata from "./preflight/package/metadata-check.mjs";
 import isParseableConfig from "./preflight/config-files.mjs";
 import validateRepositoryCatalog from "./preflight/catalog.mjs";
 import checkJavaScriptSyntax from "./preflight/javascript-syntax.mjs";
@@ -48,7 +48,7 @@ export default async function preflight(
     }
   }
 
-  errors.push(...validatePackageMetadata(packageJson, inventory.files, root, readFile));
+  errors.push(...checkPackageMetadata(packageJson, inventory.files, root, readFile));
 
   const format = checkRepositoryFormatting(root, { run, platform });
   if (!format.ok) errors.push("FAIL repository formatting check.");
