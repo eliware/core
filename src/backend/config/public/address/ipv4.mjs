@@ -10,11 +10,9 @@ export default function isPublicIpv4(host) {
     (first === 192 &&
       second === 0 &&
       (third === 2 || (third === 0 && fourth !== 9 && fourth !== 10))) ||
-    second === 168 ||
-    (second === 88 && third === 99) ||
-    (first === 198 &&
-      (second === 18 || second === 19 || (second === 51 && host.split(".")[2] === "100"))) ||
-    (first === 203 && second === 0 && host.split(".")[2] === "113") ||
+    (first === 192 && (second === 168 || (second === 88 && third === 99))) ||
+    (first === 198 && (second === 18 || second === 19 || (second === 51 && third === 100))) ||
+    (first === 203 && second === 0 && third === 113) ||
     first >= 224
   );
 }

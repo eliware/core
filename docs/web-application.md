@@ -346,7 +346,7 @@ npm test
 ```
 
 `npm test` runs the configured `eliware-test` checks for this repository.
-The checks include tests, lint, formatting, dependency audits, package rules, and the browser build.
+The checks include tests, lint, formatting, dependency audits, and package rules.
 Run `npm run build` to build browser assets directly.
 Run focused tests by passing one or more test file paths:
 

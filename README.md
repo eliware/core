@@ -61,7 +61,7 @@ Read [AGENTS.md](AGENTS.md), the [documentation index](docs/README.md), and the 
 
 ## Testing
 
-Run `npm test` for aggregate checks with the browser build.
+Run `npm test` for the aggregate repository checks.
 Run `npm run build` to build browser bundles directly.
 Run the browser checks separately with `npm run screenshots` or `npm run lighthouse`.
 
