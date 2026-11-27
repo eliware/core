@@ -15,3 +15,10 @@ test("validates secure peer settings and uses the default polling interval", () 
     peerPollIntervalMs: 45_000,
   });
 });
+
+test.each([
+  [{ peerUrl: "https://router-b.example/api/peer/status" }, "CORE_PEER_TOKEN is required"],
+  [{ peerToken: "local-secret" }, "CORE_PEER_URL is required"],
+])("requires peer URLs and tokens together", (settings, message) => {
+  expect(() => parsePeerSettings(settings)).toThrow(message);
+});

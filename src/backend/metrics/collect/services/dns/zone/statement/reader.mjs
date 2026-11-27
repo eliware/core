@@ -1,18 +1,5 @@
 import removeDnsZoneComment from "../comment.mjs";
-
-function parenthesisDelta(line) {
-  let quoted = false;
-  let escaped = false;
-  let delta = 0;
-  for (const character of line) {
-    if (escaped) escaped = false;
-    else if (character === "\\") escaped = true;
-    else if (character === '"') quoted = !quoted;
-    else if (!quoted && character === "(") delta += 1;
-    else if (!quoted && character === ")") delta -= 1;
-  }
-  return delta;
-}
+import getParenthesisDelta from "./parenthesis-delta.mjs";
 
 export default function readDnsZoneStatements(contents) {
   let statement = "";
@@ -24,7 +11,7 @@ export default function readDnsZoneStatements(contents) {
     if (!cleanLine.trim()) continue;
     if (!statement) firstSourceLine = sourceLine;
     statement += `${statement ? " " : ""}${cleanLine.trim()}`;
-    depth += parenthesisDelta(cleanLine);
+    depth += getParenthesisDelta(cleanLine);
     if (depth > 0) continue;
     statements.push({ line: statement, sourceLine: firstSourceLine });
     statement = "";
