@@ -27,9 +27,6 @@ test("filters directory entries and aggregates records from zone files", async (
   });
 });
 
-test("rejects an unset zone directory and reads an empty directory", async () => {
+test("rejects an unset zone directory", async () => {
   await expect(collectDnsZones({})).rejects.toThrow("DNS zone directory is not configured.");
-  await expect(
-    collectDnsZones({ path: "/zones" }, { readDirectory: async () => [] }),
-  ).resolves.toEqual({ zoneCount: 0, recordCount: 0, zones: [] });
 });

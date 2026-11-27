@@ -1,4 +1,4 @@
-import parseDnsZoneRecord from "./record-parser.mjs";
+import parseDnsZoneRecord from "./record/parser.mjs";
 import readDnsZoneStatements from "./statements.mjs";
 
 export default function parseDnsZoneRecords(contents, fileName) {

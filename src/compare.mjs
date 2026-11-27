@@ -5,6 +5,7 @@ import compareInventories from "./pair/inventory.mjs";
 import normalizePairFile from "./pair/normalize.mjs";
 import validatePair from "./pair/rules.mjs";
 import loadRepository from "./pair/repository.mjs";
+import formatPairReport from "./pair/report.mjs";
 
 export default function compareRepositories(
   root,
@@ -34,15 +35,13 @@ export default function compareRepositories(
 
   const pair = validatePair(names[0], names[1], localFiles, partnerFiles);
   errors.push(...pair.errors);
-  if (!pair.nodes || pair.errors.length > 0) {
-    return {
-      ok: false,
-      lines: [
-        `FAIL configuration comparison (${errors.length} issues)`,
-        ...errors.map((error) => `FAIL ${error}`),
-      ],
-    };
-  }
+  if (!pair.nodes || pair.errors.length > 0)
+    return formatPairReport({
+      errors,
+      matchingPaths: inventory.matchingPaths,
+      variants: [],
+      pairValid: false,
+    });
   const variants = [];
   for (const file of inventory.matchingPaths) {
     const leftText = normalizePairFile(file, localFiles.get(file), pair.nodes?.get(names[0]));
@@ -56,16 +55,10 @@ export default function compareRepositories(
     }
   }
 
-  const lines = [
-    errors.length === 0
-      ? `PASS matching configuration inventory (${inventory.matchingPaths.length} files)`
-      : `FAIL configuration comparison (${errors.length} issues)`,
-    ...errors.map((error) => `FAIL ${error}`),
-  ];
-  if (errors.length === 0) {
-    lines.push("PASS reciprocal FRR, Kea, Keepalived, and conntrackd settings");
-    lines.push(`PASS expected HA differences (${variants.length} files)`);
-    lines.push(`HA-specific files (${variants.length}): ${variants.join(", ")}`);
-  }
-  return { ok: errors.length === 0, lines };
+  return formatPairReport({
+    errors,
+    matchingPaths: inventory.matchingPaths,
+    variants,
+    pairValid: Boolean(pair.nodes),
+  });
 }

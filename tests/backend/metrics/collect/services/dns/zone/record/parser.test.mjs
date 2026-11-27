@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseDnsZoneRecord from "../../../../../../../src/backend/metrics/collect/services/dns/zone/record-parser.mjs";
+import parseDnsZoneRecord from "../../../../../../../../src/backend/metrics/collect/services/dns/zone/record/parser.mjs";
 
 test("parses owners, record types, TTL, class, and data", () => {
   expect(parseDnsZoneRecord("www 300 CH A 192.0.2.10", "www 300 CH A", "@", "example.")).toEqual({
