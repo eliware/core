@@ -22,7 +22,7 @@ test("signals Keepalived and reads its refreshed snapshot", async () => {
       { pidPath: "/pid", path: "/state" },
       {
         readFile: read,
-        readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         run,
         signalProcess,
         wait,
@@ -43,7 +43,7 @@ test("falls back to the snapshot when the signal command fails", async () => {
       { pidPath: "/pid", path: "/state" },
       {
         readFile: read,
-        readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         run: async () => {
           throw new Error("unsupported");
         },
@@ -61,7 +61,7 @@ test("uses the snapshot when an asynchronous signal adapter rejects", async () =
       { pidPath: "/pid", path: "/state" },
       {
         readFile: read,
-        readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         run: async () => ({ stdout: "36" }),
         signalProcess: async () => {
           throw new Error("signal adapter failed");
@@ -78,7 +78,7 @@ test("skips signaling when Keepalived reports an invalid signal", async () => {
     {
       readFile: async (path) =>
         path === "/pid" ? "5" : path === "/proc/5/comm" ? "keepalived" : state,
-      readlink: async () => "/usr/sbin/keepalived",
+      verifyProcess: async () => 5,
       run: async () => ({ stdout: "9999" }),
       signalProcess,
       wait: jest.fn(),
@@ -87,13 +87,13 @@ test("skips signaling when Keepalived reports an invalid signal", async () => {
   expect(signalProcess).not.toHaveBeenCalled();
 });
 
-test("uses the snapshot when reading the process ID fails", async () => {
-  const read = jest.fn(async (path) => {
-    if (path === "/pid") throw new Error("missing PID");
-    return state;
-  });
+test("uses the snapshot when process verification fails", async () => {
+  const read = jest.fn(async () => state);
   await expect(
-    collectVrrpSnapshot({ pidPath: "/pid", path: "/state" }, { readFile: read, run: jest.fn() }),
+    collectVrrpSnapshot(
+      { pidPath: "/pid", path: "/state" },
+      { readFile: read, verifyProcess: async () => null, run: jest.fn() },
+    ),
   ).resolves.toBe(state);
 });
 
@@ -102,12 +102,7 @@ test("runs the verified Keepalived executable through its proc entry", async () 
   await collectVrrpSnapshot(
     { pidPath: "/pid", path: "/state" },
     {
-      readFile: async (path) =>
-        path === "/pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : state,
-      readlink: async (path) => {
-        expect(path).toBe("/proc/1234/exe");
-        return "/usr/sbin/keepalived";
-      },
+      verifyProcess: async () => 1234,
       run,
       signalProcess: jest.fn(),
       wait: jest.fn(),

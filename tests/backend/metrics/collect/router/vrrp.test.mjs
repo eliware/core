@@ -25,6 +25,7 @@ test("collects VRRP state from Keepalived", async () => {
         run: jest.fn().mockResolvedValue({ stdout: "36\n" }),
         readFile,
         readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         signalProcess,
         vrrpDelayMs: 25,
         wait,
@@ -52,6 +53,7 @@ test("uses the configured VRRP snapshot when signaling is unavailable", async ()
         run: jest.fn().mockResolvedValue({ stdout: "36\n" }),
         readFile,
         readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         signalProcess: jest.fn(() => {
           throw new Error("permission denied");
         }),
@@ -78,6 +80,7 @@ test("uses the default VRRP snapshot delay", async () => {
               ? "keepalived"
               : '{"v1":[{"data":{"iname":"VI_LAN","state":2}}]}',
         readlink: async () => "/usr/sbin/keepalived",
+        verifyProcess: async () => 1234,
         signalProcess: jest.fn(),
         vrrpDelayMs: 0,
       },

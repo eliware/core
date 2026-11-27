@@ -1,4 +1,4 @@
-import removeDnsZoneComment from "./comment.mjs";
+import removeDnsZoneComment from "../comment.mjs";
 
 export default function readDnsZoneStatements(contents) {
   let statement = "";

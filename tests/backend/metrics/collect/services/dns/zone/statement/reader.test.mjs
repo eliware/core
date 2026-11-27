@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import readDnsZoneStatements from "../../../../../../../src/backend/metrics/collect/services/dns/zone/statement-reader.mjs";
+import readDnsZoneStatements from "../../../../../../../../src/backend/metrics/collect/services/dns/zone/statement/reader.mjs";
 
 test("joins continued records and keeps their final source line", () => {
   expect(
