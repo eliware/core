@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import isPublicIpv6 from "../../../../src/backend/config/public/ipv6.mjs";
+import isPublicIpv6 from "../../../../../src/backend/config/public/address/ipv6.mjs";
 
 test.each([
   "::",
