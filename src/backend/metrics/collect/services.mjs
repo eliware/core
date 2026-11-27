@@ -7,8 +7,8 @@ import collectLeases from "./services/leases.mjs";
 import collectDnsCache from "./services/dns/cache.mjs";
 import collectNtp from "./services/ntp.mjs";
 import collectDnsZones from "./services/dns/zones.mjs";
-import parseFirewallRules from "./services/firewall.mjs";
-import parseWireGuardDump from "./services/wireguard.mjs";
+import collectFirewall from "./services/firewall.mjs";
+import collectWireGuard from "./services/wireguard.mjs";
 
 const execFile = promisify(nodeExecFile);
 
@@ -33,13 +33,9 @@ export default function collectServiceMetric(metric, dependencies = {}) {
     case "ntp":
       return collectNtp(options);
     case "firewall":
-      return options
-        .run("iptables-save", ["-c"], { timeout: options.timeoutMs })
-        .then(({ stdout }) => parseFirewallRules(stdout));
+      return collectFirewall(options);
     case "wireguard-peers":
-      return options
-        .run("wg", ["show", "all", "dump"], { timeout: options.timeoutMs })
-        .then(({ stdout }) => parseWireGuardDump(stdout, options.now));
+      return collectWireGuard(options);
     default:
       return Promise.reject(new Error("Unsupported service metric type"));
   }

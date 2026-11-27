@@ -1,7 +1,8 @@
 import { readdir as nodeReadDirectory } from "node:fs/promises";
 import { readFile as nodeReadFile } from "node:fs/promises";
 import { join } from "node:path";
-import parseDnsZoneRecords from "./zone-parser.mjs";
+import parseDnsZoneRecords from "./zone/parser.mjs";
+import summarizeDnsZones from "./zone/summary.mjs";
 
 export default async function collectDnsZones(
   metric,
@@ -24,9 +25,5 @@ export default async function collectDnsZones(
       records: parsed.records,
     });
   }
-  return {
-    zoneCount: zones.length,
-    recordCount: zones.reduce((total, zone) => total + zone.recordCount, 0),
-    zones,
-  };
+  return summarizeDnsZones(zones);
 }
