@@ -1,3 +1,5 @@
+import parseHaproxyDirective from "./directive/parser.mjs";
+
 export default function parseHaproxy(file, text) {
   const errors = [];
   const sections = [];
@@ -11,7 +13,7 @@ export default function parseHaproxy(file, text) {
       current = { kind: heading[1], name: heading[2], line: index + 1, directives: [] };
     } else if (!current)
       errors.push(`FAIL ${file}:${index + 1}: setting appears before a section.`);
-    else current.directives.push({ value, line: index + 1 });
+    else current.directives.push(parseHaproxyDirective(value, index + 1));
   }
   if (current) sections.push(current);
   return { errors, sections };
