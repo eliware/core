@@ -10,6 +10,7 @@ test.each([
   [["$GENERATE", "1-2", "host$.test.", "A", "192.0.2.$", "extra"], false],
   [["$GENERATE", "1-2", "host$.test.", "1h", "2h", "A", "192.0.2.$"], false],
   [["$GENERATE", "1-2", "host$.test.", "SOA", "ns.test."], false],
+  [["$GENERATE", "1-2", "host$.test.", "unknown", "value"], false],
 ])("validates generated DNS records %s", (tokens, valid) => {
   expect(isValidGenerate(tokens)).toBe(valid);
 });

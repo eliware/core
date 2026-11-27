@@ -1,21 +1,13 @@
 import parseOperationArguments from "./operation-arguments.mjs";
+import parseCommandArguments from "./command-arguments.mjs";
 
 export default function parseArguments(args) {
-  if (args.length === 0 || (args.length === 1 && args[0] === "--help")) {
-    return { type: "help" };
-  }
-
-  if (args.length === 1 && args[0] === "--version") return { type: "version" };
-  if (args.length === 1 && args[0] === "preflight") return { type: "preflight" };
-  if (args.length === 1 && args[0] === "catalog") return { type: "catalog" };
+  const command = parseCommandArguments(args);
+  if (command) return command;
 
   if (args[0] === "status" || args[0] === "reload") {
     const parsed = parseOperationArguments(args.slice(1));
     return parsed.error ? { type: "invalid", command: args[0] } : { type: args[0], ...parsed };
-  }
-
-  if (args.length === 2 && args[0] === "compare" && args[1].length > 0) {
-    return { type: "compare", partnerRepo: args[1] };
   }
 
   return { type: "unknown", argument: args[0] };

@@ -1,30 +1,7 @@
 import createServiceMetricDependencies from "./services/dependencies.mjs";
-import collectHaproxy from "./services/haproxy.mjs";
-import collectLeases from "./services/leases.mjs";
-import collectDnsCache from "./services/dns/cache.mjs";
-import collectNtp from "./services/ntp.mjs";
-import collectDnsZones from "./services/dns/zones.mjs";
-import collectFirewall from "./services/firewall.mjs";
-import collectWireGuard from "./services/wireguard.mjs";
+import dispatchServiceMetric from "./services/dispatcher.mjs";
 
 export default function collectServiceMetric(metric, dependencies = {}) {
   const options = createServiceMetricDependencies(dependencies);
-  switch (metric.type) {
-    case "haproxy":
-      return collectHaproxy(metric, options);
-    case "dhcp-leases":
-      return collectLeases(metric, options);
-    case "dns-cache":
-      return collectDnsCache(metric, options);
-    case "dns-zones":
-      return collectDnsZones(metric, options);
-    case "ntp":
-      return collectNtp(options);
-    case "firewall":
-      return collectFirewall(options);
-    case "wireguard-peers":
-      return collectWireGuard(options);
-    default:
-      return Promise.reject(new Error("Unsupported service metric type"));
-  }
+  return dispatchServiceMetric(metric, options);
 }

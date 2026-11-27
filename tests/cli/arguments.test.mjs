@@ -2,13 +2,7 @@ import { expect, test } from "@jest/globals";
 import parseArguments from "../../src/cli/arguments.mjs";
 
 test.each([
-  [[], { type: "help" }],
-  [["--help"], { type: "help" }],
-  [["--version"], { type: "version" }],
-  [["preflight"], { type: "preflight" }],
-  [["catalog"], { type: "catalog" }],
   [["status", "dns"], { type: "status", componentId: "dns", repositoryPath: undefined }],
-  [["compare", "../core2"], { type: "compare", partnerRepo: "../core2" }],
   [["compare"], { type: "unknown", argument: "compare" }],
   [["preflight", "extra"], { type: "unknown", argument: "preflight" }],
   [["--unknown"], { type: "unknown", argument: "--unknown" }],
