@@ -1,23 +1,4 @@
-const recordTypes = new Set([
-  "A",
-  "AAAA",
-  "CAA",
-  "CNAME",
-  "DS",
-  "DNSKEY",
-  "HTTPS",
-  "MX",
-  "NAPTR",
-  "NS",
-  "PTR",
-  "RRSIG",
-  "SOA",
-  "SRV",
-  "SSHFP",
-  "SVCB",
-  "TLSA",
-  "TXT",
-]);
+import isDnsRecordType from "./types.mjs";
 
 function normalizeOwner(owner, origin) {
   if (owner === "@") return origin;
@@ -29,7 +10,7 @@ export default function readDnsZoneRecordFields(tokens, sourceLine, currentOwner
   const omittedOwner = /^\s/u.test(sourceLine);
   const typeStart = omittedOwner ? 0 : 1;
   const typeIndex = tokens.findIndex(
-    (token, index) => index >= typeStart && recordTypes.has(token.toUpperCase()),
+    (token, index) => index >= typeStart && isDnsRecordType(token),
   );
   if (typeIndex < 0 || !tokens[typeIndex + 1]) return { currentOwner, typeIndex };
   const owner = omittedOwner ? currentOwner : tokens[0];

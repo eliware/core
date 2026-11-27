@@ -44,8 +44,9 @@ test("supports comparison from the partner repository", () => {
 });
 
 test("uses default file helpers and detects a partner-only file", () => {
-  expect(compareRepositories(process.cwd(), ".").lines[0]).toContain("different directory");
-
+  expect(
+    compareRepositories(process.cwd(), "missing-partner-repository").lines.join(" "),
+  ).toContain("Partner repo");
   const state = setup();
   state.repositories.get(state.partnerRoot)["scripts/extra.sh"] = "true\n";
   const result = compareRepositories(state.root, "../core2", state);

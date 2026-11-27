@@ -5,6 +5,8 @@ import tokenizeDnsRecord from "../../../../src/dns/tokenize.mjs";
 test.each([
   [["A", "IN", "NS", "ns.test."], "NS"],
   [["A", "3600", "IN", "NS", "ns.test."], "NS"],
+  [["@", "3600", "IN", "A", "192.0.2.1"], "A"],
+  [["@", "IN", "3600", "A", "192.0.2.1"], "A"],
   [["@", "IN", "SOA", "ns.test.", "host.test.", "1", "3600", "600", "86400", "300"], "SOA"],
   [["@", "IN", "NS", "ns.test."], "NS"],
   [["@", "IN", "A", "192.0.2.1"], "A"],

@@ -1,5 +1,6 @@
 import createApplicationIntegrations from "./main-integrations.mjs";
 import createReadinessState from "./readiness-state.mjs";
+import registerApplicationShutdown from "./application-shutdown.mjs";
 
 export default async function startWebApplication(dependencies) {
   const {
@@ -66,21 +67,20 @@ export default async function startWebApplication(dependencies) {
     routerName,
     isReady: readiness.isReady,
   });
-  const shutdownHook = dependencies.createShutdownHook({
+  const shutdownHook = registerApplicationShutdown({
+    dependencies,
     server,
     webhookServer,
     log,
-    stopHealthMonitor: healthMonitor.stop,
-    stopMetricsMonitor: metricsMonitor.stop,
-    stopSystemdEventMonitor: systemdEventMonitor.stop,
-    stopPeerMonitor: peerMonitor.stop,
+    monitors: {
+      health: healthMonitor,
+      metrics: metricsMonitor,
+      systemdEvent: systemdEventMonitor,
+      peer: peerMonitor,
+    },
+    readiness,
     isListening: (item) => openServers.has(item),
   });
-  const stopApplication = async () => {
-    readiness.markNotReady();
-    return shutdownHook();
-  };
-  dependencies.registerSignals({ log, shutdownHook: stopApplication });
   try {
     openServers.add(server);
     await server.listen({ port: tcpEndpoint, host: "127.0.0.1" });

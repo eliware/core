@@ -1,21 +1,16 @@
+import createAdmissionLockLifecycle from "./admission/lock-lifecycle.mjs";
+
 export default function createDeploymentAdmission({
   repositoryPath,
   generateRunId,
   acquireLock,
   reportSetupFailure,
 }) {
-  let active = false;
-  let pendingRelease;
+  const lockLifecycle = createAdmissionLockLifecycle();
   return function admit(event, execute, githubPayload) {
     if (!repositoryPath) return { accepted: false, status: "unconfigured" };
-    if (active) return { accepted: false, status: "busy" };
-    if (pendingRelease) {
-      try {
-        pendingRelease();
-      } catch {
-        return { accepted: false, status: "busy" };
-      }
-    }
+    if (lockLifecycle.isActive()) return { accepted: false, status: "busy" };
+    if (!lockLifecycle.retryPendingRelease()) return { accepted: false, status: "busy" };
     let runId;
     try {
       runId = generateRunId();
@@ -31,17 +26,7 @@ export default function createDeploymentAdmission({
         status: error?.message?.includes("deployment process is active") ? "busy" : "unavailable",
       };
     }
-    active = true;
-    const release = createLockLifecycle(releaseLock, {
-      onReleased: () => {
-        active = false;
-        pendingRelease = undefined;
-      },
-      onRetry: (retry) => {
-        active = false;
-        pendingRelease = retry;
-      },
-    });
+    const release = lockLifecycle.start(releaseLock);
     void execute(event, runId, release, githubPayload)
       .catch(async (error) => {
         try {
@@ -55,4 +40,3 @@ export default function createDeploymentAdmission({
     return { accepted: true, runId };
   };
 }
-import createLockLifecycle from "./lock/lifecycle.mjs";
