@@ -4,6 +4,9 @@ const builtInMetrics = [
   ["arp", "ARP table"],
   ["frr", "FRR"],
   ["vrrp", "VRRP"],
+  ["firewall", "Firewall rules"],
+  ["wireguard-peers", "WireGuard peers"],
+  ["ntp", "Time synchronization"],
 ].map(([type, name]) => ({ component: { id: type, name }, metric: { type } }));
 
 export default function createMetricsConfiguration(catalog) {

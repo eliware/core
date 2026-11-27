@@ -36,7 +36,8 @@ function validMetric(metric) {
           (typeof path === "string" && path.startsWith("/") && !/[\r\n]/u.test(path)),
       )
     );
-  if (metricCategory === "router" || metric.type === "ntp") return Object.keys(metric).length === 1;
+  if (metricCategory === "router" || ["ntp", "firewall", "wireguard-peers"].includes(metric.type))
+    return Object.keys(metric).length === 1;
   if (metric.type === "haproxy")
     return (
       Object.keys(metric).every((key) => ["type", "socketPath"].includes(key)) &&
@@ -53,7 +54,7 @@ function validMetric(metric) {
       !/[\r\n]/u.test(metric.path)
     );
   return (
-    metric.type === "dns-cache" &&
+    ["dns-cache", "dns-zones"].includes(metric.type) &&
     Object.keys(metric).every((key) => ["type", "path"].includes(key)) &&
     typeof metric.path === "string" &&
     metric.path.startsWith("/") &&

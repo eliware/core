@@ -10,6 +10,7 @@ import createShutdownHook from "../../../src/backend/shutdown.mjs";
 import registerStatusRoutes from "../../../src/backend/status-routes.mjs";
 import createHealthMonitor from "../../../src/backend/health-monitor.mjs";
 import createMetricsMonitor from "../../../src/backend/metrics-monitor.mjs";
+import createPeerMonitor from "../../../src/backend/peer-monitor.mjs";
 import createSystemdEventMonitor from "../../../src/backend/systemd-event-monitor.mjs";
 import readSystemdUnitState from "../../../src/backend/systemd/read-unit-state.mjs";
 import createDeploymentManager from "../../../src/backend/deployment.mjs";
@@ -28,6 +29,7 @@ test("assembles the production application dependencies", () => {
     registerStatusRoutes,
     createHealthMonitor,
     createMetricsMonitor,
+    createPeerMonitor,
     createSystemdEventMonitor,
     readSystemdUnitState,
     createDeploymentManager,
@@ -66,6 +68,10 @@ test("loads application configuration through the production dependency", () => 
       catalog: null,
       dashboardUrl: "http://127.0.0.1:8080/",
       snowflake: { workerId: 1, processId: 2 },
+      routerName: "Core router",
+      peerUrl: undefined,
+      peerToken: undefined,
+      peerPollIntervalMs: 45000,
     });
   } finally {
     if (originalPort === undefined) delete process.env.PORT;

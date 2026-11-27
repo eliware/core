@@ -37,23 +37,36 @@ Open `http://localhost:9300/` to view the dashboard.
 The server reads values from its process environment and the `.env` file in its working directory.
 Copy `.env.example` to `.env`, then set values for each router.
 
-| Name                    | Required | Default      | Accepted values                                                                  |
-| ----------------------- | -------- | ------------ | -------------------------------------------------------------------------------- |
-| `PORT`                  | No       | `9300`       | Dashboard port from `1` through `65535`.                                         |
-| `CORE_DASHBOARD_URL`    | No       | Loopback URL | Public dashboard URL used in systemd event notifications.                        |
-| `WEBHOOK_PORT`          | No       | `9301`       | Webhook port from `1` through `65535`, separate from `PORT`.                     |
-| `LOG_LEVEL`             | No       | `info`       | `error`, `warn`, `info`, `http`, `verbose`, `debug`, or `silly`.                 |
-| `CORE_REPO_PATH`        | No       | None         | Repository path. Set this value to enable deployment hooks.                      |
-| `GITHUB_WEBHOOK_SECRET` | No       | None         | Secret used to authenticate GitHub webhook signatures.                           |
-| `DISCORD_WEBHOOK_URL`   | No       | —            | Discord webhook URL for rich embed notifications.                                |
-| `CORE_GITHUB_BRANCH`    | No       | `main`       | Branch deployed from the configuration repository.                               |
-| `CORE_HEALTH_UNITS`     | No       | Empty list   | More systemd units to monitor with or without a catalog.                         |
-| `SNOWFLAKE_WORKER_ID`   | Yes      | None         | Unique worker value from `0` through `31` for this active application instance.  |
-| `SNOWFLAKE_PROCESS_ID`  | Yes      | None         | Unique process value from `0` through `31` for this active application instance. |
+| Name                         | Required | Default       | Accepted values                                                                  |
+| ---------------------------- | -------- | ------------- | -------------------------------------------------------------------------------- |
+| `PORT`                       | No       | `9300`        | Dashboard port from `1` through `65535`.                                         |
+| `CORE_DASHBOARD_URL`         | No       | Loopback URL  | Public dashboard URL used in systemd event notifications.                        |
+| `WEBHOOK_PORT`               | No       | `9301`        | Webhook port from `1` through `65535`, separate from `PORT`.                     |
+| `LOG_LEVEL`                  | No       | `info`        | `error`, `warn`, `info`, `http`, `verbose`, `debug`, or `silly`.                 |
+| `CORE_REPO_PATH`             | No       | None          | Repository path. Set this value to enable deployment hooks.                      |
+| `GITHUB_WEBHOOK_SECRET`      | No       | None          | Secret used to authenticate GitHub webhook signatures.                           |
+| `DISCORD_WEBHOOK_URL`        | No       | —             | Discord webhook URL for rich embed notifications.                                |
+| `CORE_GITHUB_BRANCH`         | No       | `main`        | Branch deployed from the configuration repository.                               |
+| `CORE_HEALTH_UNITS`          | No       | Empty list    | More systemd units to monitor with or without a catalog.                         |
+| `CORE_ROUTER_NAME`           | No       | `Core router` | Name shown in router pair views.                                                 |
+| `CORE_PEER_URL`              | No       | None          | HTTPS URL for the peer's `/api/peer/status` route.                               |
+| `CORE_PEER_TOKEN`            | No       | None          | Shared bearer token used only by the router services.                            |
+| `CORE_PEER_POLL_INTERVAL_MS` | No       | `45000`       | Peer polling interval from `5000` through `300000` milliseconds.                 |
+| `SNOWFLAKE_WORKER_ID`        | Yes      | None          | Unique worker value from `0` through `31` for this active application instance.  |
+| `SNOWFLAKE_PROCESS_ID`       | Yes      | None          | Unique process value from `0` through `31` for this active application instance. |
 
 The server rejects invalid ports and rejects equal dashboard and webhook ports.
 The dashboard and webhook TCP endpoint numbers must not be the same.
 The dashboard and webhook listener use loopback.
+
+Set `CORE_PEER_URL` and `CORE_PEER_TOKEN` together to enable the peer view.
+Set the same long random token on both routers.
+Set each router's peer URL to the other router's HTTPS `/api/peer/status` route.
+The server requires a valid TLS certificate and rejects redirects.
+The peer route returns HTTP 401 without the bearer token.
+
+The server keeps the peer token out of browser responses.
+Set `CORE_ROUTER_NAME` to distinguish router names in the dashboard.
 
 Set `CORE_DASHBOARD_URL` to the dashboard address that Discord recipients can open.
 Set a public hostname or public IP address in this value.
@@ -147,11 +160,25 @@ The application marks a unit unhealthy when its systemd check runs longer than t
 An empty list reports the monitored units as unconfigured.
 
 The dashboard refreshes every 30 seconds.
+The peer monitor refreshes on its configured interval, which defaults to 45 seconds.
+
+The overview shows each router's last status check and data age.
+The dashboard groups configured metrics into interface, routing, ARP, VRRP, DNS, DHCP, firewall, VPN, HAProxy, and system views.
+It renders metric totals as labeled values and record arrays as tables.
+Each metric card shows its source type, router name, and latest check time.
+The overview shows each router's VRRP role and marks an unreachable peer.
+
+The dashboard marks missing metric sources as unavailable.
+The dashboard removes live values after a failed status request.
+
+The dashboard shows a warning when a status request fails.
+It does not show earlier measurements as current.
 Run `npm run build` and then `node bin/copy-web-assets.mjs` to refresh packaged browser bundles.
 The server refreshes health checks and metric sources every five minutes.
 The server keeps the latest metric summary and totals in memory.
 It does not use a database or keep historical metric samples.
-The dashboard collects interface, route, IPv4 neighbor, FRR, and VRRP status without a catalog.
+
+The dashboard collects interface, route, IPv4 neighbor, FRR, VRRP, firewall, WireGuard, and NTP status without a catalog.
 
 Use component `metrics` entries in `core-catalog.yaml` to add or configure other metrics.
 The dashboard collects every metric entry set by the operator.
@@ -164,7 +191,7 @@ The IPv4 neighbor table comes from `ip -4 -j neigh show` and includes address re
 FRR data comes from `vtysh` BGP summary and route commands.
 The dashboard shows FRR peer states and its route table.
 
-The dashboard shows a maximum of 100 entries in each table and reports the full total.
+The dashboard shows a maximum of 500 entries in each table and reports the full total.
 VRRP data comes from the Keepalived JSON state dump and includes instance state, virtual addresses, and advertisement counters.
 Core verifies the configured PID belongs to Keepalived before it sends the platform-specific JSON signal.
 It reads the Keepalived parent PID file and its process name from `/proc`.
@@ -172,8 +199,16 @@ Set `path` and `pidPath` in a catalog `vrrp` metric when Keepalived uses non-def
 
 Read HAProxy counters from its configured Unix socket.
 DHCP lease totals come from a configured ISC DHCP, dnsmasq, or Kea CSV lease file.
+Kea CSV metrics also group active lease totals by subnet ID.
 Name-server cache totals come from the configured cache statistics file.
 Chrony synchronization data comes from `chronyc -n tracking`.
+
+Firewall rules and packet counters come from `iptables-save -c`.
+WireGuard peer addresses, allowed networks, handshake times, and traffic counters come from `wg show all dump`.
+The collector removes private and preshared keys before it stores or returns peer metrics.
+
+Configure a `dns-zones` metric with the directory that holds authoritative zone files.
+The dashboard parses zone origins and resource records into expandable tables.
 The dashboard reports missing or unreadable files, sockets, and commands as unavailable data.
 The Core process needs permission to run `vtysh`, read local status files, and signal Keepalived.
 
@@ -196,7 +231,9 @@ Deployment embeds list the repository, branch, commit links, changed files, elap
 A green check marks a completed deployment. A red cross marks a failed deployment and includes recovery details when available.
 
 `/health` reports process liveness and `/ready` reports listener readiness.
-`/api/status` reports monitored unit health, the latest metric snapshot, and the latest deployment result.
+`/api/status` reports monitored unit health, the latest metric snapshot, the latest deployment result, and the optional router pair snapshot.
+The endpoint sends `Cache-Control: no-store` so proxies and browsers do not keep status data.
+`/api/peer/status` returns this router's status for an authenticated peer request.
 
 Keep `.env` out of Git. The example file contains placeholders only.
 
@@ -224,6 +261,7 @@ The server serves the app page, built browser files, public assets, and status r
 | `GET`  | `/health`                          | Returns `{"status":"ok"}`.                                                                |
 | `GET`  | `/ready`                           | Returns HTTP 200 after both listeners start. Returns HTTP 503 during startup or shutdown. |
 | `GET`  | `/api/status`                      | Returns health, metrics, and deployment status.                                           |
+| `GET`  | `/api/peer/status`                 | Returns this router's status when the request has the configured bearer token.            |
 
 Unsupported methods on page and asset routes return HTTP 405.
 Unknown paths return HTTP 404.
@@ -235,19 +273,17 @@ The dashboard has no user authentication. Allow proxy and firewall access from a
 ## Browser app and offline behavior
 
 The manifest describes the app name, start path, window mode, colors, icons, and preview images.
-The browser worker saves the app shell after a visit that loads the app.
-It also saves valid preview image responses.
-The worker does not cache API, health, or readiness routes.
-The worker removes only obsolete caches that use its `core-shell-` prefix.
+The browser worker does not cache dashboard assets or status responses.
+It requests dashboard assets from the server and uses `no-store` for every same-origin GET.
+The server marks dashboard assets and API responses as non-cacheable.
 
-The app shell contains `/`, `/client.js`, `/styles.css`, `/manifest.webmanifest`, and `/icons/template.svg`.
-The other manifest icons and preview images load from `public/` when requested.
-API calls require a network connection because the worker does not save API responses.
+The worker removes prior Core caches when it activates.
+The client requests worker updates without using the browser HTTP cache.
+The dashboard requires a network connection to show status.
 
-To check offline behavior, open the app in a supported browser and wait until the worker controls the page.
-Reload the page after the worker becomes active.
-Set the browser network mode to offline, then reload the page again.
-The saved app shell loads. API calls fail without a network connection.
+To check asset updates, deploy an asset change and reload the dashboard.
+Confirm that the browser loads the new page and that `/api/status` returns current data.
+When status requests fail, confirm that the dashboard hides earlier values and shows its warning.
 
 ## Browser validation
 

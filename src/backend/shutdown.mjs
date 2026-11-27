@@ -5,6 +5,7 @@ export default function createShutdownHook({
   stopHealthMonitor = () => {},
   stopMetricsMonitor = () => {},
   stopSystemdEventMonitor = () => {},
+  stopPeerMonitor = () => {},
   isListening,
 }) {
   let stopped = false;
@@ -16,7 +17,12 @@ export default function createShutdownHook({
 
     shutdownPromise = Promise.resolve()
       .then(() =>
-        Promise.all([stopHealthMonitor(), stopMetricsMonitor(), stopSystemdEventMonitor()]),
+        Promise.all([
+          stopHealthMonitor(),
+          stopMetricsMonitor(),
+          stopSystemdEventMonitor(),
+          stopPeerMonitor(),
+        ]),
       )
       .then(() =>
         Promise.all(

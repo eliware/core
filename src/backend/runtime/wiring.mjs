@@ -13,6 +13,7 @@ import readSystemdUnitState from "../systemd/read-unit-state.mjs";
 import createDeploymentManager from "../deployment.mjs";
 import sendDiscordNotification from "../discord-notifier.mjs";
 import registerWebhookRoutes from "../webhook-routes.mjs";
+import createPeerMonitor from "../peer-monitor.mjs";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -27,6 +28,7 @@ export const runtimeDependencies = {
   registerStatusRoutes,
   createHealthMonitor,
   createMetricsMonitor,
+  createPeerMonitor,
   createSystemdEventMonitor,
   readSystemdUnitState,
   createDeploymentManager,

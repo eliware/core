@@ -11,5 +11,9 @@ export default function loadApplicationEnvironment(environment) {
     healthUnits: environment.CORE_HEALTH_UNITS,
     workerId: environment.SNOWFLAKE_WORKER_ID,
     processId: environment.SNOWFLAKE_PROCESS_ID,
+    routerName: environment.CORE_ROUTER_NAME,
+    peerUrl: environment.CORE_PEER_URL,
+    peerToken: environment.CORE_PEER_TOKEN,
+    peerPollIntervalMs: environment.CORE_PEER_POLL_INTERVAL_MS,
   };
 }

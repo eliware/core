@@ -61,6 +61,13 @@ Set `DISCORD_WEBHOOK_URL` to send Discord notifications.
 Set `PORT` and `WEBHOOK_PORT` to the ports used by the local proxy configuration.
 Set `SNOWFLAKE_WORKER_ID` and `SNOWFLAKE_PROCESS_ID` to integers from `0` through `31`.
 Use a unique worker and process pair for each active Core instance.
+Set `CORE_ROUTER_NAME` to a short name for this router.
+Set `CORE_PEER_URL` to the other router's HTTPS `/api/peer/status` route.
+Set the same random `CORE_PEER_TOKEN` on both routers.
+
+Optionally set `CORE_PEER_POLL_INTERVAL_MS` from `5000` through `300000`.
+
+Keep both peer settings unset when this router has no peer.
 
 Create the file and edit it with `sudoedit`:
 

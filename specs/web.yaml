@@ -45,6 +45,25 @@ directives:
       - Send one failure notification during each continuous failure period.
       - Send a Discord notification when an essential application is unhealthy.
       - Provide a graphical, single-page, read-only health dashboard.
+      - Organize the dashboard into an overview and navigable pages.
+      - Show metric values as labeled fields and tables.
+      - Expand DNS zones into formatted resource record tables.
+      - Show each router's VRRP role and peer reachability in the overview.
+      - Label each metric group with its source and latest check time.
+      - Show firewall rule counters and WireGuard peer status without secret keys.
+      - Show a network map that names each configured router.
+      - Organize interface, route, ARP, VRRP, DNS, DHCP, firewall, VPN, HAProxy, and system views.
+      - Mark unavailable sources and show their last check time.
+      - Remove shown metric values when a live status request fails.
+      - Mark dashboard assets and status responses as non-cacheable.
+      - Fetch dashboard assets from the server and bypass worker caches.
+      - Remove prior Core worker caches when a new worker activates.
+      - Support an optional authenticated read-only peer status route.
+      - Read the peer URL, bearer token, router name, and poll interval from the local environment.
+      - Poll the configured peer every 45 seconds by default.
+      - Show the peer's last refresh time and data age.
+      - Hide peer measurements after a failed refresh.
+      - Keep local dashboard data available when the peer is unavailable.
       - Show current health for each configured essential application.
       - Show interface link states and traffic totals from the local `ip` interface.
       - Show HAProxy backend states and counters from a configured local statistics socket.

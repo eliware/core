@@ -33,6 +33,17 @@ export default function createApplicationIntegrations(configuration, dependencie
       ),
   });
   const metricsMonitor = dependencies.createMetricsMonitor({ catalog: configuration.catalog });
+  const peerMonitor = dependencies.createPeerMonitor({
+    routerName: configuration.routerName,
+    peerUrl: configuration.peerUrl,
+    peerToken: configuration.peerToken,
+    pollIntervalMs: configuration.peerPollIntervalMs,
+    getLocalStatus: () => ({
+      health: healthMonitor.getStatus(),
+      metrics: metricsMonitor.getStatus(),
+      deployment: deployment.getStatus(),
+    }),
+  });
   const systemdEventMonitor = dependencies.createSystemdEventMonitor({
     units: healthUnits,
     log,
@@ -48,5 +59,5 @@ export default function createApplicationIntegrations(configuration, dependencie
     dashboardPort: configuration.tcpEndpoint,
     notify,
   });
-  return { healthMonitor, metricsMonitor, systemdEventMonitor, deployment };
+  return { healthMonitor, metricsMonitor, systemdEventMonitor, deployment, peerMonitor };
 }

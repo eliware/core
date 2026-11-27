@@ -25,7 +25,10 @@ test("accepts each supported local metric source", () => {
     { type: "dhcp-leases", format: "dnsmasq", path: "/var/lib/misc/dnsmasq.leases" },
     { type: "dhcp-leases", format: "kea-csv", path: "/var/lib/kea/leases.csv" },
     { type: "dns-cache", path: "/var/cache/named.stats" },
+    { type: "dns-zones", path: "/eliware/router/var/named/zones" },
     { type: "ntp" },
+    { type: "firewall" },
+    { type: "wireguard-peers" },
   ];
   expect(validateServiceCatalog({ version: 1, components: [{ ...component, metrics }] })).toEqual(
     [],
@@ -56,6 +59,8 @@ test.each([
     [],
     { type: "interfaces", extra: true },
     { type: "ntp", extra: true },
+    { type: "firewall", extra: true },
+    { type: "wireguard-peers", extra: true },
     { type: "routes", extra: true },
     { type: "arp", extra: true },
     { type: "frr", extra: true },

@@ -31,37 +31,32 @@ function createEvent(request) {
   };
 }
 
-test("installs and activates the cached app shell", async () => {
+test("activates the newest worker and removes obsolete Core caches", async () => {
   const scope = createScope();
   installOfflineShell(scope);
   const installEvent = createEvent();
   scope.listeners.get("install")(installEvent);
   await installEvent.waitUntil.mock.calls[0][0];
-  expect(scope.caches.open.mock.results[0].value).resolves.toBeDefined();
   expect(scope.skipWaiting).toHaveBeenCalled();
 
   const activateEvent = createEvent();
   scope.listeners.get("activate")(activateEvent);
   await activateEvent.waitUntil.mock.calls[0][0];
   expect(scope.caches.delete).toHaveBeenCalledWith("core-shell-v0");
-  await expect(scope.caches.keys()).resolves.toEqual([
-    "core-shell-v1",
-    "another-app-offline-cache",
-  ]);
+  expect(scope.caches.delete).toHaveBeenCalledWith("core-shell-v1");
+  await expect(scope.caches.keys()).resolves.toEqual(["another-app-offline-cache"]);
   expect(scope.clients.claim).toHaveBeenCalled();
 });
 
-test("does not activate when app shell caching fails", async () => {
+test("activates immediately without writing dashboard assets to cache", async () => {
   const scope = createScope();
-  const error = new Error("cache failed");
-  scope.caches.open.mockResolvedValue({ addAll: jest.fn().mockRejectedValue(error) });
   installOfflineShell(scope);
   const installEvent = createEvent();
   scope.listeners.get("install")(installEvent);
 
-  await expect(installEvent.waitUntil.mock.calls[0][0]).rejects.toBe(error);
-
-  expect(scope.skipWaiting).not.toHaveBeenCalled();
+  await installEvent.waitUntil.mock.calls[0][0];
+  expect(scope.skipWaiting).toHaveBeenCalled();
+  expect(scope.caches.open).not.toHaveBeenCalled();
 });
 
 test.each([
@@ -78,17 +73,20 @@ test.each([
   expect(event.respondWith).not.toHaveBeenCalled();
 });
 
-test("serves a cached app asset", async () => {
+test("always fetches an app asset without using the browser cache", async () => {
   const scope = createScope();
   scope.caches.match.mockResolvedValue("cached page");
   installOfflineShell(scope);
   const event = createEvent({ method: "GET", url: "http://localhost/" });
   scope.listeners.get("fetch")(event);
-  await expect(event.respondWith.mock.calls[0][0]).resolves.toBe("cached page");
-  expect(scope.fetch).not.toHaveBeenCalled();
+  await expect(event.respondWith.mock.calls[0][0]).resolves.toEqual({
+    ok: true,
+    clone: expect.any(Function),
+  });
+  expect(scope.fetch).toHaveBeenCalledWith(event.request, { cache: "no-store" });
 });
 
-test("fetches an uncached asset and stores screenshot responses", async () => {
+test("fetches assets without storing responses", async () => {
   const scope = createScope();
   installOfflineShell(scope);
   const event = createEvent({ method: "GET", url: "http://localhost/screenshots/preview.png" });
@@ -97,7 +95,7 @@ test("fetches an uncached asset and stores screenshot responses", async () => {
     ok: true,
     clone: expect.any(Function),
   });
-  expect(scope.fetch).toHaveBeenCalledWith(event.request);
+  expect(scope.fetch).toHaveBeenCalledWith(event.request, { cache: "no-store" });
 });
 
 test("fetches a failed response without caching it", async () => {

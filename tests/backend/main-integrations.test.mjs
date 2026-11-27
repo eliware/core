@@ -16,6 +16,14 @@ function setup() {
         stop: jest.fn(),
         getStatus: jest.fn(),
       })),
+      createPeerMonitor: jest.fn(() => ({
+        start: jest.fn(),
+        stop: jest.fn(),
+        getRouters: jest.fn(),
+        getPeerSnapshot: jest.fn(),
+        isConfigured: jest.fn(),
+        matchesToken: jest.fn(),
+      })),
       createSystemdEventMonitor: jest.fn(() => ({ start: jest.fn(), stop: jest.fn() })),
       readSystemdUnitState: jest
         .fn()
@@ -82,6 +90,12 @@ test("wires deployment, health checks, and Discord using runtime settings", asyn
   });
   expect(integrations.deployment).toBeDefined();
   expect(integrations.systemdEventMonitor).toBeDefined();
+  const peerOptions = dependencies.createPeerMonitor.mock.calls[0][0];
+  expect(peerOptions.getLocalStatus()).toEqual({
+    health: integrations.healthMonitor.getStatus(),
+    metrics: integrations.metricsMonitor.getStatus(),
+    deployment: integrations.deployment.getStatus(),
+  });
 });
 
 test("logs Discord notification failures for health checks", async () => {

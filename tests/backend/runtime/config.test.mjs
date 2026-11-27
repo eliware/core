@@ -26,6 +26,10 @@ test("loads environment values before assembling application configuration", () 
     healthUnits: [],
     catalog: null,
     snowflake: { workerId: 1, processId: 2 },
+    routerName: "Core router",
+    peerUrl: undefined,
+    peerToken: undefined,
+    peerPollIntervalMs: 45000,
   });
   expect(loadEnvironment).toHaveBeenCalledTimes(1);
 });

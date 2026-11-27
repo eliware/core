@@ -2,7 +2,18 @@
 
 ## 15.2.5 — 2026-11-26
 
+### Added
+
+- Replace the status page with a read-only router console with app navigation, network cards, and structured metric tables.
+- Add an optional authenticated peer status endpoint and 45-second server-side peer polling for combined router views with data age.
+- Add default firewall, WireGuard, and NTP metrics. Show counters and peer traffic while hiding secret keys.
+- Add expandable DNS zone record tables, Kea lease groups by subnet, and router VRRP roles on the overview.
+
 ### Changed
+
+- Disable caching for dashboard assets and status responses, and remove dashboard caches when the worker script activates.
+- Remove status data when a live status request fails.
+- Refresh live status after browser history navigation or page restoration.
 
 - Set the package version to 15.2.5.
 - Update Puppeteer to 25.19.0.

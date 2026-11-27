@@ -35,8 +35,10 @@ test("keeps only the latest in-memory metrics and exposes missing sources", asyn
     ["arp", "unknown"],
     ["frr", "unknown"],
     ["vrrp", "unknown"],
-    ["dns-cache", "unknown"],
+    ["firewall", "unknown"],
+    ["wireguard-peers", "unknown"],
     ["ntp", "unknown"],
+    ["dns-cache", "unknown"],
     ["dhcp-leases", "unknown"],
     ["haproxy", "unknown"],
   ]);
@@ -86,7 +88,7 @@ test("keeps only the latest in-memory metrics and exposes missing sources", asyn
   expect(
     monitor.getStatus().components.find(({ type }) => type === "dns-cache").values.totals.rrsets,
   ).toBe(3);
-  expect(collect).toHaveBeenCalledTimes(9);
+  expect(collect).toHaveBeenCalledTimes(11);
 });
 
 test("uses a generic detail when a metric collector throws a non-error value", async () => {
@@ -187,7 +189,7 @@ test("runs an initial check, refreshes on its interval, and stops the timer", as
   });
   monitor.start();
   await monitor.check();
-  expect(collect).toHaveBeenCalledTimes(7);
+  expect(collect).toHaveBeenCalledTimes(10);
   expect(monitor.getStatus().components[0].status).toBe("healthy");
   expect(tick).toBeDefined();
   await monitor.stop();
@@ -208,6 +210,9 @@ test("collects built-in router views without a catalog and skips duplicate timer
     "arp",
     "frr",
     "vrrp",
+    "firewall",
+    "wireguard-peers",
+    "ntp",
   ]);
   await monitor.stop();
   monitor.start();
@@ -218,11 +223,11 @@ test("collects built-in router views without a catalog and skips duplicate timer
   await monitor.check();
   await monitor.stop();
   expect(clearIntervalFn).toHaveBeenCalledWith(1);
-  expect(monitor.getStatus().components).toHaveLength(5);
+  expect(monitor.getStatus().components).toHaveLength(8);
 });
 
 test("uses default monitor settings", async () => {
   const monitor = createMetricsMonitor();
   await expect(monitor.check()).resolves.toMatchObject({ checkedAt: expect.any(String) });
-  expect(monitor.getStatus().components).toHaveLength(5);
+  expect(monitor.getStatus().components).toHaveLength(8);
 });

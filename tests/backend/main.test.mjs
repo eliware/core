@@ -26,6 +26,14 @@ function dependencies(
     stop: jest.fn(),
     getStatus: jest.fn(() => ({ checkedAt: null, components: [] })),
   };
+  const peerMonitor = {
+    start: jest.fn(),
+    stop: jest.fn(),
+    getRouters: jest.fn(() => null),
+    getPeerSnapshot: jest.fn(),
+    isConfigured: jest.fn(() => false),
+    matchesToken: jest.fn(() => false),
+  };
   const systemdEventMonitor = { start: jest.fn(), stop: jest.fn() };
   const deployment = {
     start: jest.fn(),
@@ -39,6 +47,7 @@ function dependencies(
     shutdown,
     healthMonitor,
     metricsMonitor,
+    peerMonitor,
     systemdEventMonitor,
     deployment,
     values: {
@@ -52,6 +61,7 @@ function dependencies(
       createShutdownHook: jest.fn(() => shutdown),
       createHealthMonitor: jest.fn(() => healthMonitor),
       createMetricsMonitor: jest.fn(() => metricsMonitor),
+      createPeerMonitor: jest.fn(() => peerMonitor),
       createSystemdEventMonitor: jest.fn(() => systemdEventMonitor),
       readSystemdUnitState: jest.fn(),
       createDeploymentManager: jest.fn(() => deployment),
@@ -81,6 +91,11 @@ test.each([
       getHealthStatus: deps.healthMonitor.getStatus,
       getMetricsStatus: deps.metricsMonitor.getStatus,
       getDeploymentStatus: deps.deployment.getStatus,
+      getRouterStatus: deps.peerMonitor.getRouters,
+      getPeerSnapshot: deps.peerMonitor.getPeerSnapshot,
+      isPeerConfigured: deps.peerMonitor.isConfigured,
+      matchesPeerToken: deps.peerMonitor.matchesToken,
+      routerName: undefined,
       isReady: expect.any(Function),
     });
     expect(deps.values.registerWebhookRoutes).toHaveBeenCalledWith(deps.webhookServer, {
@@ -96,6 +111,7 @@ test.each([
       stopHealthMonitor: deps.healthMonitor.stop,
       stopMetricsMonitor: deps.metricsMonitor.stop,
       stopSystemdEventMonitor: deps.systemdEventMonitor.stop,
+      stopPeerMonitor: deps.peerMonitor.stop,
       isListening: expect.any(Function),
     });
     const isListening = deps.values.createShutdownHook.mock.calls[0][0].isListening;
@@ -110,6 +126,7 @@ test.each([
     expect(deps.healthMonitor.start).toHaveBeenCalledTimes(1);
     expect(deps.metricsMonitor.start).toHaveBeenCalledTimes(1);
     expect(deps.systemdEventMonitor.start).toHaveBeenCalledTimes(1);
+    expect(deps.peerMonitor.start).toHaveBeenCalledTimes(1);
     const isReady = deps.values.registerStatusRoutes.mock.calls[0][1].isReady;
     expect(isReady()).toBe(true);
     await deps.signals.shutdownHook();

@@ -15,7 +15,9 @@ test("passes the page document to the browser client", () => {
 });
 
 test("registers the app service worker", () => {
-  expect(serviceWorkerMock.register).toHaveBeenCalledWith("/service-worker.js");
+  expect(serviceWorkerMock.register).toHaveBeenCalledWith("/service-worker.js", {
+    updateViaCache: "none",
+  });
 });
 
 test("handles rejected and unavailable service worker registration", async () => {
@@ -25,7 +27,7 @@ test("handles rejected and unavailable service worker registration", async () =>
   globalThis.navigator = { serviceWorker: { register } };
   await import("../../../src/frontend/client/entry.mjs");
   await Promise.resolve();
-  expect(register).toHaveBeenCalledWith("/service-worker.js");
+  expect(register).toHaveBeenCalledWith("/service-worker.js", { updateViaCache: "none" });
 
   jest.resetModules();
   globalThis.navigator = {};

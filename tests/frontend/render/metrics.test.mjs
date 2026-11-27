@@ -1,38 +1,62 @@
 import { expect, test } from "@jest/globals";
 import renderMetrics from "../../../src/frontend/render/metrics.mjs";
 
-function element() {
+function element(tag = "div") {
   return {
+    tag,
     dataset: {},
     children: [],
-    append(child) {
-      this.children.push(child);
+    classList: { add() {} },
+    append(...children) {
+      this.children.push(...children);
     },
     replaceChildren() {
       this.children = [];
     },
+    set className(value) {
+      this.class = value;
+    },
+    set textContent(value) {
+      this.text = value;
+    },
   };
 }
 
-function documentFixture() {
-  const elements = { list: element(), empty: element(), checked: element() };
+function createDocument() {
+  const services = [
+    "interfaces",
+    "routing",
+    "arp",
+    "vrrp",
+    "dns",
+    "dhcp",
+    "firewall",
+    "vpn",
+    "proxy",
+    "system",
+  ];
+  const elements = Object.fromEntries([
+    ["[data-metrics-checked-at]", element()],
+    ["[data-summary-grid]", element()],
+    ...services.map((view) => [`[data-service-view="${view}"]`, element()]),
+  ]);
   return {
     elements,
-    querySelector(selector) {
-      return (
-        {
-          "[data-metrics-list]": elements.list,
-          "[data-metrics-empty]": elements.empty,
-          "[data-metrics-checked-at]": elements.checked,
-        }[selector] ?? null
-      );
-    },
-    createElement: (tag) => Object.assign(element(), { tag }),
+    querySelector: (selector) => elements[selector] ?? null,
+    querySelectorAll: () => services.map((view) => elements[`[data-service-view="${view}"]`]),
+    createElement: (tag) => element(tag),
   };
 }
 
-test("renders metric totals, detail rows, timestamps, and unavailable states", () => {
-  const document = documentFixture();
+function descendants(root, tag) {
+  return [
+    ...(root.tag === tag ? [root] : []),
+    ...root.children.flatMap((child) => descendants(child, tag)),
+  ];
+}
+
+test("renders service cards, parsed metric tables, and overview tiles", () => {
+  const document = createDocument();
   renderMetrics(document, {
     checkedAt: "2026-11-19T12:00:00.000Z",
     components: [
@@ -40,82 +64,106 @@ test("renders metric totals, detail rows, timestamps, and unavailable states", (
         name: "WAN",
         type: "interfaces",
         status: "healthy",
-        checkedAt: "2026-11-19T12:00:00.000Z",
+        checkedAt: "2026-11-26T12:00:00.000Z",
         values: {
-          totals: { interfaces: 1, up: 1, rxBytes: 100 },
-          interfaces: [{ name: "eth0", state: "up" }],
+          interfaces: 1,
+          up: 1,
+          rxBytes: 100,
+          empty: "",
+          unknown: null,
+          links: [{ name: "eth0", address: { ipv4: "10.0.0.1" } }],
         },
       },
       {
-        name: "DNS",
-        type: "dns-cache",
+        name: "Routing",
+        type: "frr",
         status: "unavailable",
-        checkedAt: "2026-11-19T12:00:00.000Z",
-        detail: "statistics file missing",
+        detail: "FRR unavailable",
         values: null,
       },
+      { name: "DNS", type: "dns-cache", status: "unknown", values: { counts: [1, 2] } },
+      { name: "DHCP", type: "dhcp-leases", status: "healthy", values: {} },
+      { name: "Firewall", type: "firewall", status: "healthy", values: {} },
+      { name: "VPN", type: "wireguard-peers", status: "healthy", values: {} },
+      { name: "Proxy", type: "haproxy", status: "healthy", values: {} },
+      { name: "NTP", type: "ntp", status: "healthy", values: {} },
+      { name: "VRRP", type: "vrrp", status: "healthy", values: {} },
+      { name: "ARP", type: "arp", status: "healthy", values: {} },
+      { name: "Routes", type: "routes", status: "healthy", values: {} },
+      { name: "Other", type: "custom", status: "healthy", values: {} },
+      { type: "custom", values: { state: "up" } },
     ],
   });
-  expect(document.elements.list.children).toHaveLength(2);
-  expect(document.elements.list.children[0].children[0].dataset.state).toBe("healthy");
+  expect(document.elements['[data-service-view="interfaces"]'].children).toHaveLength(1);
+  expect(document.elements['[data-service-view="routing"]'].children).toHaveLength(2);
   expect(
-    document.elements.list.children[0].children[1].children.map(({ textContent }) => textContent),
-  ).toContain("interfaces: 1 · up: 1 · rxBytes: 100");
-  expect(document.elements.list.children[1].children[1].children[1].textContent).toBe(
-    "statistics file missing",
-  );
-  expect(document.elements.empty.hidden).toBe(true);
-  expect(document.elements.checked.textContent).toContain("Updated");
+    descendants(document.elements['[data-service-view="dns"]'], "td").map((cell) => cell.text),
+  ).toEqual(["1", "2"]);
+  expect(document.elements['[data-service-view="system"]'].children).toHaveLength(3);
+  expect(document.elements["[data-summary-grid]"].children).toHaveLength(13);
+  expect(document.elements["[data-metrics-checked-at]"].text).toContain("Updated");
 });
 
-test("shows no configured sources and tolerates a missing metric list", () => {
-  const document = documentFixture();
+test("reports empty metric configuration and safely handles a partial page", () => {
+  const document = createDocument();
   renderMetrics(document, { components: [] });
-  expect(document.elements.empty.hidden).toBe(false);
+  expect(document.elements["[data-summary-grid]"].children[0].text).toBe(
+    "No service metrics are configured.",
+  );
   renderMetrics({ querySelector: () => null }, {});
 });
 
-test("shows unknown sources and skips absent optional dashboard fields", () => {
-  const list = element();
-  const document = {
-    querySelector: (selector) => (selector === "[data-metrics-list]" ? list : null),
-    createElement: (tag) => Object.assign(element(), { tag }),
-  };
+test("opens DNS zones into structured resource record tables", () => {
+  const document = createDocument();
   renderMetrics(document, {
     components: [
       {
-        checkedAt: "invalid",
+        name: "DNS zones",
+        type: "dns-zones",
+        status: "healthy",
+        checkedAt: "2026-11-26T12:00:00.000Z",
         values: {
-          totals: { count: null, enabled: false, nested: {} },
-          interfaces: [{ name: "eth0", extra: {}, absent: null }],
+          zoneCount: 1,
+          recordCount: 1,
+          zones: [
+            {
+              name: "example.org.",
+              recordCount: 1,
+              records: [{ name: "www.example.org.", type: "A", data: "192.0.2.10" }],
+            },
+          ],
         },
       },
-      { values: { totals: { count: 1 } } },
       {
-        values: {
-          count: 2,
-          backends: [{ name: "api", state: "UP", addresses: ["10.0.0.1/24", "10.0.0.2/24"] }],
-        },
+        name: "Empty zone",
+        type: "dns-zones",
+        status: "healthy",
+        values: { zones: [{ name: "empty.org.", recordCount: 0 }] },
       },
-      {
-        values: {
-          totals: {},
-          peers: [],
-          routes: Array.from({ length: 101 }, (_value, index) => ({ prefix: `route-${index}` })),
-        },
-      },
+      { name: "Missing zone list", type: "dns-zones", status: "unavailable", values: {} },
     ],
   });
-  expect(list.children).toHaveLength(4);
-  expect(list.children[0].children[0].dataset.state).toBe("unknown");
-  expect(list.children[0].children[1].children.map(({ textContent }) => textContent)).toContain(
-    "count: — · enabled: false",
-  );
-  expect(list.children[1].children[1].children[2].textContent).toBe("—");
-  expect(list.children[2].children[1].children.at(-1).children[1].children[0].textContent).toBe(
-    "name: api · state: UP · addresses: 10.0.0.1/24, 10.0.0.2/24",
-  );
-  expect(list.children[3].children[1].children.at(-1).children[1].children.at(-1).textContent).toBe(
-    "Showing 100 of 101 entries",
-  );
+  const dnsView = document.elements['[data-service-view="dns"]'];
+  expect(descendants(dnsView, "summary").map((item) => item.text)).toEqual([
+    "example.org. · 1 records",
+    "empty.org. · 0 records",
+  ]);
+  expect(descendants(dnsView, "td").map((cell) => cell.text)).toEqual([
+    "www.example.org.",
+    "A",
+    "192.0.2.10",
+  ]);
+});
+
+test("renders generic labels when peer data has no router name or local metrics", () => {
+  const document = createDocument();
+  renderMetrics(document, undefined, {
+    routers: [{ status: { metrics: { components: [{ values: {}, status: null }] } } }],
+  });
+  expect(document.elements['[data-service-view="system"]'].children).toHaveLength(1);
+  const missingPage = {
+    querySelector: () => null,
+    createElement: (tag) => element(tag),
+  };
+  renderMetrics(missingPage, { components: [{ type: "unknown", values: { state: "up" } }] });
 });

@@ -15,9 +15,11 @@ const document = { createElement: (tag) => Object.assign(element(), { tag }) };
 test("renders metric detail rows", () => {
   const content = element();
   renderMetricDetails(document, content, {
-    peers: [{ name: "edge", state: "up" }],
+    peers: [{ name: "edge", state: "up", addresses: ["10.0.0.1", "10.0.0.2"] }],
   });
-  expect(content.children[0].children[1].children[0].textContent).toBe("name: edge · state: up");
+  expect(content.children[0].children[1].children[0].textContent).toBe(
+    "name: edge · state: up · addresses: 10.0.0.1, 10.0.0.2",
+  );
 });
 
 test("omits empty groups and bounds large detail lists", () => {

@@ -56,3 +56,22 @@ test("collects NTP tracking through the command adapter", async () => {
   });
   expect(run).toHaveBeenCalledWith("chronyc", ["-n", "tracking"], { timeout: 10_000 });
 });
+
+test("collects firewall rules with packet counters", async () => {
+  const run = jest.fn().mockResolvedValue({ stdout: "*filter\n:INPUT ACCEPT [1:2]\nCOMMIT\n" });
+  await expect(collectServiceMetric({ type: "firewall" }, { run })).resolves.toMatchObject({
+    totals: { chains: 1 },
+  });
+  expect(run).toHaveBeenCalledWith("iptables-save", ["-c"], { timeout: 10_000 });
+});
+
+test("collects WireGuard peer status without returning key material", async () => {
+  const run = jest.fn().mockResolvedValue({
+    stdout: "wg0\tprivate\tpublic\t51820\toff\nwg0\tpeer\tsecret\t(none)\t(none)\t0\t0\t0\t0\n",
+  });
+  const result = await collectServiceMetric({ type: "wireguard-peers" }, { run });
+  expect(result.totals).toEqual({ interfaces: 1, peers: 1 });
+  expect(JSON.stringify(result)).not.toContain("private");
+  expect(JSON.stringify(result)).not.toContain("secret");
+  expect(run).toHaveBeenCalledWith("wg", ["show", "all", "dump"], { timeout: 10_000 });
+});

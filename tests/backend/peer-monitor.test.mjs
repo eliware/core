@@ -1,0 +1,143 @@
+import { expect, jest, test } from "@jest/globals";
+import createPeerMonitor from "../../src/backend/peer-monitor.mjs";
+
+const local = { health: { status: "healthy" }, metrics: { components: [] } };
+const valid = { name: "Router B", health: { status: "healthy" }, metrics: { components: [] } };
+
+test("reports the local router and an unconfigured peer without fetching", async () => {
+  const fetcher = jest.fn();
+  const monitor = createPeerMonitor({
+    routerName: "Router A",
+    getLocalStatus: () => local,
+    fetcher,
+  });
+  expect(monitor.getRouters().routers).toEqual([
+    expect.objectContaining({ name: "Router A", local: true, status: local }),
+    expect.objectContaining({ configured: false, reachable: false, status: null }),
+  ]);
+  await monitor.check();
+  expect(monitor.isConfigured()).toBe(false);
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+test("fetches authenticated peer status and reports a fresh snapshot", async () => {
+  const fetcher = jest.fn().mockResolvedValue({ ok: true, json: async () => valid });
+  const monitor = createPeerMonitor({
+    routerName: "Router A",
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher,
+    now: () => new Date("2026-11-26T12:00:00.000Z"),
+  });
+  await monitor.check();
+  expect(monitor.isConfigured()).toBe(true);
+  expect(fetcher).toHaveBeenCalledWith("https://router-b.example/api/peer/status", {
+    method: "GET",
+    headers: { authorization: "Bearer secret", accept: "application/json" },
+    cache: "no-store",
+    redirect: "error",
+    signal: expect.any(AbortSignal),
+  });
+  expect(monitor.getRouters().routers[1]).toMatchObject({
+    name: "Router B",
+    reachable: true,
+    dataAgeMs: 0,
+    status: expect.objectContaining({ health: valid.health }),
+  });
+});
+
+test("uses the generic peer name when the peer omits its display name", async () => {
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher: async () => ({ ok: true, json: async () => ({ health: {}, metrics: {} }) }),
+  });
+  await monitor.check();
+  expect(monitor.getRouters().routers[1].name).toBe("Peer router");
+});
+
+test.each([
+  [{ ok: false, status: 503, json: async () => valid }, "Peer returned HTTP 503."],
+  [{ ok: true, json: async () => ({}) }, "Peer returned an invalid status document."],
+])("hides peer values when a response is invalid", async (response, error) => {
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher: async () => response,
+  });
+  await monitor.check();
+  expect(monitor.getRouters().routers[1]).toMatchObject({ reachable: false, status: null, error });
+});
+
+test("clears a successful peer snapshot after a later failed refresh", async () => {
+  const fetcher = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => valid })
+    .mockRejectedValueOnce("network down");
+  let time = new Date("2026-11-26T12:00:00.000Z");
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher,
+    now: () => time,
+  });
+  await monitor.check();
+  time = new Date("2026-11-26T12:01:00.000Z");
+  await monitor.check();
+  expect(monitor.getRouters().routers[1]).toMatchObject({
+    reachable: false,
+    status: null,
+    lastSuccessAt: "2026-11-26T12:00:00.000Z",
+    dataAgeMs: 60_000,
+    error: "Peer status request failed.",
+  });
+});
+
+test("schedules polling once and waits for an active request at shutdown", async () => {
+  let poll;
+  let release;
+  const clearIntervalFn = jest.fn();
+  const fetcher = jest.fn(
+    () =>
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+  );
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher,
+    setIntervalFn: (callback, delay) => {
+      poll = callback;
+      return { unref: jest.fn(), delay };
+    },
+    clearIntervalFn,
+  });
+  monitor.start();
+  monitor.start();
+  poll();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(poll).toEqual(expect.any(Function));
+  const stopped = monitor.stop();
+  const duplicateCheck = monitor.check();
+  release({ ok: true, json: async () => valid });
+  await Promise.all([stopped, duplicateCheck]);
+  expect(clearIntervalFn).toHaveBeenCalledTimes(1);
+  await createPeerMonitor({ getLocalStatus: () => local }).stop();
+});
+
+test("validates bearer tokens without leaking token comparison details", () => {
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+  });
+  expect(monitor.matchesToken("Bearer secret")).toBe(true);
+  expect(monitor.matchesToken("Bearer other")).toBe(false);
+  expect(monitor.matchesToken(undefined)).toBe(false);
+  expect(createPeerMonitor().matchesToken("Bearer secret")).toBe(false);
+});

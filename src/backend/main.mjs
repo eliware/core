@@ -13,9 +13,13 @@ export default async function startWebApplication(dependencies) {
     healthUnits,
     catalog,
     snowflake,
+    routerName,
+    peerUrl,
+    peerToken,
+    peerPollIntervalMs,
   } = dependencies.loadConfig();
   const log = dependencies.createLogger({ level: logLevel });
-  const { healthMonitor, metricsMonitor, systemdEventMonitor, deployment } =
+  const { healthMonitor, metricsMonitor, systemdEventMonitor, deployment, peerMonitor } =
     createApplicationIntegrations(
       {
         repositoryPath,
@@ -27,6 +31,10 @@ export default async function startWebApplication(dependencies) {
         healthUnits,
         catalog,
         snowflake,
+        routerName,
+        peerUrl,
+        peerToken,
+        peerPollIntervalMs,
       },
       dependencies,
       log,
@@ -50,6 +58,11 @@ export default async function startWebApplication(dependencies) {
     getHealthStatus: healthMonitor.getStatus,
     getMetricsStatus: metricsMonitor.getStatus,
     getDeploymentStatus: deployment.getStatus,
+    getRouterStatus: peerMonitor.getRouters,
+    getPeerSnapshot: peerMonitor.getPeerSnapshot,
+    isPeerConfigured: peerMonitor.isConfigured,
+    matchesPeerToken: peerMonitor.matchesToken,
+    routerName,
     isReady: () => ready,
   });
   const shutdownHook = dependencies.createShutdownHook({
@@ -59,6 +72,7 @@ export default async function startWebApplication(dependencies) {
     stopHealthMonitor: healthMonitor.stop,
     stopMetricsMonitor: metricsMonitor.stop,
     stopSystemdEventMonitor: systemdEventMonitor.stop,
+    stopPeerMonitor: peerMonitor.stop,
     isListening: (item) => openServers.has(item),
   });
   const stopApplication = async () => {
@@ -74,6 +88,7 @@ export default async function startWebApplication(dependencies) {
     healthMonitor.start();
     metricsMonitor.start();
     systemdEventMonitor.start();
+    peerMonitor.start();
     ready = true;
   } catch (error) {
     await shutdownHook();

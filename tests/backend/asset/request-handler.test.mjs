@@ -15,6 +15,7 @@ function createHandle(content = "client asset") {
 function createReply() {
   return {
     code: jest.fn().mockReturnThis(),
+    header: jest.fn().mockReturnThis(),
     type: jest.fn().mockReturnThis(),
     send: jest.fn().mockReturnThis(),
   };

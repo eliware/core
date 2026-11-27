@@ -9,6 +9,9 @@ test("creates unknown status entries for built-in metric sources", () => {
     "arp",
     "frr",
     "vrrp",
+    "firewall",
+    "wireguard-peers",
+    "ntp",
   ]);
   expect(initialStatus.checkedAt).toBeNull();
   expect(initialStatus.components[0]).toMatchObject({
@@ -33,6 +36,9 @@ test("overrides built-ins and adds catalog metrics without empty components", ()
     "arp",
     "frr",
     "vrrp",
+    "firewall",
+    "wireguard-peers",
+    "ntp",
     "dns",
   ]);
   expect(initialStatus.components.map(({ type }) => type)).toContain("dns-cache");

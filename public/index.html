@@ -4,89 +4,237 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101b2d" />
-    <meta
-      name="description"
-      content="Read-only health and deployment status for an Eliware Core router."
-    />
+    <meta name="description" content="Read-only router operations dashboard." />
+    <meta http-equiv="Cache-Control" content="no-store" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/template.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/template-192.png" />
     <link rel="stylesheet" href="/styles.css" />
-    <title>Core Router Status</title>
+    <title>Core Router Console</title>
   </head>
   <body>
-    <main class="dashboard">
-      <header class="topbar">
-        <a class="brand" href="/">
-          <img src="/icons/template.svg" alt="" width="40" height="40" />
-          <span>ELIWARE <span class="brand-light">/ CORE</span></span>
-        </a>
-        <span class="refresh-label">Refreshes every 30 seconds</span>
-      </header>
-      <section class="overview" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">ROUTER OPERATIONS</p>
-          <h1 id="page-title">Core status</h1>
-          <p class="intro">Live health and the latest configuration deployment.</p>
+    <div class="console-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#/overview"
+          ><img src="/icons/template.svg" alt="" width="38" height="38" /><span
+            >ELIWARE<br /><b>CORE</b></span
+          ></a
+        >
+        <p class="nav-label">ROUTER</p>
+        <nav aria-label="Router sections" data-navigation>
+          <button data-view="overview" class="active">Overview</button>
+          <button data-view="interfaces">Interfaces</button>
+          <button data-view="routing">Routing</button>
+          <button data-view="arp">ARP table</button>
+          <button data-view="vrrp">VRRP</button>
+          <button data-view="dns">DNS</button>
+          <button data-view="dhcp">DHCP</button>
+          <button data-view="firewall">Firewall</button>
+          <button data-view="vpn">VPN</button>
+          <button data-view="proxy">HAProxy</button>
+          <button data-view="system">System</button>
+          <button data-view="deployment">Deployments</button>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="status-light" data-live-state></span
+          ><span data-status>Connecting to live status</span>
         </div>
-        <div class="overall-state" data-overall-state role="status" aria-live="polite">
-          <span class="state-dot" data-state-dot></span>
-          <span data-health-summary>Loading status</span>
+      </aside>
+      <main class="workspace">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">READ-ONLY OPERATIONS</p>
+            <h1 data-page-title>Overview</h1>
+          </div>
+          <div class="header-status">
+            <span class="state-dot" data-state-dot></span
+            ><span data-health-summary>Loading router status</span>
+          </div>
+        </header>
+        <div class="stale-banner" data-stale-banner hidden role="alert">
+          Live status is unavailable. Values are not current.
         </div>
-      </section>
-      <section class="panel" aria-labelledby="health-title">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">SYSTEM HEALTH</p>
-            <h2 id="health-title">Configured applications</h2>
+        <section data-view-panel="overview" class="view-panel">
+          <div class="overview-grid">
+            <section class="panel status-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">SYSTEM HEALTH</p>
+                  <h2>Managed services</h2>
+                </div>
+                <span class="subtle" data-checked-at>Waiting for first check</span>
+              </div>
+              <ul class="health-list" data-health-list></ul>
+              <p class="empty-state" data-health-empty hidden>No services are configured.</p>
+            </section>
+            <section class="panel router-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">HIGH AVAILABILITY</p>
+                  <h2>Router pair</h2>
+                </div>
+                <div class="pair-status">
+                  <span class="badge" data-ha-state>Waiting for VRRP state</span>
+                  <span class="subtle" data-peer-refresh>Peer check pending</span>
+                </div>
+              </div>
+              <div class="router-cards" data-router-cards></div>
+              <div class="network-map" aria-label="Router connection map">
+                <div class="network-node" data-map-local>Local router</div>
+                <span class="network-link" aria-hidden="true"></span>
+                <div class="network-node" data-map-peer>Peer router</div>
+              </div>
+            </section>
           </div>
-          <span class="subtle" data-checked-at>Waiting for first check</span>
-        </div>
-        <p class="empty-state" data-health-empty hidden>
-          No applications are configured for monitoring.
-        </p>
-        <ul class="health-list" data-health-list aria-live="polite"></ul>
-      </section>
-      <section class="panel" aria-labelledby="metrics-title">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">LIVE COMPONENT DATA</p>
-            <h2 id="metrics-title">Router metrics</h2>
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">SERVICE SNAPSHOT</p>
+                <h2>Network services</h2>
+              </div>
+              <span class="subtle" data-metrics-checked-at>Waiting for first check</span>
+            </div>
+            <div class="summary-grid" data-summary-grid></div>
+          </section>
+        </section>
+        <section data-view-panel="interfaces" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LAN AND WAN</p>
+                <h2>Network interfaces</h2>
+              </div>
+            </div>
+            <div data-service-view="interfaces"></div>
           </div>
-          <span class="subtle" data-metrics-checked-at>Waiting for first check</span>
-        </div>
-        <p class="empty-state" data-metrics-empty>No metric sources are configured.</p>
-        <ul class="health-list metrics-list" data-metrics-list aria-live="polite"></ul>
-      </section>
-      <section class="panel" aria-labelledby="deployment-title">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">CONFIGURATION DELIVERY</p>
-            <h2 id="deployment-title">Latest deployment</h2>
+        </section>
+        <section data-view-panel="routing" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">FRR</p>
+                <h2>Neighbors and routes</h2>
+              </div>
+            </div>
+            <div data-service-view="routing"></div>
           </div>
-          <span class="badge" data-deployment-state>Loading</span>
-        </div>
-        <dl class="deployment-details">
-          <div>
-            <dt>Started</dt>
-            <dd data-deployment-start>—</dd>
+        </section>
+        <section data-view-panel="arp" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">NEIGHBOR DISCOVERY</p>
+                <h2>ARP table</h2>
+              </div>
+            </div>
+            <div data-service-view="arp"></div>
           </div>
-          <div>
-            <dt>Current step</dt>
-            <dd data-deployment-step>—</dd>
+        </section>
+        <section data-view-panel="vrrp" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">HIGH AVAILABILITY</p>
+                <h2>VRRP status</h2>
+              </div>
+            </div>
+            <div data-service-view="vrrp"></div>
           </div>
-          <div>
-            <dt>Result</dt>
-            <dd data-deployment-result>No deployment recorded.</dd>
+        </section>
+        <section data-view-panel="dns" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">NAME SERVICE</p>
+                <h2>DNS zones and service data</h2>
+              </div>
+            </div>
+            <div data-service-view="dns"></div>
           </div>
-        </dl>
-        <ol class="step-list" data-step-list></ol>
-      </section>
-      <footer>
-        <span>ELIWARE CORE</span>
-        <span data-status>Read-only dashboard</span>
-      </footer>
-    </main>
+        </section>
+        <section data-view-panel="dhcp" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">ADDRESS ASSIGNMENT</p>
+                <h2>DHCP leases</h2>
+              </div>
+            </div>
+            <div data-service-view="dhcp"></div>
+          </div>
+        </section>
+        <section data-view-panel="firewall" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PACKET FILTERING</p>
+                <h2>Firewall status</h2>
+              </div>
+            </div>
+            <div data-service-view="firewall"></div>
+          </div>
+        </section>
+        <section data-view-panel="vpn" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">TUNNELS</p>
+                <h2>VPN status</h2>
+              </div>
+            </div>
+            <div data-service-view="vpn"></div>
+          </div>
+        </section>
+        <section data-view-panel="proxy" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">TRAFFIC PROXY</p>
+                <h2>HAProxy frontends and backends</h2>
+              </div>
+            </div>
+            <div data-service-view="proxy"></div>
+          </div>
+        </section>
+        <section data-view-panel="system" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">HOST</p>
+                <h2>System and time sync</h2>
+              </div>
+            </div>
+            <div data-service-view="system"></div>
+          </div>
+        </section>
+        <section data-view-panel="deployment" class="view-panel" hidden>
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CONFIGURATION DELIVERY</p>
+                <h2>Latest deployment</h2>
+                <span class="badge" data-deployment-state>Loading</span>
+              </div>
+            </div>
+            <dl class="deployment-details">
+              <div>
+                <dt>Started</dt>
+                <dd data-deployment-start>—</dd>
+              </div>
+              <div>
+                <dt>Current step</dt>
+                <dd data-deployment-step>—</dd>
+              </div>
+              <div>
+                <dt>Result</dt>
+                <dd data-deployment-result>No deployment recorded.</dd>
+              </div>
+            </dl>
+            <ol class="step-list" data-step-list></ol>
+          </div>
+        </section>
+        <footer><span>CORE ROUTER CONSOLE</span><span>Read-only status view</span></footer>
+      </main>
+    </div>
     <script type="module" src="/client.js"></script>
   </body>
 </html>
