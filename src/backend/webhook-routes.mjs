@@ -1,17 +1,11 @@
 import verifyGitHubSignature from "./github-signature.mjs";
+import createDeliveryTracker from "./webhook/deliveries.mjs";
 
 export default function registerWebhookRoutes(
   server,
   { secret, branch = "main", enabled = true, deployment, maximumRememberedDeliveries = 1000 },
 ) {
-  const deliveries = new Map();
-
-  function rememberDelivery(delivery, status) {
-    deliveries.set(delivery, status);
-    while (deliveries.size > maximumRememberedDeliveries) {
-      deliveries.delete(deliveries.keys().next().value);
-    }
-  }
+  const deliveries = createDeliveryTracker(maximumRememberedDeliveries);
 
   server.post("/api/github/webhook", async (request, reply) => {
     if (!enabled || !secret) return reply.code(503).send({ error: "Webhook is not configured." });
@@ -38,19 +32,19 @@ export default function registerWebhookRoutes(
     if (request.body.ref !== `refs/heads/${branch}`) {
       return reply.code(202).send({ accepted: false, reason: "branch ignored" });
     }
-    if (deliveries.get(delivery) === "accepted")
+    if (deliveries.isAccepted(delivery))
       return reply.code(202).send({ accepted: false, reason: "duplicate delivery" });
 
     const result = deployment.start(delivery, request.body);
     if (!result.accepted) {
       if (result.status === "busy") {
-        rememberDelivery(delivery, "busy");
+        deliveries.remember(delivery, "busy");
       }
       if (result.status === "unavailable" || result.status === "unconfigured")
         return reply.code(503).send(result);
       return reply.code(409).send(result);
     }
-    rememberDelivery(delivery, "accepted");
+    deliveries.remember(delivery, "accepted");
     return reply.code(202).send(result);
   });
 }

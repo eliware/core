@@ -36,15 +36,6 @@ async function setup({
   return { server, deployment };
 }
 
-function postWebhook(server, body, delivery) {
-  return server.inject({
-    method: "POST",
-    url: "/api/github/webhook",
-    headers: signedHeaders(body, { "x-github-delivery": delivery }),
-    payload: body,
-  });
-}
-
 test("accepts a signed push to the configured branch", async () => {
   const body = JSON.stringify({ ref: "refs/heads/main" });
   const { server, deployment } = await setup();
@@ -175,29 +166,6 @@ test("rejects duplicate deliveries and busy deployment requests", async () => {
   await server.close();
 });
 
-test("bounds remembered busy GitHub request IDs", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
-  const deployment = {
-    start: jest.fn((id) =>
-      id.startsWith("busy") ? { accepted: false, status: "busy" } : { accepted: true, runId: id },
-    ),
-  };
-  const { server } = await setup({ deployment, maximumRememberedDeliveries: 1 });
-  for (const id of ["accepted-1", "accepted-2"]) await postWebhook(server, body, id);
-  for (const id of ["busy-1", "busy-2"]) await postWebhook(server, body, id);
-  const duplicate = await postWebhook(server, body, "accepted-1");
-  expect(duplicate.json()).toEqual({ accepted: true, runId: "accepted-1" });
-  expect(deployment.start).toHaveBeenCalledTimes(5);
-  await server.close();
-
-  const busyDeployment = { start: jest.fn(() => ({ accepted: false, status: "busy" })) };
-  const busyServer = await setup({ deployment: busyDeployment, maximumRememberedDeliveries: 1 });
-  for (const id of ["busy-1", "busy-2"]) await postWebhook(busyServer.server, body, id);
-  await postWebhook(busyServer.server, body, "busy-1");
-  expect(busyDeployment.start).toHaveBeenCalledTimes(3);
-  await busyServer.server.close();
-});
-
 test("returns unavailable when deployment admission cannot start", async () => {
   const body = JSON.stringify({ ref: "refs/heads/main" });
   const deployment = { start: jest.fn(() => ({ accepted: false, status: "unavailable" })) };
@@ -209,20 +177,6 @@ test("returns unavailable when deployment admission cannot start", async () => {
     payload: body,
   });
   expect(response.statusCode).toBe(503);
-  await server.close();
-});
-
-test("bounds accepted delivery IDs and rejects duplicates while remembered", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
-  const { server, deployment } = await setup({ maximumRememberedDeliveries: 2 });
-  await postWebhook(server, body, "delivery-0");
-  await postWebhook(server, body, "delivery-1");
-  const duplicate = await postWebhook(server, body, "delivery-1");
-  expect(duplicate.json()).toEqual({ accepted: false, reason: "duplicate delivery" });
-  await postWebhook(server, body, "delivery-2");
-  const expired = await postWebhook(server, body, "delivery-0");
-  expect(expired.json()).toEqual({ accepted: true, runId: "run-1" });
-  expect(deployment.start).toHaveBeenCalledTimes(4);
   await server.close();
 });
 

@@ -31,3 +31,12 @@ test("stops after the first failed action", async () => {
   expect(result).toEqual({ ok: false, lines: ["Failed: restart dns.service"] });
   expect(run).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+  [null, undefined, "No service catalog is configured."],
+  [{ components: [component("dns")] }, "missing", "Unknown component: missing"],
+])("reports component selection errors for reload", async (catalog, componentId, message) => {
+  await expect(
+    reloadCatalogComponents({ catalog, componentId, run: jest.fn() }),
+  ).resolves.toMatchObject({ ok: false, lines: [message] });
+});

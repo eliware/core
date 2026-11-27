@@ -1,21 +1,13 @@
-import parseOperationArguments from "./cli/operation-arguments.mjs";
+import parseOperationArguments from "./operation-arguments.mjs";
 
 export default function parseArguments(args) {
   if (args.length === 0 || (args.length === 1 && args[0] === "--help")) {
     return { type: "help" };
   }
 
-  if (args.length === 1 && args[0] === "--version") {
-    return { type: "version" };
-  }
-
-  if (args.length === 1 && args[0] === "preflight") {
-    return { type: "preflight" };
-  }
-
-  if (args.length === 1 && args[0] === "catalog") {
-    return { type: "catalog" };
-  }
+  if (args.length === 1 && args[0] === "--version") return { type: "version" };
+  if (args.length === 1 && args[0] === "preflight") return { type: "preflight" };
+  if (args.length === 1 && args[0] === "catalog") return { type: "catalog" };
 
   if (args[0] === "status" || args[0] === "reload") {
     const parsed = parseOperationArguments(args.slice(1));

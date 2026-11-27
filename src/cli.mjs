@@ -1,4 +1,4 @@
-import parseArguments from "./arguments.mjs";
+import parseArguments from "./cli/arguments.mjs";
 import formatCliError from "./cli/error-output.mjs";
 import writeHelp from "./help.mjs";
 import preflight from "./preflight.mjs";

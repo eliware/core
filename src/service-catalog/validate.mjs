@@ -1,4 +1,4 @@
-import classifyMetricType from "../metrics/metric-types.mjs";
+import validateMetricDefinition from "./metric-validation.mjs";
 
 const serviceUnitPattern = /^[a-zA-Z0-9_.@-]+\.service$/u;
 const idPattern = /^[a-z][a-z0-9-]*$/u;
@@ -20,45 +20,6 @@ function validConfigPath(path) {
     literal.length > 0 &&
     !literal.includes("*") &&
     !literal.split("/").some((part) => !part || part === "." || part === "..")
-  );
-}
-
-function validMetric(metric) {
-  if (!metric || typeof metric !== "object" || Array.isArray(metric)) return false;
-  const metricCategory = classifyMetricType(metric.type);
-  if (!metricCategory) return false;
-  if (metric.type === "vrrp")
-    return (
-      Object.keys(metric).every((key) => ["type", "path", "pidPath"].includes(key)) &&
-      [metric.path, metric.pidPath].every(
-        (path) =>
-          path === undefined ||
-          (typeof path === "string" && path.startsWith("/") && !/[\r\n]/u.test(path)),
-      )
-    );
-  if (metricCategory === "router" || ["ntp", "firewall", "wireguard-peers"].includes(metric.type))
-    return Object.keys(metric).length === 1;
-  if (metric.type === "haproxy")
-    return (
-      Object.keys(metric).every((key) => ["type", "socketPath"].includes(key)) &&
-      typeof metric.socketPath === "string" &&
-      metric.socketPath.startsWith("/") &&
-      !/[\r\n]/u.test(metric.socketPath)
-    );
-  if (metric.type === "dhcp-leases")
-    return (
-      Object.keys(metric).every((key) => ["type", "format", "path"].includes(key)) &&
-      ["isc", "dnsmasq", "kea-csv"].includes(metric.format) &&
-      typeof metric.path === "string" &&
-      metric.path.startsWith("/") &&
-      !/[\r\n]/u.test(metric.path)
-    );
-  return (
-    ["dns-cache", "dns-zones"].includes(metric.type) &&
-    Object.keys(metric).every((key) => ["type", "path"].includes(key)) &&
-    typeof metric.path === "string" &&
-    metric.path.startsWith("/") &&
-    !/[\r\n]/u.test(metric.path)
   );
 }
 
@@ -115,7 +76,7 @@ export default function validateServiceCatalog(value) {
     if (
       component.metrics !== undefined &&
       (!Array.isArray(component.metrics) ||
-        component.metrics.some((metric) => !validMetric(metric)))
+        component.metrics.some((metric) => !validateMetricDefinition(metric)))
     )
       errors.push(`${prefix}.metrics must contain supported metric definitions`);
   });

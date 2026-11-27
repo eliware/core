@@ -31,3 +31,12 @@ test("returns a failure when a systemd unit is inactive", async () => {
     lines: ["Unhealthy: DNS (dns.service)"],
   });
 });
+
+test.each([
+  [null, undefined, "No service catalog is configured."],
+  [{ components: [component("dns")] }, "missing", "Unknown component: missing"],
+])("reports component selection errors for status", async (catalog, componentId, message) => {
+  await expect(checkCatalogStatus({ catalog, componentId, run: jest.fn() })).resolves.toMatchObject(
+    { ok: false, lines: [message] },
+  );
+});
