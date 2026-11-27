@@ -1,23 +1,27 @@
 # Release Notes
 
-## 15.2.5 — 2026-11-26
+## 15.2.5 — 2026-11-27
 
 ### Added
 
-- Replace the status page with a read-only router console with app navigation, network cards, and structured metric tables.
-- Add an optional authenticated peer status endpoint and 45-second server-side peer polling for combined router views with data age.
-- Add default firewall, WireGuard, and NTP metrics. Show counters and peer traffic while hiding secret keys.
-- Add expandable DNS zone record tables, Kea lease groups by subnet, and router VRRP roles on the overview.
+- Replace the status page with a read-only router dashboard that has navigation and structured panels.
+- Show interface addresses, routes, ARP neighbors, FRR peers, and VRRP roles in parsed views.
+- Show HAProxy data, DNS cache and zone records, DHCP leases, firewall rules, and NTP status.
+- Show WireGuard peer traffic counts while hiding private keys.
+- Add an optional authenticated peer-status API and a combined router view with health, reachability, and data age.
+- Set router names, peer HTTPS URLs, shared tokens, and poll intervals through environment variables.
 
 ### Changed
 
-- Disable caching for dashboard assets and status responses, and remove dashboard caches when the worker script activates.
-- Remove status data when a live status request fails.
-- Refresh live status after browser history navigation or page restoration.
+- Send dashboard assets and status data with no-store cache headers. Remove prior worker caches after an update.
+- Refresh dashboard status after page restoration and navigation.
+- Set the package version to 15.2.5, update Puppeteer to 25.19.0, and refresh the lockfile and dashboard bundles.
+- Update the specifications and end-user guides for the dashboard and peer settings.
+- Refactor dashboard rendering, peer monitoring, metrics collection, deployment handling, and validation into focused modules.
 
-- Set the package version to 15.2.5.
-- Update Puppeteer to 25.19.0.
-- Refresh compatible dependency versions in the lockfile.
+### Fixed
+
+- Replace stale dashboard values with an unavailable state when a status request fails.
 
 ## 15.2.4 — 2026-11-20
 
