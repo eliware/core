@@ -1,26 +1,5 @@
 import getDefaultZoneOrigin from "./origin.mjs";
-import tokenizeDnsRecord from "../../../../../../preflight/network/dns/tokenize.mjs";
-
-const recordTypes = new Set([
-  "A",
-  "AAAA",
-  "CAA",
-  "CNAME",
-  "DS",
-  "DNSKEY",
-  "HTTPS",
-  "MX",
-  "NAPTR",
-  "NS",
-  "PTR",
-  "RRSIG",
-  "SOA",
-  "SRV",
-  "SSHFP",
-  "SVCB",
-  "TLSA",
-  "TXT",
-]);
+import parseDnsZoneRecord from "./record-parser.mjs";
 
 function removeComment(line) {
   let quoted = false;
@@ -33,12 +12,6 @@ function removeComment(line) {
     else if (character === ";" && !quoted) return line.slice(0, index);
   }
   return line;
-}
-
-function normalizeOwner(owner, origin) {
-  if (owner === "@") return origin;
-  if (owner.endsWith(".")) return owner;
-  return `${owner}.${origin}`;
 }
 
 export default function parseDnsZoneRecords(contents, fileName) {
@@ -62,25 +35,9 @@ export default function parseDnsZoneRecords(contents, fileName) {
       continue;
     }
     if (line.startsWith("$")) continue;
-    const omittedOwner = /^\s/u.test(sourceLine);
-    const tokens = tokenizeDnsRecord(line);
-    const typeStart = omittedOwner ? 0 : 1;
-    const typeIndex = tokens.findIndex(
-      (token, index) => index >= typeStart && recordTypes.has(token.toUpperCase()),
-    );
-    if (typeIndex < 0 || !tokens[typeIndex + 1]) continue;
-    const owner = omittedOwner ? currentOwner : tokens[0];
-    if (!omittedOwner) currentOwner = owner;
-    const metadata = tokens.slice(omittedOwner ? 0 : 1, typeIndex);
-    records.push({
-      name: normalizeOwner(owner, origin),
-      type: tokens[typeIndex].toUpperCase(),
-      ttl: metadata.find((token) => /^\d+$/u.test(token)) ?? null,
-      class:
-        metadata.find((token) => ["IN", "CH", "HS"].includes(token.toUpperCase()))?.toUpperCase() ??
-        "IN",
-      data: tokens.slice(typeIndex + 1).join(" "),
-    });
+    const parsed = parseDnsZoneRecord(line, sourceLine, currentOwner, origin);
+    currentOwner = parsed.currentOwner;
+    if (parsed.record) records.push(parsed.record);
   }
   return { origin, records };
 }

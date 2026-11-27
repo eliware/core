@@ -1,36 +1,16 @@
-import createSystemdAlert from "./notifications/systemd-alert.mjs";
 import createSystemdEventHandler from "./systemd/event-state.mjs";
+import createApplicationNotifications from "./integrations/notifications.mjs";
 
 export default function createApplicationIntegrations(configuration, dependencies, log) {
-  const catalogHealthUnits =
-    configuration.catalog?.components.map(({ health }) => health.unit) ?? [];
-  const healthUnits = [...new Set([...catalogHealthUnits, ...(configuration.healthUnits ?? [])])];
-  const notify = (notification) =>
-    dependencies.sendDiscordNotification({
-      webhookUrl: configuration.discordWebhookUrl,
-      ...(typeof notification === "string" ? { message: notification } : notification),
-    });
-  const dashboardUrl =
-    configuration.dashboardUrl ?? `http://127.0.0.1:${configuration.tcpEndpoint}/`;
-  const sendSystemdAlert = createSystemdAlert({
-    notify,
-    components: configuration.catalog?.components ?? [],
-    dashboardUrl,
-  });
+  const { healthUnits, notify, sendSystemdAlert, sendHealthAlert } = createApplicationNotifications(
+    configuration,
+    dependencies,
+    log,
+  );
   const healthMonitor = dependencies.createHealthMonitor({
     units: healthUnits,
-    onUnhealthy: ({ name, detail, checkedAt }) =>
-      sendSystemdAlert({
-        name,
-        event: "failed",
-        status: "unhealthy",
-        state: detail ?? "inactive",
-        checkedAt,
-      }).catch(() => log.warn(`Discord notification failed for health check ${name}`)),
-    onSystemdEvent: (event) =>
-      sendSystemdAlert(event).catch(() =>
-        log.warn(`Discord notification failed for systemd event ${event.name}`),
-      ),
+    onUnhealthy: sendHealthAlert,
+    onSystemdEvent: sendSystemdAlert,
   });
   const metricsMonitor = dependencies.createMetricsMonitor({ catalog: configuration.catalog });
   const peerMonitor = dependencies.createPeerMonitor({

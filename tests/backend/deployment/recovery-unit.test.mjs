@@ -64,6 +64,18 @@ test("does not reload when commit restoration fails after a deployment reload", 
   expect(steps).toEqual([{ name: "restore previous commit", status: "failed" }]);
 });
 
+test("formats a non-Error commit restore failure", async () => {
+  const steps = [];
+  await expect(
+    recoverDeployment({
+      run: jest.fn().mockRejectedValue("reset denied"),
+      repositoryPath: "/router",
+      previousCommit: "abc",
+      steps,
+    }),
+  ).resolves.toBe("Previous commit restore failed: reset denied");
+});
+
 test("preserves untracked files while restoring the prior commit", async () => {
   const run = jest.fn().mockResolvedValue({});
   await recoverDeployment({ run, repositoryPath: "/router", previousCommit: "abc", steps: [] });

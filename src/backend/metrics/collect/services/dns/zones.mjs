@@ -1,29 +1,18 @@
-import { readdir as nodeReadDirectory } from "node:fs/promises";
-import { readFile as nodeReadFile } from "node:fs/promises";
-import { join } from "node:path";
 import parseDnsZoneRecords from "./zone/parser.mjs";
 import summarizeDnsZones from "./zone/summary.mjs";
+import readDnsZoneFiles from "./zone-files.mjs";
 
-export default async function collectDnsZones(
-  metric,
-  { readDirectory = nodeReadDirectory, readFile = nodeReadFile } = {},
-) {
+export default async function collectDnsZones(metric, dependencies = {}) {
   if (!metric.path) throw new Error("DNS zone directory is not configured.");
-  const entries = await readDirectory(metric.path);
-  const zones = [];
-  for (const entry of entries) {
-    const fileName = typeof entry === "string" ? entry : entry.name;
-    if (!fileName || fileName.startsWith(".")) continue;
-    if (typeof entry === "object" && entry.isDirectory?.()) continue;
-    const path = join(metric.path, fileName);
-    const content = await readFile(path, "utf8");
+  const files = await readDnsZoneFiles(metric.path, dependencies);
+  const zones = files.map(({ fileName, content }) => {
     const parsed = parseDnsZoneRecords(content, fileName);
-    zones.push({
+    return {
       name: parsed.origin,
       file: fileName,
       recordCount: parsed.records.length,
       records: parsed.records,
-    });
-  }
+    };
+  });
   return summarizeDnsZones(zones);
 }

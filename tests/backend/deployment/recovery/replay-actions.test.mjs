@@ -41,9 +41,11 @@ test.each([
     "systemd unavailable",
     "restore catalog actions",
   ],
+  [undefined, "non-Error failure", "reload previous configuration"],
 ])("reports a failed configuration replay", async (catalogActions, message, stepName) => {
   const steps = [];
-  const run = jest.fn().mockRejectedValue(new Error(message));
+  const failure = message === "non-Error failure" ? message : new Error(message);
+  const run = jest.fn().mockRejectedValue(failure);
   await expect(
     replayPreviousConfiguration({ run, repositoryPath: "/router", steps, catalogActions }),
   ).resolves.toBe("Previous commit restored, but its reload failed.");

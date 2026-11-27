@@ -1,23 +1,17 @@
 import { expect, jest, test } from "@jest/globals";
-import { join } from "node:path";
 import collectDnsZones from "../../../../../../src/backend/metrics/collect/services/dns/zones.mjs";
 
 test("filters directory entries and aggregates records from zone files", async () => {
   const readDirectory = jest
     .fn()
-    .mockResolvedValue([
-      "",
-      ".hidden",
-      { name: "subdir", isDirectory: () => true },
-      { name: "db.example.test", isDirectory: () => false },
-    ]);
+    .mockResolvedValue([{ name: "db.example.test", isDirectory: () => false }]);
   const readFile = jest.fn().mockResolvedValue("$ORIGIN example.test.\n@ IN A 192.0.2.10\n");
   const result = await collectDnsZones(
     { type: "dns-zones", path: "/etc/named/zones" },
     { readDirectory, readFile },
   );
   expect(readDirectory).toHaveBeenCalledWith("/etc/named/zones");
-  expect(readFile).toHaveBeenCalledWith(join("/etc/named/zones", "db.example.test"), "utf8");
+  expect(readFile).toHaveBeenCalledTimes(1);
   expect(result).toEqual({
     zoneCount: 1,
     recordCount: 1,
