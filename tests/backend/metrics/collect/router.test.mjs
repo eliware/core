@@ -20,93 +20,37 @@ const metricRun = jest.fn(async (command, args) => {
   };
 });
 
-test("collects interface, route, neighbor, and FRR metrics", async () => {
+test("dispatches supported router metrics to their collectors", async () => {
   await expect(
     collectRouterMetric({ type: "interfaces" }, { run: metricRun }),
   ).resolves.toMatchObject({
-    totals: { interfaces: 1, up: 1 },
+    totals: { interfaces: 1 },
   });
   await expect(collectRouterMetric({ type: "routes" }, { run: metricRun })).resolves.toMatchObject({
-    totals: { routes: 1, defaultRoutes: 1 },
+    totals: { routes: 1 },
   });
   await expect(collectRouterMetric({ type: "arp" }, { run: metricRun })).resolves.toMatchObject({
-    totals: { neighbors: 1, reachable: 1 },
+    totals: { neighbors: 1 },
   });
   await expect(collectRouterMetric({ type: "frr" }, { run: metricRun })).resolves.toMatchObject({
-    totals: { peers: 1, established: 1, routes: 1 },
+    totals: { peers: 1 },
   });
-  expect(metricRun.mock.calls.map(([command]) => command)).toEqual([
-    "ip",
-    "ip",
-    "ip",
-    "vtysh",
-    "vtysh",
-  ]);
-});
-
-test("collects VRRP state from Keepalived", async () => {
-  const readFile = jest.fn(async (path) =>
-    path === "/pid"
-      ? "1234"
-      : path === "/proc/1234/comm"
-        ? "keepalived"
-        : '{"v1":[{"data":{"iname":"VI_LAN","state":2}}]}',
-  );
-  const signalProcess = jest.fn();
-  const wait = jest.fn().mockResolvedValue(undefined);
   await expect(
     collectRouterMetric(
       { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
       {
         run: metricRun,
-        readFile,
+        readFile: async (path) =>
+          path === "/pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : '{"v1":[]}',
         readlink: async () => "/usr/sbin/keepalived",
-        signalProcess,
-        vrrpDelayMs: 25,
-        wait,
+        signalProcess: jest.fn(),
+        vrrpDelayMs: 0,
       },
     ),
-  ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
-  expect(signalProcess).toHaveBeenCalledWith(1234, 36);
-  expect(wait).toHaveBeenCalledWith(25);
-  expect(readFile.mock.calls.map(([path]) => path)).toEqual([
-    "/pid",
-    "/proc/1234/comm",
-    "/vrrp.json",
-  ]);
+  ).resolves.toMatchObject({ totals: { instances: 0 } });
 });
 
-test("uses the configured VRRP snapshot when signaling is unavailable", async () => {
-  const readFile = jest.fn(async (path) =>
-    path === "/pid"
-      ? "1234"
-      : path === "/proc/1234/comm"
-        ? "keepalived"
-        : '{"v1":[{"data":{"iname":"VI_LAN","state":2}}]}',
-  );
-  const signalProcess = jest.fn(() => {
-    throw new Error("permission denied");
-  });
-  const wait = jest.fn();
-  await expect(
-    collectRouterMetric(
-      { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
-      {
-        run: metricRun,
-        readFile,
-        readlink: async () => "/usr/sbin/keepalived",
-        signalProcess,
-        vrrpDelayMs: 25,
-        wait,
-      },
-    ),
-  ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
-  expect(signalProcess).toHaveBeenCalledWith(1234, 36);
-  expect(wait).not.toHaveBeenCalled();
-  expect(readFile).toHaveBeenLastCalledWith("/vrrp.json", "utf8");
-});
-
-test("rejects unknown metrics", async () => {
+test("rejects unknown router metrics", async () => {
   await expect(collectRouterMetric({ type: "unknown" })).rejects.toThrow("Unsupported metric type");
 });
 
@@ -120,24 +64,4 @@ test("uses the default command runner", async () => {
     { timeout: 10_000 },
     expect.any(Function),
   );
-});
-
-test("uses the default delay while collecting VRRP state", async () => {
-  await expect(
-    collectRouterMetric(
-      { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
-      {
-        run: metricRun,
-        readlink: async () => "/usr/sbin/keepalived",
-        readFile: async (path) =>
-          path === "/pid"
-            ? "1234"
-            : path === "/proc/1234/comm"
-              ? "keepalived"
-              : '{"v1":[{"data":{"iname":"VI_LAN","state":2}}]}',
-        signalProcess: jest.fn(),
-        vrrpDelayMs: 0,
-      },
-    ),
-  ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
 });

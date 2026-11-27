@@ -1,7 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
 import releaseDeploymentLock from "../../../../src/backend/deployment/lock/release.mjs";
 
-test("releases an available deployment lock", () => {
+test("releases an existing deployment lock", () => {
   const releaseLock = jest.fn();
   const status = { update: jest.fn() };
   releaseDeploymentLock({ releaseLock, status });
@@ -9,16 +9,14 @@ test("releases an available deployment lock", () => {
   expect(status.update).not.toHaveBeenCalled();
 });
 
-test("records lock cleanup errors without throwing", () => {
+test("records lock cleanup failures", () => {
   const status = { update: jest.fn() };
-  expect(() =>
-    releaseDeploymentLock({
-      releaseLock: () => {
-        throw new Error("busy");
-      },
-      status,
-    }),
-  ).not.toThrow();
+  releaseDeploymentLock({
+    releaseLock: () => {
+      throw new Error("lock busy");
+    },
+    status,
+  });
   expect(status.update).toHaveBeenCalledWith({
     lockReleaseError: "Deployment lock cleanup failed.",
   });

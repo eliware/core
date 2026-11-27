@@ -2,6 +2,7 @@ import notifyDeployment from "./notify.mjs";
 import restore from "./restart-worker/restore.mjs";
 import createRestartStatusUpdater from "./restart-worker/status.mjs";
 import persistStatusSafely from "./restart-worker/persist-status-safely.mjs";
+import createNotificationStatusAdapter from "./restart-worker/notification-status.mjs";
 
 export default async function runRestartWorker(payload, { run, checkReady, saveStatus, notify }) {
   const steps = payload.status.steps;
@@ -24,10 +25,7 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
   status.finish();
   await persistStatusSafely(saveStatus, payload.status);
   await notifyDeployment({
-    status: {
-      get: () => payload.status,
-      update: (patch) => Object.assign(payload.status, patch),
-    },
+    status: createNotificationStatusAdapter(payload.status),
     notify,
     branch: payload.branch,
     githubPayload: payload.githubPayload,

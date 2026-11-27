@@ -1,10 +1,10 @@
 import { execFile as nodeExecFile } from "node:child_process";
 import { promisify } from "node:util";
-import summarizeInterfaces from "../interfaces.mjs";
-import summarizeRoutes from "../routes.mjs";
-import summarizeNeighbors from "../neighbors.mjs";
-import summarizeFrr from "../frr.mjs";
-import collectVrrp from "./vrrp.mjs";
+import collectInterfaces from "./router/interfaces.mjs";
+import collectRoutes from "./router/routes.mjs";
+import collectArp from "./router/arp.mjs";
+import collectFrr from "./router/frr.mjs";
+import collectRouterVrrp from "./router/vrrp.mjs";
 
 const execFile = promisify(nodeExecFile);
 
@@ -21,33 +21,16 @@ export default async function collectRouterMetric(
   } = {},
 ) {
   switch (metric.type) {
-    case "interfaces": {
-      const { stdout } = await run("ip", ["-j", "-s", "address", "show"], {
-        timeout: timeoutMs,
-      });
-      return summarizeInterfaces(JSON.parse(stdout));
-    }
-    case "routes": {
-      const { stdout } = await run("ip", ["-j", "route", "show", "table", "all"], {
-        timeout: timeoutMs,
-      });
-      return summarizeRoutes(JSON.parse(stdout));
-    }
-    case "arp": {
-      const { stdout } = await run("ip", ["-4", "-j", "neigh", "show"], {
-        timeout: timeoutMs,
-      });
-      return summarizeNeighbors(JSON.parse(stdout));
-    }
-    case "frr": {
-      const [summary, routes] = await Promise.all([
-        run("vtysh", ["-c", "show bgp summary json"], { timeout: timeoutMs }),
-        run("vtysh", ["-c", "show ip route json"], { timeout: timeoutMs }),
-      ]);
-      return summarizeFrr(summary.stdout, routes.stdout);
-    }
+    case "interfaces":
+      return collectInterfaces({ run, timeoutMs });
+    case "routes":
+      return collectRoutes({ run, timeoutMs });
+    case "arp":
+      return collectArp({ run, timeoutMs });
+    case "frr":
+      return collectFrr({ run, timeoutMs });
     case "vrrp":
-      return collectVrrp(metric, {
+      return collectRouterVrrp(metric, {
         run,
         readFile,
         readlink,
