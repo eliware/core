@@ -1,5 +1,6 @@
 import tokenizeDnsRecord from "./dns/tokenize.mjs";
 import validateDnsRecord from "./dns/records.mjs";
+import validateDnsZoneRequirements from "./dns/zone-requirements.mjs";
 
 export default function validateDns(file, text) {
   const errors = [];
@@ -36,9 +37,7 @@ export default function validateDns(file, text) {
   }
   if (parentheses !== 0 || pending)
     errors.push(`FAIL ${file}: record parentheses are not balanced.`);
-  if (soa !== 1) errors.push(`FAIL ${file}: exactly one SOA record is required.`);
-  if (nameservers < 1) errors.push(`FAIL ${file}: at least one NS record is required.`);
-  return errors;
+  return [...errors, ...validateDnsZoneRequirements(file, soa, nameservers)];
 }
 
 function stripDnsComment(line) {

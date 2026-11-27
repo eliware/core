@@ -1,5 +1,5 @@
-import escapeMarkdown from "./escape.mjs";
 import resolveNotificationLinks from "./links.mjs";
+import createNotificationAuthor from "./author.mjs";
 
 export default function normalizeDeploymentPayload({ branch = "main", githubPayload = {} } = {}) {
   const commits = Array.isArray(githubPayload.commits) ? githubPayload.commits : [];
@@ -13,6 +13,6 @@ export default function normalizeDeploymentPayload({ branch = "main", githubPayl
     repository,
     compareUrl,
     targetBranch,
-    author: actor ? { name: escapeMarkdown(actor), url: repository?.url } : undefined,
+    author: createNotificationAuthor(actor, repository),
   };
 }

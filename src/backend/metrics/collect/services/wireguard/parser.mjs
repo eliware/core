@@ -1,9 +1,5 @@
-import getHandshakeTime from "./handshake-time.mjs";
-
-function parseNumber(value) {
-  const number = Number(value);
-  return Number.isSafeInteger(number) && number >= 0 ? number : null;
-}
+import parseWireGuardInterface from "./interface.mjs";
+import parseWireGuardPeer from "./peer.mjs";
 
 export default function parseWireGuardDump(output, now = () => new Date()) {
   const interfaces = [];
@@ -13,21 +9,11 @@ export default function parseWireGuardDump(output, now = () => new Date()) {
     if (!line) continue;
     const [name, ...values] = line.split("\t");
     if (values.length === 4) {
-      interfaces.push({ interface: name, listenPort: parseNumber(values[2]) });
+      interfaces.push(parseWireGuardInterface(name, values));
       continue;
     }
     if (values.length !== 8) continue;
-    const handshakeSeconds = parseNumber(values[4]);
-    peers.push({
-      interface: name,
-      publicKey: values[0],
-      endpoint: values[2] === "(none)" ? null : values[2],
-      allowedIPs: values[3] === "(none)" ? [] : values[3].split(","),
-      lastHandshakeAt: getHandshakeTime(handshakeSeconds, checkedAtMs),
-      receivedBytes: parseNumber(values[5]),
-      sentBytes: parseNumber(values[6]),
-      keepaliveSeconds: parseNumber(values[7]),
-    });
+    peers.push(parseWireGuardPeer(name, values, checkedAtMs));
   }
   return {
     totals: { interfaces: interfaces.length, peers: peers.length },

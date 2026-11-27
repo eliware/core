@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import convertMappedIpv4 from "../../../../src/backend/config/public/mapped-ipv4.mjs";
+import convertMappedIpv4 from "../../../../src/backend/config/public/mapped-address.mjs";
 
 test.each([
   ["::ffff:192.168.1.1", "192.168.1.1"],

@@ -1,5 +1,5 @@
 import isPublicIpv4 from "./ipv4.mjs";
-import convertMappedIpv4 from "./mapped-ipv4.mjs";
+import convertMappedIpv4 from "./mapped-address.mjs";
 
 export default function isPublicIpv6(host) {
   const mappedAddress = convertMappedIpv4(host);
