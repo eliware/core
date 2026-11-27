@@ -1,19 +1,6 @@
 import { isIP } from "node:net";
 
-export default function isPublicHost(hostname) {
-  const host = (hostname.startsWith("[") ? hostname.slice(1, -1) : hostname).toLowerCase();
-  if (
-    host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host.endsWith(".lan") ||
-    [".example", ".invalid", ".test", ".onion", ".alt", ".arpa"].some((suffix) =>
-      host.endsWith(suffix),
-    )
-  ) {
-    return false;
-  }
+export default function isPublicAddress(host) {
   const version = isIP(host);
   if (version === 4) {
     const [first, second] = host.split(".").map(Number);
@@ -31,10 +18,10 @@ export default function isPublicHost(hostname) {
   if (version === 6) {
     if (host.startsWith("::ffff:")) {
       const mapped = host.slice("::ffff:".length);
-      if (mapped.includes(".")) return isPublicHost(mapped);
+      if (mapped.includes(".")) return isPublicAddress(mapped);
       const [high, low] = mapped.split(":").map((part) => parseInt(part, 16));
       const address = [high >> 8, high & 255, low >> 8, low & 255].join(".");
-      return isPublicHost(address);
+      return isPublicAddress(address);
     }
     const [firstPart, secondPart] = host.split(":");
     const first = Number.parseInt(firstPart || "0", 16);
@@ -50,6 +37,5 @@ export default function isPublicHost(hostname) {
       !isDocumentationRange
     );
   }
-  if (!host.includes(".")) return false;
-  return true;
+  return undefined;
 }

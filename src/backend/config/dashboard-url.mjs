@@ -1,4 +1,4 @@
-import isPublicHost from "./public-host.mjs";
+import isPublicHost from "./public/host.mjs";
 
 export default function validateDashboardUrl(value, port) {
   if (!value) return `http://127.0.0.1:${port}/`;

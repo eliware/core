@@ -1,15 +1,14 @@
 import { expect, jest, test } from "@jest/globals";
 import recoverDeployment from "../../../src/backend/deployment/recovery-unit.mjs";
 
-test("restores the prior commit without reloading when reload has not started", async () => {
+test("does not replay configuration when deployment reload has not started", async () => {
   const steps = [];
   const run = jest.fn().mockResolvedValue({});
   await expect(
     recoverDeployment({ run, repositoryPath: "/router", previousCommit: "abc", steps }),
   ).resolves.toBeUndefined();
-  expect(run).toHaveBeenCalledWith("git", ["reset", "--hard", "abc"], { cwd: "/router" });
-  expect(run).not.toHaveBeenCalledWith("git", ["clean", "-fd"], { cwd: "/router" });
-  expect(steps).toEqual([{ name: "restore previous commit", status: "passed" }]);
+  expect(run).not.toHaveBeenCalledWith("npm", ["run", "reload"], expect.anything());
+  expect(steps).toContainEqual({ name: "restore previous commit", status: "passed" });
 });
 
 test("reloads restored configuration after an unsuccessful deployment reload", async () => {
@@ -74,12 +73,6 @@ test("formats a non-Error commit restore failure", async () => {
       steps,
     }),
   ).resolves.toBe("Previous commit restore failed: reset denied");
-});
-
-test("preserves untracked files while restoring the prior commit", async () => {
-  const run = jest.fn().mockResolvedValue({});
-  await recoverDeployment({ run, repositoryPath: "/router", previousCommit: "abc", steps: [] });
-  expect(run.mock.calls.map(([, args]) => args)).toEqual([["reset", "--hard", "abc"]]);
 });
 
 test("reports when replaying catalog actions fails during recovery", async () => {

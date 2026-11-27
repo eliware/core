@@ -1,11 +1,9 @@
 import runCatalogActions from "../catalog-actions.mjs";
+import rollback from "./rollback.mjs";
 
 export default async function restore(payload, steps, { run, checkReady }) {
   try {
-    await run("git", ["reset", "--hard", payload.previousCommit], { cwd: payload.repositoryPath });
-    steps.push({ name: "restore previous commit", status: "passed" });
-    await run("npm", ["ci", "--include=dev"], { cwd: payload.repositoryPath, timeout: 900_000 });
-    steps.push({ name: "restore previous dependencies", status: "passed" });
+    await rollback(payload, steps, run);
     if (Array.isArray(payload.catalogActions)) {
       await runCatalogActions({
         actions: payload.catalogActions,
