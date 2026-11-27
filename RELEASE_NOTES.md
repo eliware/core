@@ -1,5 +1,13 @@
 # Release Notes
 
+## 15.2.5 — 2026-11-26
+
+### Changed
+
+- Set the package version to 15.2.5.
+- Update Puppeteer to 25.19.0.
+- Refresh compatible dependency versions in the lockfile.
+
 ## 15.2.4 — 2026-11-20
 
 ### Changed
