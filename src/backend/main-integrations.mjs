@@ -1,4 +1,4 @@
-import createSystemdEventHandler from "./systemd/event-state.mjs";
+import createSystemdEventHandler from "./systemd/event/state.mjs";
 import createApplicationNotifications from "./integrations/notifications.mjs";
 
 export default function createApplicationIntegrations(configuration, dependencies, log) {

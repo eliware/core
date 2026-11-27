@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn } from "node:child_process";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createInterface } from "node:readline";
-import parseJournalEvent from "./systemd/journal-event.mjs";
+import createSystemdEventTransitions from "./systemd/event/transitions.mjs";
 const deliveryContext = new AsyncLocalStorage();
 
 export default function createSystemdEventMonitor({
@@ -17,7 +17,7 @@ export default function createSystemdEventMonitor({
   shutdownTimeoutMs = 5000,
 } = {}) {
   const uniqueUnits = [...new Set(units)];
-  const states = new Map(uniqueUnits.map((unit) => [unit, { stopped: false, failed: false }]));
+  const transitionJournalLine = createSystemdEventTransitions(uniqueUnits, now);
   let child;
   let reader;
   let childExit = Promise.resolve();
@@ -27,29 +27,8 @@ export default function createSystemdEventMonitor({
   let deliveryQueue = Promise.resolve();
 
   function handleLine(line) {
-    const parsed = parseJournalEvent(line, uniqueUnits, now);
-    if (!parsed) return;
-    const state = states.get(parsed.name);
-    if (parsed.event === "failed") {
-      if (state.failed) return;
-      state.failed = true;
-      state.stopped = true;
-      void deliver(parsed);
-      return;
-    } else if (parsed.event === "stopped") {
-      if (state.stopped && !state.failed) return;
-      state.stopped = true;
-      state.failed = false;
-      void deliver({ ...parsed, event: "stopped" });
-      return;
-    } else {
-      const restarted = state.stopped || state.failed;
-      state.stopped = false;
-      state.failed = false;
-      if (!restarted) return;
-      parsed.event = "restarted";
-    }
-    void deliver(parsed);
+    const event = transitionJournalLine(line);
+    if (event) void deliver(event);
   }
 
   function deliver(event) {

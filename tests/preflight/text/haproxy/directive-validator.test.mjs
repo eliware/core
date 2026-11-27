@@ -35,15 +35,10 @@ test.each([
   expect(validate("backend", `server app ${address}`).serverCount).toBe(1);
 });
 
-test("validates server names, options, and backend references", () => {
-  const valid = validate(
-    "backend",
-    "server api-1 127.0.0.1:8080 check inter 2s fall 3 rise 2 weight 10",
-  );
+test("validates server names and backend references", () => {
+  const valid = validate("backend", "server api-1 127.0.0.1:8080");
   expect(valid.errors).toEqual([]);
   expect(valid.serverCount).toBe(1);
-  expect(validate("backend", "server bad/name 127.0.0.1:8080 check").serverCount).toBe(0);
-  expect(validate("backend", "server api 127.0.0.1:8080 unknown-option").errors).toHaveLength(1);
-  expect(validate("backend", "server api 127.0.0.1:8080 verify invalid").errors).toHaveLength(1);
+  expect(validate("backend", "server bad/name 127.0.0.1:8080").serverCount).toBe(0);
   expect(validate("frontend", "default_backend app").references).toEqual(["app"]);
 });

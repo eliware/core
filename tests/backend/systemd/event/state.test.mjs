@@ -1,6 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
-import createHealthMonitor from "../../../src/backend/health-monitor.mjs";
-import createSystemdEventHandler from "../../../src/backend/systemd/event-state.mjs";
+import createHealthMonitor from "../../../../src/backend/health-monitor.mjs";
+import createSystemdEventHandler from "../../../../src/backend/systemd/event/state.mjs";
 
 test("loads unit state and records the complete systemd event", async () => {
   const readUnitState = jest.fn().mockResolvedValue({ status: "healthy", state: "active" });

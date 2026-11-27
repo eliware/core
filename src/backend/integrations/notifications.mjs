@@ -1,9 +1,8 @@
 import createSystemdAlert from "../notifications/systemd-alert.mjs";
+import selectHealthUnits from "./health-units.mjs";
 
 export default function createApplicationNotifications(configuration, dependencies, log) {
-  const catalogHealthUnits =
-    configuration.catalog?.components.map(({ health }) => health.unit) ?? [];
-  const healthUnits = [...new Set([...catalogHealthUnits, ...(configuration.healthUnits ?? [])])];
+  const healthUnits = selectHealthUnits(configuration);
   const notify = (notification) =>
     dependencies.sendDiscordNotification({
       webhookUrl: configuration.discordWebhookUrl,

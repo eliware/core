@@ -1,4 +1,5 @@
 import getDefaultZoneOrigin from "./origin.mjs";
+import processDnsOriginDirective from "./origin-directive.mjs";
 
 function removeComment(line) {
   let quoted = false;
@@ -27,12 +28,9 @@ export default function readDnsZoneStatements(contents, fileName) {
     if (depth > 0) continue;
     const line = statement;
     statement = "";
-    const originDirective = line.match(/^\$ORIGIN\s+(\S+)/iu);
-    if (originDirective) {
-      origin = originDirective[1];
-      continue;
-    }
-    if (!line.startsWith("$")) statements.push({ line, sourceLine, origin });
+    const directive = processDnsOriginDirective(line, origin);
+    origin = directive.origin;
+    if (!directive.isDirective) statements.push({ line, sourceLine, origin });
   }
   return { origin, statements };
 }

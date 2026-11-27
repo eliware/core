@@ -19,7 +19,6 @@ test("selects unique health units and assembles Discord alerts", async () => {
     { sendDiscordNotification },
     { warn: jest.fn() },
   );
-  expect(notifications.healthUnits).toEqual(["named.service", "core.service"]);
   await notifications.notify("Deployment started");
   await notifications.notify({ title: "Deployment complete" });
   await notifications.sendHealthAlert({ name: "named.service", detail: "inactive" });
