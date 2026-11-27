@@ -4,20 +4,23 @@
 
 ### Added
 
-- Replace the status page with a read-only router dashboard that has navigation and structured panels.
+- Replace the status page with a read-only router dashboard with navigation and structured panels.
 - Show interface addresses, routes, ARP neighbors, FRR peers, and VRRP roles in parsed views.
 - Show HAProxy data, DNS cache and zone records, DHCP leases, firewall rules, and NTP status.
-- Show WireGuard peer traffic counts while hiding private keys.
-- Add an optional authenticated peer-status API and a combined router view with health, reachability, and data age.
+- Show WireGuard peer traffic counts without exposing private keys.
+- Validate WireGuard interface and peer rows before showing their metrics.
+- Add authenticated peer status polling and a combined paired-router view with health, reachability, and data age.
 - Set router names, peer HTTPS URLs, shared tokens, and poll intervals through environment variables.
+- Add CentOS 10 installation procedures for host setup, credentials, configuration links, network access, and Core startup.
 
 ### Changed
 
-- Send dashboard assets and status data with no-store cache headers. Remove prior worker caches after an update.
+- Send dashboard assets and status data with no-store cache headers, and remove previous worker caches after updates.
 - Refresh dashboard status after page restoration and navigation.
 - Set the package version to 15.2.5, update Puppeteer to 25.19.0, and refresh the lockfile and dashboard bundles.
-- Update the specifications and end-user guides for the dashboard and peer settings.
-- Refactor dashboard rendering, peer monitoring, metrics collection, deployment handling, and validation into focused modules.
+- Update the specifications and operator guides for the dashboard, peer settings, and router installation.
+- Split metric collection, deployment, peer monitoring, configuration validation, and CLI output into focused modules.
+- Write deployment status through an atomic temporary file with restricted permissions.
 
 ### Fixed
 
@@ -25,8 +28,9 @@
 - Reject malformed WireGuard dump rows and DNS zone records with unclosed parentheses.
 - Validate public dashboard hostnames and prevent status file write failures from interrupting deployments.
 - Preserve the owner from the first line of each multiline DNS record.
-- Reject reserved and documentation IPv4 ranges in dashboard URLs.
-- Ignore parentheses inside quoted DNS data and close listeners when a monitor fails to stop.
+- Ignore parentheses inside quoted DNS data and reject unbalanced zone records.
+- Reject reserved and documentation IPv4 ranges in dashboard URLs while allowing globally reachable exceptions.
+- Close listeners when a monitor fails to stop.
 
 ## 15.2.4 — 2026-11-20
 
