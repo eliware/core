@@ -1,11 +1,7 @@
+#!/usr/bin/env node
 import { copyFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import copyWebAssets from "../src/backend/asset-bundles.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
-for (const [source, target] of [
-  ["client.js", "client.bundle"],
-  ["service-worker.js", "service-worker.bundle"],
-]) {
-  await copyFile(resolve(packageRoot, "dist", source), resolve(packageRoot, "public", target));
-}
+await copyWebAssets(packageRoot, copyFile);

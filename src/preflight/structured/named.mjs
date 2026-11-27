@@ -1,5 +1,5 @@
 import isBalanced from "./balanced.mjs";
-import validateNamedReferences from "./named-references.mjs";
+import validateNamedReferences from "./named/references.mjs";
 
 export default function validateNamed(file, text, files, root, readFile, realPath) {
   const errors = [];

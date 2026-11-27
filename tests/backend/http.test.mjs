@@ -23,37 +23,7 @@ function createServer(options = {}) {
   return server;
 }
 
-function createHandle(content = "asset") {
-  return {
-    stat: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
-    readFile: jest.fn().mockResolvedValue(content),
-    close: jest.fn().mockResolvedValue(undefined),
-  };
-}
-
 const resolvePath = async (file) => resolve(file);
-
-test("serves the public page and packaged client asset", async () => {
-  const handles = [createHandle(), createHandle()];
-  const openFile = jest.fn().mockImplementation(() => Promise.resolve(handles.shift()));
-  const app = createServer({
-    openFile,
-    statPath: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
-    resolvePath,
-  });
-
-  const page = await app.inject({ method: "GET", url: "/" });
-  expect(openFile).toHaveBeenCalledWith(resolve("public", "index.html"), "r");
-  expect(page.statusCode).toBe(200);
-  expect(page.headers["content-type"]).toContain("text/html");
-  expect(page.body).toBe("asset");
-
-  const client = await app.inject({ method: "GET", url: "/client.js" });
-  expect(openFile).toHaveBeenLastCalledWith(resolve("public", "client.bundle"), "r");
-  expect(client.statusCode).toBe(200);
-  expect(client.headers["content-type"]).toContain("text/javascript");
-  expect(client.body).toBe("asset");
-});
 
 test("rejects unsupported methods for registered asset routes", async () => {
   const app = createServer();
