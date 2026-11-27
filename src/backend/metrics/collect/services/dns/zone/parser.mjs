@@ -1,4 +1,5 @@
 import getDefaultZoneOrigin from "./origin.mjs";
+import tokenizeDnsRecord from "../../../../../../preflight/network/dns/tokenize.mjs";
 
 const recordTypes = new Set([
   "A",
@@ -34,10 +35,6 @@ function removeComment(line) {
   return line;
 }
 
-function recordTokens(value) {
-  return [...value.matchAll(/"(?:\\.|[^"\\])*"|[^\s]+/gu)].map(([token]) => token);
-}
-
 function normalizeOwner(owner, origin) {
   if (owner === "@") return origin;
   if (owner.endsWith(".")) return owner;
@@ -66,7 +63,7 @@ export default function parseDnsZoneRecords(contents, fileName) {
     }
     if (line.startsWith("$")) continue;
     const omittedOwner = /^\s/u.test(sourceLine);
-    const tokens = recordTokens(line);
+    const tokens = tokenizeDnsRecord(line);
     const typeStart = omittedOwner ? 0 : 1;
     const typeIndex = tokens.findIndex(
       (token, index) => index >= typeStart && recordTypes.has(token.toUpperCase()),
@@ -82,10 +79,7 @@ export default function parseDnsZoneRecords(contents, fileName) {
       class:
         metadata.find((token) => ["IN", "CH", "HS"].includes(token.toUpperCase()))?.toUpperCase() ??
         "IN",
-      data: tokens
-        .slice(typeIndex + 1)
-        .filter((token) => token !== "(" && token !== ")")
-        .join(" "),
+      data: tokens.slice(typeIndex + 1).join(" "),
     });
   }
   return { origin, records };

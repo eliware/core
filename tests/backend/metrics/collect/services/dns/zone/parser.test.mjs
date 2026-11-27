@@ -58,3 +58,14 @@ test("uses a file origin and supports escaped quotes and alternate record classe
     { name: "example.", type: "NS", ttl: null, class: "CH", data: "ns.example." },
   ]);
 });
+
+test("parses quoted fields and grouped records with the shared DNS tokenizer", () => {
+  const { records } = parseDnsZoneRecords(
+    '@ IN SOA ns.example. host.example. ( 1 3600 )\ntxt IN TXT "a \\"quoted\\" value"',
+    "example.zone",
+  );
+  expect(records.map(({ data }) => data)).toEqual([
+    "ns.example. host.example. 1 3600",
+    '"a \\"quoted\\" value"',
+  ]);
+});

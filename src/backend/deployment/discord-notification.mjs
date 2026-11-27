@@ -5,13 +5,7 @@ import formatCommits from "./notification/commits.mjs";
 import formatFileChanges from "./notification/files.mjs";
 import formatSteps from "./notification/steps.mjs";
 import resolveNotificationLinks from "./notification/links.mjs";
-
-function duration(startedAt, finishedAt) {
-  const start = Date.parse(startedAt ?? "");
-  const finish = Date.parse(finishedAt ?? "");
-  if (!Number.isFinite(start) || !Number.isFinite(finish) || finish < start) return undefined;
-  return `${Math.round((finish - start) / 1000)} seconds`;
-}
+import formatDeploymentDuration from "./notification/duration.mjs";
 
 export default function createDeploymentDiscordNotification({
   status,
@@ -55,7 +49,7 @@ export default function createDeploymentDiscordNotification({
     });
   }
   if (recovery) fields.push({ name: "Recovery", value: escapeMarkdown(recovery) });
-  const elapsed = duration(startedAt, finishedAt);
+  const elapsed = formatDeploymentDuration(startedAt, finishedAt);
   if (elapsed) fields.push({ name: "Duration", value: elapsed, inline: true });
 
   const actor = githubPayload.pusher?.name || githubPayload.sender?.login;

@@ -1,6 +1,6 @@
 import collectMetric from "./metrics/collect.mjs";
-import metricIsUnhealthy from "./metrics/health.mjs";
 import createMetricsConfiguration from "./metrics/configuration.mjs";
+import collectMetricResult from "./metrics/result.mjs";
 
 export default function createMetricsMonitor({
   catalog,
@@ -18,33 +18,9 @@ export default function createMetricsMonitor({
   async function check() {
     if (running) return running;
     running = Promise.all(
-      configured.map(async ({ component, metric }) => {
-        let checkedAt = null;
-        try {
-          checkedAt = now().toISOString();
-          const values = await collect(metric, { now });
-          const unhealthy = metricIsUnhealthy(metric.type, values);
-          return {
-            id: component.id,
-            name: component.name,
-            type: metric.type,
-            status: unhealthy ? "unhealthy" : "healthy",
-            checkedAt,
-            detail: unhealthy ? "The component reports an unhealthy state" : null,
-            values,
-          };
-        } catch (error) {
-          return {
-            id: component.id,
-            name: component.name,
-            type: metric.type,
-            status: "unavailable",
-            checkedAt,
-            detail: error instanceof Error ? error.message : "Metric check failed",
-            values: null,
-          };
-        }
-      }),
+      configured.map(({ component, metric }) =>
+        collectMetricResult(component, metric, collect, now),
+      ),
     )
       .then((components) => {
         let checkedAt = status.checkedAt;
