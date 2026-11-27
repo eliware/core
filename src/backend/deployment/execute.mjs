@@ -1,4 +1,4 @@
-import createFailureStatus from "./failure-status.mjs";
+import handleDeploymentFailure from "./failure.mjs";
 import notifyDeployment from "./notify.mjs";
 import createDeploymentOperations from "./operations.mjs";
 import prepareDeployment from "./prepare-deployment.mjs";
@@ -75,41 +75,25 @@ export default async function executeDeployment({
     releaseLockSafely();
     await notifyDeployment({ status, notify, branch, githubPayload });
   } catch (error) {
-    let recovery;
-    let recoveryError;
-    let recoveryFailed = false;
-    if (deploymentState.previousCommit) {
-      try {
-        recovery = await recover({
-          run,
-          repositoryPath,
-          previousCommit: deploymentState.previousCommit,
-          reloadStarted: deploymentState.reloadStarted,
-          steps,
-          ...(deploymentState.catalogActions !== undefined
-            ? { catalogActions: deploymentState.catalogActions }
-            : {}),
-        });
-      } catch (recoveryFailure) {
-        recoveryFailed = true;
-        recoveryError = recoveryFailure;
-      }
-    }
-    status.set(
-      createFailureStatus({
-        error,
-        event,
-        runId,
-        recovery,
-        recoveryError,
-        recoveryFailed,
-        startedAt,
-        steps,
-        now,
-      }),
-    );
-    releaseLockSafely();
-    await notifyDeployment({ status, notify, branch, githubPayload });
+    await handleDeploymentFailure({
+      error,
+      event,
+      runId,
+      branch,
+      githubPayload,
+      repositoryPath,
+      run,
+      recover,
+      now,
+      startedAt,
+      previousCommit: deploymentState.previousCommit,
+      reloadStarted: deploymentState.reloadStarted,
+      catalogActions: deploymentState.catalogActions,
+      steps,
+      status,
+      releaseLock: releaseLockSafely,
+      notify,
+    });
   } finally {
     releaseLockSafely();
   }
