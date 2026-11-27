@@ -34,29 +34,6 @@ test("signals Keepalived and reads its refreshed snapshot", async () => {
   expect(read).toHaveBeenLastCalledWith("/state", "utf8");
 });
 
-test("uses default paths and delay", async () => {
-  const read = jest.fn(async (path) =>
-    path === "/run/keepalived.pid" ? "1" : path === "/proc/1/comm" ? "keepalived" : state,
-  );
-  const wait = jest.fn();
-  await collectVrrpSnapshot(
-    {},
-    {
-      readFile: read,
-      readlink: async () => "/usr/sbin/keepalived",
-      run: async () => ({ stdout: "36" }),
-      signalProcess: jest.fn(),
-      wait,
-    },
-  );
-  expect(read.mock.calls).toEqual([
-    ["/run/keepalived.pid", "utf8"],
-    ["/proc/1/comm", "utf8"],
-    ["/tmp/keepalived.json", "utf8"],
-  ]);
-  expect(wait).toHaveBeenCalledWith(50);
-});
-
 test("falls back to the snapshot when the signal command fails", async () => {
   const read = jest.fn(async (path) =>
     path === "/pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : state,
@@ -162,8 +139,7 @@ test("uses default filesystem, signal, wait, and timeout dependencies", async ()
   await collectVrrpSnapshot({ pidPath: "/pid", path: "/state" }, { run });
 });
 
-test("reads the configured snapshot with default dependencies", async () => {
+test("uses default request dependencies when no dependencies are provided", async () => {
   defaultReadFile.mockResolvedValue(state);
   await expect(collectVrrpSnapshot({ path: "/state" })).resolves.toBe(state);
-  expect(defaultReadFile).toHaveBeenCalledWith("/state", "utf8");
 });

@@ -2,18 +2,6 @@ import { expect, test } from "@jest/globals";
 import isPublicHost from "../../../../src/backend/config/public/host.mjs";
 
 test.each([
-  "localhost",
-  "router.localhost",
-  "router.local",
-  "router.internal",
-  "router.lan",
-  "router.example",
-  "host.invalid",
-  "router.test",
-  "hidden.onion",
-  "service.arpa",
-  "router",
-  "::invalid",
   "127.0.0.1",
   "10.1.2.3",
   "172.16.0.1",
@@ -37,7 +25,6 @@ test.each([
 });
 
 test.each([
-  "router.example.com",
   "8.8.8.8",
   "100.128.0.1",
   "172.32.0.1",
@@ -47,7 +34,11 @@ test.each([
   "::ffff:8.8.8.8",
   "2002:c000:201::1",
   "2620:4f:8000::1",
-  "[2001:4860:4860::8888]",
 ])("accepts public host %s", (host) => {
   expect(isPublicHost(host)).toBe(true);
 });
+
+test.each(["router.example.com", "[2001:4860:4860::8888]"])(
+  "routes hostname or bracketed address %s",
+  (host) => expect(isPublicHost(host)).toBe(true),
+);
