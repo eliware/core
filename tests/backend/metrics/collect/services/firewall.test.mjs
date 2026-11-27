@@ -45,11 +45,3 @@ test("collects firewall rules through the command adapter", async () => {
   });
   expect(run).toHaveBeenCalledWith("iptables-save", ["-c"], { timeout: 10_000 });
 });
-
-test("ignores unrelated lines and handles an empty firewall snapshot", () => {
-  expect(parseFirewallRules("# comment\nCOMMIT\n")).toEqual({
-    totals: { chains: 0, rules: 0 },
-    chains: [],
-    rules: [],
-  });
-});

@@ -1,4 +1,5 @@
 import createApplicationIntegrations from "./main-integrations.mjs";
+import createReadinessState from "./readiness-state.mjs";
 
 export default async function startWebApplication(dependencies) {
   const {
@@ -39,7 +40,7 @@ export default async function startWebApplication(dependencies) {
       dependencies,
       log,
     );
-  let ready = false;
+  const readiness = createReadinessState();
   dependencies.registerHandlers({ log });
   const server = dependencies.createServer();
   const webhookServer = dependencies.createServer();
@@ -63,7 +64,7 @@ export default async function startWebApplication(dependencies) {
     isPeerConfigured: peerMonitor.isConfigured,
     matchesPeerToken: peerMonitor.matchesToken,
     routerName,
-    isReady: () => ready,
+    isReady: readiness.isReady,
   });
   const shutdownHook = dependencies.createShutdownHook({
     server,
@@ -76,7 +77,7 @@ export default async function startWebApplication(dependencies) {
     isListening: (item) => openServers.has(item),
   });
   const stopApplication = async () => {
-    ready = false;
+    readiness.markNotReady();
     return shutdownHook();
   };
   dependencies.registerSignals({ log, shutdownHook: stopApplication });
@@ -89,7 +90,7 @@ export default async function startWebApplication(dependencies) {
     metricsMonitor.start();
     systemdEventMonitor.start();
     peerMonitor.start();
-    ready = true;
+    readiness.markReady();
   } catch (error) {
     await shutdownHook();
     throw error;

@@ -1,12 +1,13 @@
 import isUsableVirtualAddress from "./address/policy.mjs";
 import parseAddressOptions from "./address/options.mjs";
+import extractVirtualAddressBlock from "./address/block.mjs";
 
 export default function parseVirtualAddresses(body) {
-  const block = body.match(/virtual_ipaddress\s*\{([^}]*)\}/u);
-  if (!block) return { valid: [], invalid: ["missing"] };
+  const block = extractVirtualAddressBlock(body);
+  if (block === null) return { valid: [], invalid: ["missing"] };
   const valid = [];
   const invalid = [];
-  for (const line of block[1].split(/\r?\n/u)) {
+  for (const line of block.split(/\r?\n/u)) {
     const tokens = parseAddressOptions(line);
     if (!tokens.length) continue;
     if (!isUsableVirtualAddress(tokens[0])) {

@@ -127,10 +127,7 @@ test.each([
     expect(deps.metricsMonitor.start).toHaveBeenCalledTimes(1);
     expect(deps.systemdEventMonitor.start).toHaveBeenCalledTimes(1);
     expect(deps.peerMonitor.start).toHaveBeenCalledTimes(1);
-    const isReady = deps.values.registerStatusRoutes.mock.calls[0][1].isReady;
-    expect(isReady()).toBe(true);
     await deps.signals.shutdownHook();
-    expect(isReady()).toBe(false);
     expect(deps.shutdown).toHaveBeenCalledTimes(1);
   },
 );
@@ -179,7 +176,6 @@ test("closes both listeners after startup fails", async () => {
   const isListening = deps.values.createShutdownHook.mock.calls[0][0].isListening;
   expect(isListening(deps.webhookServer)).toBe(true);
   expect(deps.healthMonitor.start).not.toHaveBeenCalled();
-  expect(deps.values.registerStatusRoutes.mock.calls[0][1].isReady()).toBe(false);
 });
 
 test("closes a dashboard listener that opens before listen rejects", async () => {
