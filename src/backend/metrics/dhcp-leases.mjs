@@ -1,6 +1,6 @@
 import countIscLeases from "./leases/isc.mjs";
 import countDnsmasqLeases from "./leases/dnsmasq.mjs";
-import summarizeKeaLeases from "./leases/kea-csv.mjs";
+import summarizeKeaLeases from "./leases/kea/csv.mjs";
 
 export default function summarizeLeases(source, format, now = Date.now()) {
   if (format === "kea-csv") {

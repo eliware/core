@@ -21,7 +21,7 @@ test("validates DHCP service sections", () => {
   }
 });
 
-test("validates DDNS and control agent settings", () => {
+test("dispatches DDNS and control-agent service sections", () => {
   expect(
     validateKea("etc/kea/kea-dhcp-ddns.conf", { DhcpDdns: { loggers: [{}], port: 53001 } }),
   ).toEqual([]);
@@ -30,12 +30,6 @@ test("validates DDNS and control agent settings", () => {
       "Control-agent": { loggers: [{}], "http-port": 8001, "control-sockets": {} },
     }),
   ).toEqual([]);
-  expect(validateKea("etc/kea/kea-dhcp-ddns.conf", { DhcpDdns: { port: 0 } })).toContain(
-    "port must be between 1 and 65535",
-  );
-  expect(
-    validateKea("etc/kea/kea-ctrl-agent.conf", { "Control-agent": { "http-port": 90000 } }),
-  ).toContain("http-port and control-sockets are required and valid");
 });
 
 test("rejects unmatched service identities and missing service settings", () => {

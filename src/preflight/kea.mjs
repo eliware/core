@@ -1,4 +1,6 @@
 import validateSubnets from "./kea/subnets.mjs";
+import validateDdnsService from "./kea/ddns.mjs";
+import validateControlAgentService from "./kea/control-agent.mjs";
 
 const services = new Map([
   ["kea-dhcp4.conf", "Dhcp4"],
@@ -24,18 +26,7 @@ export default function validateKea(file, config) {
     if (!body["lease-database"]?.type) errors.push("lease-database.type is required");
     errors.push(...validateSubnets(body[`subnet${version}`] ?? [], version));
   }
-  if (
-    section === "DhcpDdns" &&
-    (!Number.isInteger(body.port) || body.port < 1 || body.port > 65535)
-  )
-    errors.push("port must be between 1 and 65535");
-  if (
-    section === "Control-agent" &&
-    (!Number.isInteger(body["http-port"]) ||
-      body["http-port"] < 1 ||
-      body["http-port"] > 65535 ||
-      !body["control-sockets"])
-  )
-    errors.push("http-port and control-sockets are required and valid");
+  if (section === "DhcpDdns") errors.push(...validateDdnsService(body));
+  if (section === "Control-agent") errors.push(...validateControlAgentService(body));
   return errors;
 }

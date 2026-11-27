@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import summarizeKeaLeases from "../../../../src/backend/metrics/leases/kea-csv.mjs";
+import summarizeKeaLeases from "../../../../../src/backend/metrics/leases/kea/csv.mjs";
 
 const now = Date.parse("2026-11-19T12:00:00Z");
 const headers =
