@@ -1,6 +1,5 @@
 import parseArguments from "./cli/arguments.mjs";
-import formatCliError from "./cli/error-output.mjs";
-import writeHelp from "./help.mjs";
+import createCliOutput from "./cli/output.mjs";
 import preflight from "./preflight.mjs";
 import compare from "./compare.mjs";
 import loadServiceCatalog from "./service-catalog/load.mjs";
@@ -26,25 +25,26 @@ export default async function runCli(
     systemCommand = runSystemCommand,
   },
 ) {
+  const output = createCliOutput(write);
   const parsed = parseArguments(args);
   if (parsed.type === "help") {
-    writeHelp(write);
+    output.help();
     return 0;
   }
   if (parsed.type === "version") {
-    write(version);
+    output.value(version);
     return 0;
   }
 
   if (parsed.type === "preflight") {
     const result = await preflightCommand(cwd);
-    for (const line of result.lines) write(line);
+    output.lines(result.lines);
     return result.ok ? 0 : 1;
   }
 
   if (parsed.type === "catalog") {
     const result = runCatalogCommand(cwd, catalogCommand);
-    for (const line of result.lines) write(line);
+    output.lines(result.lines);
     return result.ok ? 0 : 1;
   }
 
@@ -52,21 +52,21 @@ export default async function runCli(
     const command = parsed.type === "status" ? runStatusCommand : runReloadCommand;
     const operation = parsed.type === "status" ? { statusCommand } : { reloadCommand };
     const result = await command(parsed, { cwd, catalogCommand, systemCommand, ...operation });
-    for (const line of result.lines) write(line);
+    output.lines(result.lines);
     return result.usageError ? 2 : result.ok ? 0 : 1;
   }
 
   if (parsed.type === "compare") {
     const result = await runCompareCommand(parsed, { cwd, compareCommand });
-    for (const line of result.lines) write(line);
+    output.lines(result.lines);
     return result.ok ? 0 : 1;
   }
 
   if (parsed.type === "invalid") {
-    write(formatCliError("invalid", parsed.command));
+    output.error("invalid", parsed.command);
     return 2;
   }
 
-  write(formatCliError("unknown", parsed.argument));
+  output.error("unknown", parsed.argument);
   return 2;
 }
