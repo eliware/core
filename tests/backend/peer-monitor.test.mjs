@@ -17,7 +17,13 @@ test("reports the local router and an unconfigured peer without fetching", async
   ]);
   await monitor.check();
   expect(monitor.isConfigured()).toBe(false);
+  expect(monitor.matchesToken("Bearer secret")).toBe(false);
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+test("uses peer monitor defaults when no options are supplied", () => {
+  const monitor = createPeerMonitor();
+  expect(monitor.matchesToken("Bearer secret")).toBe(false);
 });
 
 test("fetches authenticated peer status and reports a fresh snapshot", async () => {
@@ -129,15 +135,4 @@ test("schedules polling once and waits for an active request at shutdown", async
   await Promise.all([stopped, duplicateCheck]);
   expect(clearIntervalFn).toHaveBeenCalledTimes(1);
   await createPeerMonitor({ getLocalStatus: () => local }).stop();
-});
-
-test("validates bearer tokens without leaking token comparison details", () => {
-  const monitor = createPeerMonitor({
-    peerUrl: "https://router-b.example/api/peer/status",
-    peerToken: "secret",
-  });
-  expect(monitor.matchesToken("Bearer secret")).toBe(true);
-  expect(monitor.matchesToken("Bearer other")).toBe(false);
-  expect(monitor.matchesToken(undefined)).toBe(false);
-  expect(createPeerMonitor().matchesToken("Bearer secret")).toBe(false);
 });

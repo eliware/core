@@ -1,11 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
-
-function bearerMatches(candidate, token) {
-  if (!token || typeof candidate !== "string") return false;
-  const expected = Buffer.from(`Bearer ${token}`);
-  const actual = Buffer.from(candidate);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
-}
+import bearerMatches from "./peer/token.mjs";
 
 export default function createPeerMonitor({
   routerName = "Core router",

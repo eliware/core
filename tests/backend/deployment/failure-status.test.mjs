@@ -55,3 +55,24 @@ test("formats a non-error failure value", () => {
     }).error,
   ).toBe("null");
 });
+
+test.each([
+  { recoveryError: new Error("rollback failed") },
+  { recoveryError: "rollback unavailable" },
+])("formats recovery failures with %p", ({ recoveryError }) => {
+  const steps = [{ name: "npm test", status: "failed" }];
+  const status = createFailureStatus({
+    error: new Error("deployment failed"),
+    event: "push",
+    runId: "123456",
+    recoveryError,
+    recoveryFailed: true,
+    startedAt: null,
+    steps,
+    now: fixedNow,
+  });
+  expect(status.recovery).toBe(
+    `Recovery failed: ${String(recoveryError?.message ?? recoveryError)}`,
+  );
+  expect(status.steps).toEqual([...steps, { name: "restore previous commit", status: "failed" }]);
+});

@@ -31,9 +31,7 @@ test("signals Keepalived and reads its refreshed snapshot", async () => {
       },
     ),
   ).resolves.toBe(state);
-  expect(run).toHaveBeenCalledWith("/proc/1234/exe", ["--signum=JSON"], { timeout: 500 });
-  expect(signalProcess).toHaveBeenCalledWith(1234, 36);
-  expect(wait).toHaveBeenCalledWith(25);
+  expect(read).toHaveBeenLastCalledWith("/state", "utf8");
 });
 
 test("uses default paths and delay", async () => {

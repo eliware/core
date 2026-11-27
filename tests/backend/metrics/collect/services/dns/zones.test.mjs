@@ -1,12 +1,13 @@
 import { expect, jest, test } from "@jest/globals";
 import collectDnsZones from "../../../../../../src/backend/metrics/collect/services/dns/zones.mjs";
+import collectServiceMetric from "../../../../../../src/backend/metrics/collect/services.mjs";
 
 test("filters directory entries and aggregates records from zone files", async () => {
   const readDirectory = jest
     .fn()
     .mockResolvedValue([{ name: "db.example.test", isDirectory: () => false }]);
   const readFile = jest.fn().mockResolvedValue("$ORIGIN example.test.\n@ IN A 192.0.2.10\n");
-  const result = await collectDnsZones(
+  const result = await collectServiceMetric(
     { type: "dns-zones", path: "/etc/named/zones" },
     { readDirectory, readFile },
   );

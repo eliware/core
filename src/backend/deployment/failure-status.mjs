@@ -3,6 +3,8 @@ export default function createFailureStatus({
   event,
   runId,
   recovery,
+  recoveryError,
+  recoveryFailed = false,
   startedAt,
   steps,
   now,
@@ -13,9 +15,13 @@ export default function createFailureStatus({
     status: "failed",
     failedStep: error?.stepName ?? "repository check",
     error: String(error?.message ?? error).slice(0, 300),
-    recovery,
+    recovery: recoveryFailed
+      ? `Recovery failed: ${String(recoveryError?.message ?? recoveryError).slice(0, 200)}`
+      : recovery,
     startedAt,
     finishedAt: now().toISOString(),
-    steps,
+    steps: recoveryFailed
+      ? [...steps, { name: "restore previous commit", status: "failed" }]
+      : steps,
   };
 }

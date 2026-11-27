@@ -1,6 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
-import collectFirewall from "../../../../../src/backend/metrics/collect/services/firewall.mjs";
 import parseFirewallRules from "../../../../../src/backend/metrics/collect/services/firewall/parser.mjs";
+import collectServiceMetric from "../../../../../src/backend/metrics/collect/services.mjs";
 
 test("parses firewall tables, counters, and readable rule fields", () => {
   const result = parseFirewallRules(
@@ -40,7 +40,7 @@ test("parses firewall tables, counters, and readable rule fields", () => {
 
 test("collects firewall rules through the command adapter", async () => {
   const run = jest.fn().mockResolvedValue({ stdout: "*filter\n:INPUT ACCEPT [1:2]\nCOMMIT\n" });
-  await expect(collectFirewall({ run, timeoutMs: 10_000 })).resolves.toMatchObject({
+  await expect(collectServiceMetric({ type: "firewall" }, { run })).resolves.toMatchObject({
     totals: { chains: 1 },
   });
   expect(run).toHaveBeenCalledWith("iptables-save", ["-c"], { timeout: 10_000 });

@@ -76,6 +76,8 @@ export default async function executeDeployment({
     await notifyDeployment({ status, notify, branch, githubPayload });
   } catch (error) {
     let recovery;
+    let recoveryError;
+    let recoveryFailed = false;
     if (deploymentState.previousCommit) {
       try {
         recovery = await recover({
@@ -88,12 +90,24 @@ export default async function executeDeployment({
             ? { catalogActions: deploymentState.catalogActions }
             : {}),
         });
-      } catch (recoveryError) {
-        recovery = `Recovery failed: ${String(recoveryError?.message ?? recoveryError).slice(0, 200)}`;
-        steps.push({ name: "restore previous commit", status: "failed" });
+      } catch (recoveryFailure) {
+        recoveryFailed = true;
+        recoveryError = recoveryFailure;
       }
     }
-    status.set(createFailureStatus({ error, event, runId, recovery, startedAt, steps, now }));
+    status.set(
+      createFailureStatus({
+        error,
+        event,
+        runId,
+        recovery,
+        recoveryError,
+        recoveryFailed,
+        startedAt,
+        steps,
+        now,
+      }),
+    );
     releaseLockSafely();
     await notifyDeployment({ status, notify, branch, githubPayload });
   } finally {

@@ -1,3 +1,5 @@
+import getHandshakeTime from "./handshake-time.mjs";
+
 function parseNumber(value) {
   const number = Number(value);
   return Number.isSafeInteger(number) && number >= 0 ? number : null;
@@ -21,10 +23,7 @@ export default function parseWireGuardDump(output, now = () => new Date()) {
       publicKey: values[0],
       endpoint: values[2] === "(none)" ? null : values[2],
       allowedIPs: values[3] === "(none)" ? [] : values[3].split(","),
-      lastHandshakeAt:
-        handshakeSeconds === null || handshakeSeconds === 0
-          ? null
-          : new Date(checkedAtMs - handshakeSeconds * 1000).toISOString(),
+      lastHandshakeAt: getHandshakeTime(handshakeSeconds, checkedAtMs),
       receivedBytes: parseNumber(values[5]),
       sentBytes: parseNumber(values[6]),
       keepaliveSeconds: parseNumber(values[7]),

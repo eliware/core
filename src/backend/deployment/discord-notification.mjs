@@ -4,8 +4,8 @@ import escapeMarkdown from "./notification/escape.mjs";
 import formatCommits from "./notification/commits.mjs";
 import formatFileChanges from "./notification/files.mjs";
 import formatSteps from "./notification/steps.mjs";
-import resolveNotificationLinks from "./notification/links.mjs";
 import formatDeploymentDuration from "./notification/duration.mjs";
+import normalizeDeploymentPayload from "./notification/payload.mjs";
 
 export default function createDeploymentDiscordNotification({
   status,
@@ -20,11 +20,10 @@ export default function createDeploymentDiscordNotification({
   finishedAt,
 }) {
   const succeeded = status === "succeeded";
-  const commits = Array.isArray(githubPayload.commits) ? githubPayload.commits : [];
-  const { repository, compareUrl } = resolveNotificationLinks(githubPayload);
-  const ref =
-    typeof githubPayload.ref === "string" ? githubPayload.ref.replace(/^refs\/heads\//u, "") : "";
-  const targetBranch = ref || branch;
+  const { commits, repository, compareUrl, targetBranch, author } = normalizeDeploymentPayload({
+    branch,
+    githubPayload,
+  });
   const fields = [
     { name: "Deployment ID", value: String(runId ?? "unknown"), inline: true },
     { name: "Branch", value: escapeMarkdown(targetBranch), inline: true },
@@ -52,8 +51,6 @@ export default function createDeploymentDiscordNotification({
   const elapsed = formatDeploymentDuration(startedAt, finishedAt);
   if (elapsed) fields.push({ name: "Duration", value: elapsed, inline: true });
 
-  const actor = githubPayload.pusher?.name || githubPayload.sender?.login;
-  const author = actor ? { name: escapeMarkdown(actor), url: repository?.url } : undefined;
   const description = [
     `Branch: **${escapeMarkdown(targetBranch)}**`,
     `Commits: **${commits.length}**`,
