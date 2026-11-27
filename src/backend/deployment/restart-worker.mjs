@@ -1,6 +1,7 @@
 import notifyDeployment from "./notify.mjs";
 import restore from "./restart-worker/restore.mjs";
 import createRestartStatusUpdater from "./restart-worker/status.mjs";
+import persistStatusSafely from "./restart-worker/persist-status-safely.mjs";
 
 export default async function runRestartWorker(payload, { run, checkReady, saveStatus, notify }) {
   const steps = payload.status.steps;
@@ -21,7 +22,7 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     payload.status.finishedAt = new Date().toISOString();
   }
   status.finish();
-  await saveStatusSafely(saveStatus, payload.status);
+  await persistStatusSafely(saveStatus, payload.status);
   await notifyDeployment({
     status: {
       get: () => payload.status,
@@ -31,13 +32,5 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     branch: payload.branch,
     githubPayload: payload.githubPayload,
   });
-  await saveStatusSafely(saveStatus, payload.status);
-}
-
-async function saveStatusSafely(saveStatus, status) {
-  try {
-    await saveStatus(status);
-  } catch (error) {
-    console.error("Core could not save the final deployment status.", error);
-  }
+  await persistStatusSafely(saveStatus, payload.status);
 }

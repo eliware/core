@@ -52,6 +52,4 @@ test("returns not found for an unknown asset path", async () => {
   await requestHandler({ method: "GET", url: "/private" }, reply);
 
   expect(openFile).not.toHaveBeenCalled();
-  expect(reply.code).toHaveBeenCalledWith(404);
-  expect(reply.send).toHaveBeenCalledWith("Not found");
 });

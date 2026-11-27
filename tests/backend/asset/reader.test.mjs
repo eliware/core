@@ -18,12 +18,11 @@ const { default: readAsset } = await import("../../../src/backend/asset/reader.m
 
 const assetRoot = resolve("public");
 const assetPath = resolve(assetRoot, "index.html");
+const resolveAssetPath = (file) => Promise.resolve(file === assetRoot ? assetRoot : assetPath);
 
 test("reads a checked asset with default and injected filesystem helpers", async () => {
-  defaultRealpath.mockResolvedValue(assetPath);
-  await expect(
-    readAsset({ assetRoot, assetPath, realAsset: assetPath }, {}),
-  ).resolves.toBeInstanceOf(Buffer);
+  defaultRealpath.mockImplementation(resolveAssetPath);
+  await expect(readAsset({ assetRoot, assetPath }, {})).resolves.toBeInstanceOf(Buffer);
   expect(defaultOpen).toHaveBeenCalledWith(assetPath, "r");
   expect(defaultRealpath).toHaveBeenCalledWith(assetPath);
   expect(defaultStat).toHaveBeenCalledWith(assetPath);
@@ -33,10 +32,10 @@ test("reads a checked asset with default and injected filesystem helpers", async
   const openFile = jest.fn().mockResolvedValue(handle);
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
+      { assetRoot, assetPath },
       {
         openFile,
-        resolvePath: jest.fn().mockResolvedValue(assetPath),
+        resolvePath: resolveAssetPath,
         statPath: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
       },
     ),
@@ -59,10 +58,10 @@ test("returns asset content when closing the handle fails", async () => {
 
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
+      { assetRoot, assetPath },
       {
         openFile: jest.fn().mockResolvedValue(handle),
-        resolvePath: jest.fn().mockResolvedValue(assetPath),
+        resolvePath: resolveAssetPath,
         statPath: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
       },
     ),
@@ -74,8 +73,8 @@ test("returns a missing result when the file does not exist", async () => {
 
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
-      { openFile: jest.fn().mockRejectedValue(error) },
+      { assetRoot, assetPath },
+      { openFile: jest.fn().mockRejectedValue(error), resolvePath: resolveAssetPath },
     ),
   ).resolves.toBeNull();
 });
@@ -85,8 +84,8 @@ test("propagates filesystem errors other than missing files", async () => {
 
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
-      { openFile: jest.fn().mockRejectedValue(error) },
+      { assetRoot, assetPath },
+      { openFile: jest.fn().mockRejectedValue(error), resolvePath: resolveAssetPath },
     ),
   ).rejects.toBe(error);
 });
@@ -96,10 +95,10 @@ test("rejects a file handle that does not match the checked path", async () => {
 
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
+      { assetRoot, assetPath },
       {
         openFile: jest.fn().mockResolvedValue(handle),
-        resolvePath: jest.fn().mockResolvedValue(assetPath),
+        resolvePath: resolveAssetPath,
         statPath: jest.fn().mockResolvedValue({ dev: 9, ino: 10 }),
       },
     ),
@@ -111,13 +110,17 @@ test("rejects a file handle that does not match the checked path", async () => {
 test("rejects a real asset path that changes outside its root after opening", async () => {
   const handle = createHandle();
   const aliasPath = resolve(assetRoot, "alias.html");
-  const resolvePath = jest.fn((path) =>
-    Promise.resolve(path === aliasPath ? assetPath : resolve("private", "secret")),
-  );
+  let assetResolutions = 0;
+  const resolvePath = jest.fn((path) => {
+    if (path === assetRoot) return Promise.resolve(assetRoot);
+    if (path === aliasPath && ++assetResolutions === 2)
+      return Promise.resolve(resolve("private", "secret"));
+    return Promise.resolve(assetPath);
+  });
 
   await expect(
     readAsset(
-      { assetRoot, assetPath: aliasPath, realAsset: assetPath },
+      { assetRoot, assetPath: aliasPath },
       {
         openFile: jest.fn().mockResolvedValue(handle),
         resolvePath,
@@ -136,10 +139,10 @@ test("closes the file handle when reading fails", async () => {
 
   await expect(
     readAsset(
-      { assetRoot, assetPath, realAsset: assetPath },
+      { assetRoot, assetPath },
       {
         openFile: jest.fn().mockResolvedValue(handle),
-        resolvePath: jest.fn().mockResolvedValue(assetPath),
+        resolvePath: resolveAssetPath,
         statPath: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
       },
     ),

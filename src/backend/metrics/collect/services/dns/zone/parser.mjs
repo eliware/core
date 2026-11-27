@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import getDefaultZoneOrigin from "./origin.mjs";
 
 const recordTypes = new Set([
   "A",
@@ -45,7 +45,7 @@ function normalizeOwner(owner, origin) {
 }
 
 export default function parseDnsZoneRecords(contents, fileName) {
-  let origin = `${basename(fileName).replace(/\.(?:zone|db|dns)$/iu, "")}.`;
+  let origin = getDefaultZoneOrigin(fileName);
   let currentOwner = "@";
   let statement = "";
   let depth = 0;
