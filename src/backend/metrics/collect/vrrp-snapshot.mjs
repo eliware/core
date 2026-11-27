@@ -1,11 +1,10 @@
 import requestVrrpSnapshot from "./vrrp/request-snapshot.mjs";
 import readVrrpSnapshot from "./vrrp/snapshot-reader.mjs";
+import collectVrrpSnapshotWithFallback from "./vrrp/collector.mjs";
 
-export default async function collectVrrpSnapshot(metric, dependencies = {}) {
-  try {
-    await requestVrrpSnapshot(metric, dependencies);
-  } catch {
-    // Use the configured snapshot when Keepalived cannot produce a new one.
-  }
-  return readVrrpSnapshot(metric, dependencies);
+export default function collectVrrpSnapshot(metric, dependencies = {}) {
+  return collectVrrpSnapshotWithFallback(
+    () => requestVrrpSnapshot(metric, dependencies),
+    () => readVrrpSnapshot(metric, dependencies),
+  );
 }
