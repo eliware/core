@@ -1,5 +1,5 @@
-import removeDnsZoneComment from "../comment.mjs";
-import getParenthesisDelta from "./parenthesis-delta.mjs";
+import removeDnsZoneComment from "../../../../../../../dns/zone/comment.mjs";
+import getParenthesisDelta from "../../../../../../../dns/zone/parenthesis-delta.mjs";
 
 export default function readDnsZoneStatements(contents) {
   let statement = "";

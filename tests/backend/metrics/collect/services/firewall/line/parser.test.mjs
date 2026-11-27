@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseFirewallTableLine from "../../../../../../src/backend/metrics/collect/services/firewall/table-parser.mjs";
+import parseFirewallTableLine from "../../../../../../../src/backend/metrics/collect/services/firewall/line/parser.mjs";
 
 test("dispatches table declarations, chains, and rules", () => {
   expect(parseFirewallTableLine("*nat", "filter")).toEqual({ table: "nat" });

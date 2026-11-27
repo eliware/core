@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import removeDnsZoneComment from "../../../../../../../src/backend/metrics/collect/services/dns/zone/comment.mjs";
+import removeDnsZoneComment from "../../../src/dns/zone/comment.mjs";
 
 test("removes comments outside quoted values", () => {
   expect(removeDnsZoneComment('www IN TXT "semi;colon" ; trailing comment')).toBe(

@@ -1,6 +1,6 @@
 import parseFirewallRuleFields from "./rule-fields.mjs";
 import parseFirewallCounter from "./counter.mjs";
-import parseFirewallChain from "./chains.mjs";
+import parseFirewallChain from "./chain.mjs";
 
 export default function parseFirewallTableLine(line, table) {
   if (line.startsWith("*") && line.length > 1) return { table: line.slice(1) };

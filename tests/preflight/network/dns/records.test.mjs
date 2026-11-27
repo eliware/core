@@ -1,6 +1,6 @@
 import { expect, test } from "@jest/globals";
 import validateDnsRecord from "../../../../src/preflight/network/dns/records.mjs";
-import tokenizeDnsRecord from "../../../../src/preflight/network/dns/tokenize.mjs";
+import tokenizeDnsRecord from "../../../../src/dns/tokenize.mjs";
 
 test.each([
   [["A", "IN", "NS", "ns.test."], "NS"],

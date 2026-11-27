@@ -1,4 +1,4 @@
-import parseFirewallTableLine from "./table-parser.mjs";
+import parseFirewallTableLine from "./line/parser.mjs";
 
 export default function parseFirewallRules(output) {
   let table = "filter";

@@ -1,4 +1,4 @@
-import tokenizeDnsRecord from "../../../../../../../preflight/network/dns/tokenize.mjs";
+import tokenizeDnsRecord from "../../../../../../../dns/tokenize.mjs";
 import readDnsZoneRecordFields from "./fields.mjs";
 
 export default function parseDnsZoneRecord(line, sourceLine, currentOwner, origin) {

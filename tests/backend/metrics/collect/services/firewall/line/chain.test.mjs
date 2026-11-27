@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseFirewallChain from "../../../../../../src/backend/metrics/collect/services/firewall/chains.mjs";
+import parseFirewallChain from "../../../../../../../src/backend/metrics/collect/services/firewall/line/chain.mjs";
 
 test("parses a chain declaration with its table and counters", () => {
   expect(parseFirewallChain(":INPUT DROP [4:500]", "filter")).toEqual({

@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseFirewallRuleFields from "../../../../../../src/backend/metrics/collect/services/firewall/rule-fields.mjs";
+import parseFirewallRuleFields from "../../../../../../../src/backend/metrics/collect/services/firewall/line/rule-fields.mjs";
 
 test("extracts supported firewall fields and preserves quoted values", () => {
   expect(

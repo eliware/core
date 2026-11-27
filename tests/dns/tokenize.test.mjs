@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import tokenizeDnsRecord from "../../../../src/preflight/network/dns/tokenize.mjs";
+import tokenizeDnsRecord from "../../src/dns/tokenize.mjs";
 
 test("splits DNS record fields and removes grouping parentheses", () => {
   expect(tokenizeDnsRecord("@ IN SOA ns.test. host.test. ( 1 3600 )")).toEqual([

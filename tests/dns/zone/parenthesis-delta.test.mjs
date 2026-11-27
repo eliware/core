@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import getParenthesisDelta from "../../../../../../../../src/backend/metrics/collect/services/dns/zone/statement/parenthesis-delta.mjs";
+import getParenthesisDelta from "../../../src/dns/zone/parenthesis-delta.mjs";
 
 test.each([
   ["record ( value )", 0],

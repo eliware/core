@@ -1,4 +1,6 @@
-import tokenizeDnsRecord from "./dns/tokenize.mjs";
+import tokenizeDnsRecord from "../../dns/tokenize.mjs";
+import removeDnsZoneComment from "../../dns/zone/comment.mjs";
+import getParenthesisDelta from "../../dns/zone/parenthesis-delta.mjs";
 import validateDnsRecord from "./dns/records.mjs";
 import validateDnsZoneRequirements from "./dns/zone-requirements.mjs";
 
@@ -12,10 +14,10 @@ export default function validateDns(file, text) {
   let pendingOwnerOmitted = false;
   let previousOwner;
   for (const [index, source] of records.entries()) {
-    const line = stripDnsComment(source).trim();
+    const line = removeDnsZoneComment(source).trim();
     if (!line) continue;
     if (!pending) pendingOwnerOmitted = /^\s/u.test(source) && !line.startsWith("$");
-    parentheses += countParentheses(line, "(") - countParentheses(line, ")");
+    parentheses += getParenthesisDelta(line);
     if (parentheses < 0) {
       errors.push(`FAIL ${file}:${index + 1}: record parentheses are not balanced.`);
       parentheses = 0;
@@ -38,30 +40,4 @@ export default function validateDns(file, text) {
   if (parentheses !== 0 || pending)
     errors.push(`FAIL ${file}: record parentheses are not balanced.`);
   return [...errors, ...validateDnsZoneRequirements(file, soa, nameservers)];
-}
-
-function stripDnsComment(line) {
-  let quoted = false;
-  let escaped = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const character = line[index];
-    if (escaped) escaped = false;
-    else if (quoted && character === "\\") escaped = true;
-    else if (character === '"') quoted = !quoted;
-    else if (!quoted && character === ";") return line.slice(0, index);
-  }
-  return line;
-}
-
-function countParentheses(line, target) {
-  let quoted = false;
-  let escaped = false;
-  let count = 0;
-  for (const character of line) {
-    if (escaped) escaped = false;
-    else if (quoted && character === "\\") escaped = true;
-    else if (character === '"') quoted = !quoted;
-    else if (!quoted && character === target) count += 1;
-  }
-  return count;
 }
