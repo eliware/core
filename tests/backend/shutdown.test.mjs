@@ -98,3 +98,19 @@ test("ignores close errors after a failed listener has stopped", async () => {
   await expect(shutdown()).resolves.toBeUndefined();
   expect(server.close).toHaveBeenCalledTimes(1);
 });
+
+test("closes listeners even when a monitor fails to stop", async () => {
+  const error = new Error("monitor stop failed");
+  const server = { close: jest.fn().mockResolvedValue(undefined) };
+  const webhookServer = { close: jest.fn().mockResolvedValue(undefined) };
+  const shutdown = createShutdownHook({
+    server,
+    webhookServer,
+    log: { info: jest.fn() },
+    stopHealthMonitor: () => Promise.reject(error),
+  });
+
+  await expect(shutdown()).rejects.toBe(error);
+  expect(server.close).toHaveBeenCalledTimes(1);
+  expect(webhookServer.close).toHaveBeenCalledTimes(1);
+});

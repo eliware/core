@@ -17,23 +17,25 @@ export default function createShutdownHook({
 
     shutdownPromise = Promise.resolve()
       .then(() =>
-        Promise.all([
+        Promise.allSettled([
           stopHealthMonitor(),
           stopMetricsMonitor(),
           stopSystemdEventMonitor(),
           stopPeerMonitor(),
         ]),
       )
-      .then(() =>
-        Promise.all(
+      .then(async (results) => {
+        await Promise.all(
           [server, webhookServer]
             .filter(Boolean)
             .filter((item) =>
               isListening ? isListening(item) : !item.server || item.server.listening,
             )
             .map((item) => closeServer(item)),
-        ),
-      )
+        );
+        const failedStop = results.find((result) => result.status === "rejected");
+        if (failedStop) throw failedStop.reason;
+      })
       .catch((error) => {
         shutdownPromise = undefined;
         throw error;

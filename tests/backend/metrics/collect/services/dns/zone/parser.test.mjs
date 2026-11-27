@@ -79,6 +79,17 @@ test("parses quoted fields and grouped records with the shared DNS tokenizer", (
   ]);
 });
 
+test("ignores parentheses inside quoted record data", () => {
+  const { records } = parseDnsZoneRecords(
+    'txt IN TXT "opening ( and closing )"\nwww IN A 192.0.2.1',
+    "example.zone",
+  );
+  expect(records.map(({ name, type }) => ({ name, type }))).toEqual([
+    { name: "txt.example.", type: "TXT" },
+    { name: "www.example.", type: "A" },
+  ]);
+});
+
 test("rejects a zone file with an unfinished record", () => {
   expect(() =>
     parseDnsZoneRecords("@ IN SOA ns.example. host.example. (\n  1 3600", "example.zone"),
