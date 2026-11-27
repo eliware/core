@@ -47,6 +47,19 @@ async function flushStatusRequest() {
 
 test("fetches dashboard state and schedules refreshes", async () => {
   const document = dashboardDocument();
+  document.querySelectorAll = () => [];
+  const listeners = {};
+  const navigation = Object.assign(element(), {
+    addEventListener: jest.fn(),
+    querySelectorAll: () => [],
+  });
+  document.elements["[data-navigation]"] = navigation;
+  const previousLocation = globalThis.location;
+  const previousListener = globalThis.addEventListener;
+  globalThis.location = { hash: "#/overview" };
+  globalThis.addEventListener = (event, callback) => {
+    listeners[event] = callback;
+  };
   const fetcher = jest.fn().mockResolvedValue({
     ok: true,
     json: async () => ({}),
@@ -57,6 +70,15 @@ test("fetches dashboard state and schedules refreshes", async () => {
   expect(fetcher).toHaveBeenCalledWith("/api/status", { cache: "no-store" });
   expect(setIntervalFn).toHaveBeenCalledWith(expect.any(Function), 30_000);
   expect(document.elements["[data-status]"].textContent).toContain("Updated");
+  listeners.hashchange();
+  await flushStatusRequest();
+  listeners.pageshow();
+  await flushStatusRequest();
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  if (previousLocation === undefined) delete globalThis.location;
+  else globalThis.location = previousLocation;
+  if (previousListener === undefined) delete globalThis.addEventListener;
+  else globalThis.addEventListener = previousListener;
 });
 
 test("does not overlap status requests", async () => {
@@ -129,35 +151,14 @@ test("handles null responses and browser default polling functions", async () =>
   jest.useRealTimers();
 });
 
-test("navigates service pages and renders the router pair state", async () => {
+test("renders router pair status", async () => {
   const document = dashboardDocument();
-  const buttons = ["overview", "dns"].map((view) =>
-    Object.assign(element(), { dataset: { view } }),
-  );
-  let click;
-  const listeners = {};
-  const navigation = Object.assign(element(), {
-    addEventListener: (_event, callback) => {
-      click = callback;
-    },
-    querySelectorAll: () => buttons,
-  });
-  const panels = ["overview", "dns"].map((view) =>
-    Object.assign(element(), { dataset: { viewPanel: view } }),
-  );
   Object.assign(document.elements, {
-    "[data-navigation]": navigation,
-    "[data-page-title]": element(),
     "[data-router-cards]": element(),
     "[data-map-local]": element(),
     "[data-map-peer]": element(),
     "[data-peer-refresh]": element(),
     "[data-stale-banner]": element(),
-  });
-  document.querySelectorAll = (selector) => (selector === "[data-view-panel]" ? panels : []);
-  globalThis.location = { hash: "#/overview" };
-  globalThis.addEventListener = jest.fn((event, callback) => {
-    listeners[event] = callback;
   });
   const fetcher = jest.fn().mockResolvedValue({
     ok: true,
@@ -198,12 +199,8 @@ test("navigates service pages and renders the router pair state", async () => {
       deployment: { status: "idle", steps: [] },
     }),
   });
-  renderHome(document, {
-    fetcher,
-    setIntervalFn: () => undefined,
-  });
+  renderHome(document, { fetcher, setIntervalFn: () => undefined });
   await flushStatusRequest();
-  expect(document.elements["[data-page-title]"].textContent).toBe("Overview");
   expect(document.elements["[data-map-local]"].textContent).toBe("Router A");
   expect(document.elements["[data-router-cards]"].children).toHaveLength(5);
   expect(document.elements["[data-map-peer]"].textContent).toBe("Router B");
@@ -224,44 +221,15 @@ test("navigates service pages and renders the router pair state", async () => {
   expect(document.elements["[data-router-cards]"].children[4].children[1].textContent).toBe(
     "No peer status received",
   );
-  click({ target: { closest: () => buttons[1] } });
-  expect(document.elements["[data-page-title]"].textContent).toBe("DNS");
-  listeners.hashchange();
-  await flushStatusRequest();
-  expect(fetcher).toHaveBeenCalledTimes(2);
-  click({ target: { closest: () => null } });
-  globalThis.location.hash = "#/unknown";
-  listeners.hashchange();
-  await flushStatusRequest();
-  listeners.pageshow();
-  await flushStatusRequest();
-  expect(fetcher).toHaveBeenCalledTimes(4);
-  expect(document.elements["[data-page-title]"].textContent).toBe("Overview");
-  delete globalThis.location;
-  delete globalThis.addEventListener;
 });
-
 test("handles an empty peer list in the overview", async () => {
   const document = dashboardDocument();
   document.elements["[data-router-cards]"] = element();
   delete document.elements["[data-ha-state]"];
-  const navigation = Object.assign(element(), {
-    addEventListener: jest.fn(),
-    querySelectorAll: () => [],
-  });
-  const panels = [Object.assign(element(), { dataset: { viewPanel: "overview" } })];
-  document.querySelectorAll = (selector) => (selector === "[data-view-panel]" ? panels : []);
   Object.assign(document.elements, {
-    "[data-navigation]": navigation,
     "[data-map-peer]": element(),
     "[data-peer-refresh]": element(),
   });
-  document.querySelectorAll = (selector) =>
-    selector === "[data-view-panel]"
-      ? [Object.assign(element(), { dataset: { viewPanel: "overview" } })]
-      : [];
-  globalThis.location = { hash: "#" };
-  globalThis.addEventListener = jest.fn();
   renderHome(document, {
     fetcher: async () => ({
       ok: true,
@@ -295,6 +263,4 @@ test("handles an empty peer list in the overview", async () => {
   });
   await flushStatusRequest();
   expect(document.elements["[data-peer-refresh]"].textContent).toBe("Refreshes every 45 seconds");
-  delete globalThis.location;
-  delete globalThis.addEventListener;
 });

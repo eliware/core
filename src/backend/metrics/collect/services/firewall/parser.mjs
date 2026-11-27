@@ -1,5 +1,6 @@
 import parseFirewallRuleFields from "./rule-fields.mjs";
 import parseFirewallCounter from "./counter.mjs";
+import parseFirewallChain from "./chains.mjs";
 
 export default function parseFirewallRules(output) {
   let table = "filter";
@@ -10,9 +11,9 @@ export default function parseFirewallRules(output) {
       table = line.slice(1);
       continue;
     }
-    const chain = /^:([^\s]+)\s+(\S+)\s+(\[\d+:\d+\])$/u.exec(line);
+    const chain = parseFirewallChain(line, table);
     if (chain) {
-      chains.push({ table, chain: chain[1], policy: chain[2], ...parseFirewallCounter(chain[3]) });
+      chains.push(chain);
       continue;
     }
     const match = /^(\[\d+:\d+\])\s+-A\s+(\S+)(?:\s+(.*))?$/u.exec(line);
