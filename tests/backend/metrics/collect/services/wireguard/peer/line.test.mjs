@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseWireGuardPeerLine from "../../../../../../src/backend/metrics/collect/services/wireguard/peer-line.mjs";
+import parseWireGuardPeerLine from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/line.mjs";
 
 const key = `${"C".repeat(43)}=`;
 const row = [key, "(none)", "192.0.2.1:51820", "10.0.0.2/32", "0", "100", "200", "25"];

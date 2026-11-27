@@ -1,11 +1,10 @@
-const SUCCESS_COLOR = 0x00ff00;
-const FAILURE_COLOR = 0xff0000;
 import escapeMarkdown from "./notification/escape.mjs";
 import formatCommits from "./notification/commits.mjs";
 import formatFileChanges from "./notification/files.mjs";
 import formatSteps from "./notification/steps.mjs";
 import formatDeploymentDuration from "./notification/duration.mjs";
 import normalizeDeploymentPayload from "./notification/payload.mjs";
+import createDeploymentStatusPresentation from "./notification/status-presentation.mjs";
 
 export default function createDeploymentDiscordNotification({
   status,
@@ -19,7 +18,7 @@ export default function createDeploymentDiscordNotification({
   startedAt,
   finishedAt,
 }) {
-  const succeeded = status === "succeeded";
+  const presentation = createDeploymentStatusPresentation({ status, failedStep, error });
   const { commits, repository, compareUrl, targetBranch, author } = normalizeDeploymentPayload({
     branch,
     githubPayload,
@@ -38,15 +37,7 @@ export default function createDeploymentDiscordNotification({
     ...formatFileChanges(commits),
     { name: "Deployment steps", value: formatSteps(steps) },
   ];
-  if (!succeeded && (failedStep || error)) {
-    fields.push({
-      name: "Failure",
-      value: [failedStep ? `Failed at ${escapeMarkdown(failedStep)}.` : "Deployment failed.", error]
-        .filter(Boolean)
-        .map(escapeMarkdown)
-        .join("\n"),
-    });
-  }
+  if (presentation.failure) fields.push(presentation.failure);
   if (recovery) fields.push({ name: "Recovery", value: escapeMarkdown(recovery) });
   const elapsed = formatDeploymentDuration(startedAt, finishedAt);
   if (elapsed) fields.push({ name: "Duration", value: elapsed, inline: true });
@@ -57,9 +48,9 @@ export default function createDeploymentDiscordNotification({
   ].join("\n");
 
   return {
-    title: `${succeeded ? "✅" : "❌"} Core deployment ${succeeded ? "succeeded" : "failed"}`,
+    title: presentation.title,
     message: description,
-    color: succeeded ? SUCCESS_COLOR : FAILURE_COLOR,
+    color: presentation.color,
     fields,
     url: compareUrl ?? repository?.url,
     author,

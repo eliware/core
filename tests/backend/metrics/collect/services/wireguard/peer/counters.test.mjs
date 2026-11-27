@@ -1,0 +1,13 @@
+import { expect, test } from "@jest/globals";
+import areValidWireGuardPeerCounters from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/counters.mjs";
+
+test.each([
+  [["0", "1", "2", "off"], true],
+  [["0", "1", "2", "25"], true],
+  [["bad", "1", "2", "25"], false],
+  [["0", "bad", "2", "25"], false],
+  [["0", "1", "bad", "25"], false],
+  [["0", "1", "2", "bad"], false],
+])("validates peer counters %j", (values, valid) => {
+  expect(areValidWireGuardPeerCounters(["", "", "", "", ...values])).toBe(valid);
+});
