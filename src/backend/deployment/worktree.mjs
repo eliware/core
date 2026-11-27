@@ -1,3 +1,5 @@
+import getRepositoryStatus from "./repository-status.mjs";
+
 export default async function verifyDeploymentWorktree({
   afterStep,
   repositoryPath,
@@ -10,11 +12,7 @@ export default async function verifyDeploymentWorktree({
   steps.push(result);
   onStart(afterStep, steps);
   try {
-    const worktree = await run("git", ["status", "--porcelain"], { cwd: repositoryPath });
-    const exitCode = worktree?.code ?? worktree?.exitCode ?? worktree?.status;
-    if (exitCode !== undefined && exitCode !== 0)
-      throw new Error(`Git status exited with code ${exitCode}.`);
-    if (String(worktree.stdout ?? "").trim())
+    if (await getRepositoryStatus(run, repositoryPath))
       throw new Error(`Configuration repository has uncommitted changes after ${afterStep}.`);
     result.status = "passed";
   } catch (error) {

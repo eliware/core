@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import getDefaultZoneOrigin from "../../../../../../../src/backend/metrics/collect/services/dns/zone/origin.mjs";
+import getDefaultZoneOrigin from "../../../../../../../src/backend/metrics/collect/services/dns/zone/default-origin.mjs";
 
 test.each([
   ["db.example.test", "db.example.test."],

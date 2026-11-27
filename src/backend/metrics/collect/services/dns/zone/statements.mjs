@@ -1,4 +1,4 @@
-import getDefaultZoneOrigin from "./origin.mjs";
+import getDefaultZoneOrigin from "./default-origin.mjs";
 import readStatements from "./statement/reader.mjs";
 import processDnsZoneStatements from "./statement/processor.mjs";
 

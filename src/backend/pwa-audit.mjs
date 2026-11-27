@@ -1,3 +1,5 @@
+import inspectPwaManifest from "./pwa-audit/manifest.mjs";
+
 export default async function runPwaAudit(browser, baseUrl) {
   const checks = [];
   const record = (name, passed, detail = "") => checks.push({ name, passed, detail });
@@ -12,10 +14,6 @@ export default async function runPwaAudit(browser, baseUrl) {
       return response.ok ? response.json() : null;
     });
     record("Manifest loads", Boolean(manifest));
-    record(
-      "Manifest has an install layout",
-      manifest?.display === "standalone" && Boolean(manifest.name) && Boolean(manifest.start_url),
-    );
     const manifestAssets = await page.evaluate(async (appManifest) => {
       if (!appManifest) return [];
       const icons = Array.isArray(appManifest.icons) ? appManifest.icons : [];
@@ -33,28 +31,8 @@ export default async function runPwaAudit(browser, baseUrl) {
         }),
       );
     }, manifest);
-    record(
-      "Manifest images load",
-      manifestAssets.length > 0 && manifestAssets.every((asset) => asset.loads),
-    );
-    record(
-      "Manifest has install icons",
-      manifestAssets.some(
-        (asset) => asset.sizes === "192x192" && asset.width === 192 && asset.height === 192,
-      ) &&
-        manifestAssets.some(
-          (asset) => asset.sizes === "512x512" && asset.width === 512 && asset.height === 512,
-        ),
-    );
-    record(
-      "Manifest has a maskable icon",
-      manifestAssets.some((asset) => asset.purpose?.includes("maskable") && asset.width === 512),
-    );
-    record(
-      "Manifest has desktop and mobile previews",
-      manifestAssets.some((asset) => asset.form_factor === "wide") &&
-        manifestAssets.some((asset) => asset.form_factor === "narrow"),
-    );
+    for (const check of inspectPwaManifest(manifest, manifestAssets))
+      record(check.name, check.passed);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload({ waitUntil: "networkidle0" });
     const controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
