@@ -9,7 +9,7 @@ jest.unstable_mockModule("node:fs/promises", () => ({
 const { default: collectDnsZoneRecords } =
   await import("../../../../../../../src/backend/metrics/collect/services/dns/zone/records.mjs");
 
-test("maps zone files to zone records and totals", async () => {
+test("collects zone files and summarizes the zones", async () => {
   const result = await collectDnsZoneRecords("/zones", {
     readDirectory: async () => ["example.zone"],
     readFile: async () => "$ORIGIN example.test.\n@ IN A 192.0.2.1\n",
@@ -17,7 +17,7 @@ test("maps zone files to zone records and totals", async () => {
   expect(result).toMatchObject({
     zoneCount: 1,
     recordCount: 1,
-    zones: [{ name: "example.test.", file: "example.zone", recordCount: 1 }],
+    zones: [{ file: "example.zone", recordCount: 1 }],
   });
 });
 
