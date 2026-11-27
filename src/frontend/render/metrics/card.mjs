@@ -1,4 +1,5 @@
 import renderDataTable from "../data-table.mjs";
+import renderDnsZones from "./zones.mjs";
 
 function appendText(document, parent, tag, className, value) {
   const element = document.createElement(tag);
@@ -72,20 +73,7 @@ export default function renderMetricCard(document, parent, component) {
         key,
         rows.map((row) => (row && typeof row === "object" ? row : { value: row })),
       );
-    if (component.type === "dns-zones")
-      for (const zone of values.zones ?? []) {
-        const details = document.createElement("details");
-        details.className = "zone-details";
-        appendText(
-          document,
-          details,
-          "summary",
-          "zone-summary",
-          `${zone.name} · ${zone.recordCount} records`,
-        );
-        renderDataTable(document, details, "Resource records", zone.records ?? []);
-        card.append(details);
-      }
+    if (component.type === "dns-zones") renderDnsZones(document, card, values.zones);
   }
   parent.append(card);
 }

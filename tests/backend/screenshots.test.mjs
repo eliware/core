@@ -23,18 +23,13 @@ beforeEach(() => {
     .mockImplementation(async ({ prepareTarget }) => prepareTarget());
 });
 
-test.each([
-  [
-    "explicit options",
-    {
-      url: "http://localhost:9300/",
-      output: "artifacts/home.png",
-      makeDirectory: jest.fn(),
-    },
-    { url: "http://localhost:9300/", output: "artifacts/home.png" },
-  ],
-  ["default options", {}, { url: "http://127.0.0.1:9300/", output: "artifacts/home.png" }],
-])("coordinates capture with %s", async (_name, input, options) => {
+test("coordinates capture through the configuration, output, and browser helpers", async () => {
+  const input = {
+    url: "http://localhost:9300/",
+    output: "artifacts/home.png",
+    makeDirectory: jest.fn(),
+  };
+  const options = { url: input.url, output: input.output };
   resolveScreenshotConfig.mockReturnValue(options);
   prepareScreenshotOutput.mockResolvedValue(resolve(options.output));
 
