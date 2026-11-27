@@ -6,7 +6,7 @@ import parseConfigFile from "./config-parser.mjs";
 import validateConfigFiles from "./preflight-config.mjs";
 import checkPackageMetadata from "./preflight/package/metadata-check.mjs";
 import isParseableConfig from "./preflight/config-files.mjs";
-import validateRepositoryCatalog from "./preflight/catalog.mjs";
+import checkRepositoryCatalog from "./preflight/catalog-check.mjs";
 import checkJavaScriptSyntax from "./preflight/javascript-syntax.mjs";
 import checkShellSyntax from "./preflight/shell-syntax.mjs";
 import checkRepositoryFormatting from "./preflight/format-check.mjs";
@@ -32,14 +32,17 @@ export default async function preflight(
   for (const file of inventory.files) {
     if (!isParseableConfig(file)) continue;
     try {
-      const result = parseConfigFile(file, readFile(resolve(root, file), "utf8"));
+      const contents = readFile(resolve(root, file), "utf8");
+      const result =
+        file === "core-catalog.yaml"
+          ? checkRepositoryCatalog(file, contents, inventory.files)
+          : parseConfigFile(file, contents);
       if (result.error) errors.push(`FAIL ${file}: ${result.error}.`);
       else {
         supported.push(file);
         if (file === "core-catalog.yaml") {
-          const catalog = validateRepositoryCatalog(file, result.value, inventory.files);
-          lines.push(...catalog.lines);
-          errors.push(...catalog.errors);
+          lines.push(...result.lines);
+          errors.push(...result.errors);
         }
       }
       if (file === "package.json" && !result.error) packageJson = result.value;
