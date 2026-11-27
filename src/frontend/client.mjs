@@ -4,12 +4,7 @@ import renderDeployment from "./render/deployment.mjs";
 import createClientStatus from "./client/status.mjs";
 import renderNavigation from "./client/navigation.mjs";
 import renderRouters from "./render/routers.mjs";
-
-function formatTime(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
-}
+import formatTime from "./time-format.mjs";
 
 export default function renderHome(document, options = {}) {
   const { fetcher = fetch, setIntervalFn = setInterval, now = () => new Date() } = options;

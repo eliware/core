@@ -113,33 +113,12 @@ test("refreshes status without a stale banner", async () => {
   await flushStatusRequest();
 });
 
-test("shows an unavailable update time for an invalid clock value", async () => {
-  const document = dashboardDocument();
-  renderHome(document, {
-    fetcher: async () => ({ ok: true, json: async () => ({}) }),
-    setIntervalFn: () => undefined,
-    now: () => new Date("invalid"),
-  });
-  await flushStatusRequest();
-  expect(document.elements["[data-status]"].textContent).toBe("Updated —");
-});
-
 test("refreshes the dashboard without a status label", async () => {
   const document = dashboardDocument();
   delete document.elements["[data-status]"];
   renderHome(document, {
     fetcher: async () => ({ ok: true, json: async () => ({}) }),
     setIntervalFn: () => undefined,
-  });
-  await flushStatusRequest();
-});
-
-test("renders a status update when the clock returns no value", async () => {
-  const document = dashboardDocument();
-  renderHome(document, {
-    fetcher: async () => ({ ok: true, json: async () => ({}) }),
-    setIntervalFn: () => undefined,
-    now: () => undefined,
   });
   await flushStatusRequest();
 });

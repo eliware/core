@@ -1,8 +1,4 @@
-function formatTime(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
-}
+import formatTime from "../time-format.mjs";
 
 function addTextElement(document, parent, tag, className, value) {
   const element = document.createElement(tag);

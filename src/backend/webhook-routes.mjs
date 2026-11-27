@@ -1,5 +1,5 @@
-import verifyGitHubSignature from "./github-signature.mjs";
 import createDeliveryTracker from "./webhook/deliveries.mjs";
+import validateWebhookRequest from "./webhook/request-validation.mjs";
 
 export default function registerWebhookRoutes(
   server,
@@ -8,30 +8,9 @@ export default function registerWebhookRoutes(
   const deliveries = createDeliveryTracker(maximumRememberedDeliveries);
 
   server.post("/api/github/webhook", async (request, reply) => {
-    if (!enabled || !secret) return reply.code(503).send({ error: "Webhook is not configured." });
-    if (!/^application\/json(?:\s*;|$)/iu.test(request.headers["content-type"]))
-      return reply.code(415).send({ error: "Webhook content type must be application/json." });
-    if (
-      !verifyGitHubSignature({
-        body: request.rawBody,
-        signature: request.headers["x-hub-signature-256"],
-        secret,
-      })
-    ) {
-      return reply.code(401).send({ error: "Webhook signature is invalid." });
-    }
-    if (!request.body || typeof request.body !== "object" || Array.isArray(request.body))
-      return reply.code(400).send({ error: "Webhook body must be a JSON object." });
-
-    const event = request.headers["x-github-event"];
-    if (event !== "push") return reply.code(202).send({ accepted: false, reason: "event ignored" });
-    const delivery = request.headers["x-github-delivery"];
-    if (typeof delivery !== "string" || delivery.length > 100) {
-      return reply.code(400).send({ error: "Webhook delivery ID is invalid." });
-    }
-    if (request.body.ref !== `refs/heads/${branch}`) {
-      return reply.code(202).send({ accepted: false, reason: "branch ignored" });
-    }
+    const validation = validateWebhookRequest(request, { secret, branch, enabled });
+    if (validation.status) return reply.code(validation.status).send(validation.body);
+    const { delivery } = validation;
     if (deliveries.isAccepted(delivery))
       return reply.code(202).send({ accepted: false, reason: "duplicate delivery" });
 

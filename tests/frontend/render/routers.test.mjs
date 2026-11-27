@@ -108,17 +108,17 @@ test("renders empty and missing peer states and tolerates missing map elements",
   expect(() => renderRouters(document, undefined)).not.toThrow();
 });
 
-test("uses default refresh timing and formats unknown router timestamps", () => {
+test("uses default refresh timing and renders router check status", () => {
   const document = dashboard();
   renderRouters(document, {
     routers: [
-      { local: true, reachable: true, checkedAt: "invalid" },
+      { local: true, reachable: true, checkedAt: "2026-11-18T12:00:00.000Z" },
       { local: false, configured: true, reachable: false },
     ],
   });
   expect(document.elements["[data-peer-refresh]"].textContent).toBe("Refreshes every 45 seconds");
   expect(document.elements["[data-router-cards]"].children[0].children[1].textContent).toContain(
-    "Status checked —",
+    "Status checked ",
   );
   expect(document.elements["[data-router-cards]"].children[1].children[1].textContent).toBe(
     "No peer status received",

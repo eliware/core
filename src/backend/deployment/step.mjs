@@ -1,3 +1,5 @@
+import recordDeploymentStep from "./step/result.mjs";
+
 export default async function runDeploymentStep({
   name,
   command,
@@ -14,9 +16,8 @@ export default async function runDeploymentStep({
       timeout: 15 * 60_000,
       maxBuffer: 1024 * 1024,
     });
-    steps.push({ name, status: "passed" });
+    recordDeploymentStep(steps, name);
   } catch (error) {
-    steps.push({ name, status: "failed", detail: String(error?.message ?? error).slice(0, 300) });
-    throw Object.assign(new Error(`${name} failed.`), { cause: error, stepName: name });
+    throw recordDeploymentStep(steps, name, error);
   }
 }

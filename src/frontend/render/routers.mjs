@@ -1,10 +1,5 @@
 import formatHighAvailability from "../client/ha-state.mjs";
-
-function formatTime(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
-}
+import formatTime from "../time-format.mjs";
 
 export default function renderRouters(document, routers) {
   const cards = document.querySelector("[data-router-cards]");

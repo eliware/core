@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import listRepositoryFiles from "./repo-files.mjs";
 import compareInventories from "./pair/inventory.mjs";
-import normalizePairFile from "./pair/normalize.mjs";
+import comparePairContent from "./pair/content.mjs";
 import validatePair from "./pair/rules.mjs";
 import loadRepository from "./pair/repository.mjs";
 import formatPairReport from "./pair/report.mjs";
@@ -42,23 +42,19 @@ export default function compareRepositories(
       variants: [],
       pairValid: false,
     });
-  const variants = [];
-  for (const file of inventory.matchingPaths) {
-    const leftText = normalizePairFile(file, localFiles.get(file), pair.nodes?.get(names[0]));
-    const rightText = normalizePairFile(file, partnerFiles.get(file), pair.nodes?.get(names[1]));
-    if (leftText !== rightText) errors.push(`Unexpected configuration difference: ${file}.`);
-    else if (
-      localFiles.get(file).replaceAll("\r\n", "\n") !==
-      partnerFiles.get(file).replaceAll("\r\n", "\n")
-    ) {
-      variants.push(file);
-    }
-  }
+  const content = comparePairContent(
+    inventory.matchingPaths,
+    localFiles,
+    partnerFiles,
+    pair.nodes?.get(names[0]),
+    pair.nodes?.get(names[1]),
+  );
+  errors.push(...content.errors);
 
   return formatPairReport({
     errors,
     matchingPaths: inventory.matchingPaths,
-    variants,
+    variants: content.variants,
     pairValid: Boolean(pair.nodes),
   });
 }

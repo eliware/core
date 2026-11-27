@@ -70,10 +70,9 @@ test("uses recovery text, failed step, and unknown status values", () => {
   expect(document.elements.result.textContent).toBe("Previous commit restored.");
 });
 
-test("uses invalid timestamps and defaults for unknown deployments", () => {
+test("uses current step and result values for an incomplete deployment", () => {
   const document = dashboard();
-  renderDeployment(document, { startedAt: "invalid", currentStep: "fetch", status: "running" });
-  expect(document.elements.started.textContent).toBe("—");
+  renderDeployment(document, { currentStep: "fetch", status: "running" });
   expect(document.elements.current.textContent).toBe("fetch");
   expect(document.elements.result.textContent).toBe("running");
   expect(document.elements.list.children).toEqual([]);

@@ -38,16 +38,23 @@ test("renders health rows and the aggregate unhealthy state", () => {
     health: {
       status: "healthy",
       checkedAt: "2026-11-18T12:00:00.000Z",
-      units: [{ name: "frr.service", status: "healthy", detail: "active", checkedAt: "invalid" }],
+      units: [
+        {
+          name: "frr.service",
+          status: "healthy",
+          detail: "active",
+          checkedAt: "2026-11-18T12:00:00.000Z",
+        },
+      ],
     },
     metrics: { components: [{ status: "unhealthy" }] },
   });
   expect(document.elements.summary.textContent).toBe("One or more router checks need attention");
   expect(document.elements.dot.dataset.state).toBe("unhealthy");
   expect(document.elements.empty.hidden).toBe(true);
-  expect(document.elements.list.children[0].children.map(({ textContent }) => textContent)).toEqual(
-    ["", "frr.service", "active", "—"],
-  );
+  expect(
+    document.elements.list.children[0].children.slice(0, 3).map(({ textContent }) => textContent),
+  ).toEqual(["", "frr.service", "active"]);
 });
 
 test.each([

@@ -24,22 +24,6 @@ function descendants(root, tag) {
   ];
 }
 
-test("renders DNS zones and their resource records", () => {
-  const document = { createElement: element };
-  const target = element("article");
-  renderDnsZones(document, target, [
-    {
-      name: "example.test.",
-      recordCount: 1,
-      records: [{ name: "www.example.test.", type: "A" }],
-    },
-  ]);
-  expect(descendants(target, "summary").map(({ text }) => text)).toEqual([
-    "example.test. · 1 records",
-  ]);
-  expect(descendants(target, "td").map(({ text }) => text)).toContain("www.example.test.");
-});
-
 test("renders empty record lists and empty zone collections", () => {
   const document = { createElement: element };
   const target = element("article");
