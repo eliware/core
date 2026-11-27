@@ -9,12 +9,18 @@ test.each([
   "169.254.1.1",
   "172.16.0.1",
   "192.168.1.1",
+  "192.0.2.1",
+  "192.88.99.1",
+  "198.18.0.1",
+  "198.19.0.1",
+  "198.51.100.1",
+  "203.0.113.1",
   "224.0.0.1",
 ])("rejects non-public IPv4 address %s", (address) => {
   expect(isPublicIpv4(address)).toBe(false);
 });
 
-test.each(["8.8.8.8", "100.128.0.1", "172.32.0.1", "192.0.2.1"])(
+test.each(["8.8.8.8", "100.128.0.1", "172.32.0.1", "192.88.98.1", "198.51.99.1", "203.0.112.1"])(
   "accepts public IPv4 address %s",
   (address) => expect(isPublicIpv4(address)).toBe(true),
 );

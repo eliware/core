@@ -22,6 +22,11 @@ test.each([
   "http://169.254.1.2/",
   "http://172.16.0.1/",
   "http://172.31.255.255/",
+  "http://192.0.2.1/",
+  "http://192.88.99.1/",
+  "http://198.18.0.1/",
+  "http://198.51.100.1/",
+  "http://203.0.113.1/",
   "http://224.0.0.1/",
 ])("rejects an unsafe dashboard URL %s", (value) => {
   expect(() => validateDashboardUrl(value, 9300)).toThrow("CORE_DASHBOARD_URL");
@@ -31,7 +36,6 @@ test.each([
   "http://8.8.8.8/",
   "http://100.128.0.1/",
   "http://172.32.0.1/",
-  "http://192.0.2.1/",
   "https://router.example.com/",
   "https://[2001:4860:4860::8888]/",
   "http://[::ffff:808:808]/",

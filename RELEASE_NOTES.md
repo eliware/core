@@ -25,6 +25,7 @@
 - Reject malformed WireGuard dump rows and DNS zone records with unclosed parentheses.
 - Validate public dashboard hostnames and prevent status file write failures from interrupting deployments.
 - Preserve the owner from the first line of each multiline DNS record.
+- Reject reserved and documentation IPv4 ranges in dashboard URLs.
 
 ## 15.2.4 — 2026-11-20
 
