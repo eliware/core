@@ -1,5 +1,7 @@
 import parseArguments from "./cli/arguments.mjs";
 import createCliOutput from "./cli/output.mjs";
+import formatCliError from "./cli/error-output.mjs";
+import writeHelp from "./help.mjs";
 import preflight from "./preflight.mjs";
 import compare from "./compare.mjs";
 import loadServiceCatalog from "./service-catalog/load.mjs";
@@ -28,7 +30,7 @@ export default async function runCli(
   const output = createCliOutput(write);
   const parsed = parseArguments(args);
   if (parsed.type === "help") {
-    output.help();
+    writeHelp(output.write);
     return 0;
   }
   if (parsed.type === "version") {
@@ -63,10 +65,10 @@ export default async function runCli(
   }
 
   if (parsed.type === "invalid") {
-    output.error("invalid", parsed.command);
+    output.value(formatCliError("invalid", parsed.command));
     return 2;
   }
 
-  output.error("unknown", parsed.argument);
+  output.value(formatCliError("unknown", parsed.argument));
   return 2;
 }

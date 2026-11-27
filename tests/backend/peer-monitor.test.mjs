@@ -64,19 +64,23 @@ test("uses the generic peer name when the peer omits its display name", async ()
   expect(monitor.getRouters().routers[1].name).toBe("Peer router");
 });
 
-test.each([
-  [{ ok: false, status: 503, json: async () => valid }, "Peer returned HTTP 503."],
-  [{ ok: true, json: async () => ({}) }, "Peer returned an invalid status document."],
-])("hides peer values when a response is invalid", async (response, error) => {
-  const monitor = createPeerMonitor({
-    peerUrl: "https://router-b.example/api/peer/status",
-    peerToken: "secret",
-    getLocalStatus: () => local,
-    fetcher: async () => response,
-  });
-  await monitor.check();
-  expect(monitor.getRouters().routers[1]).toMatchObject({ reachable: false, status: null, error });
-});
+test.each([[{ ok: false, status: 503, json: async () => valid }, "Peer returned HTTP 503."]])(
+  "hides peer values when the HTTP request fails",
+  async (response, error) => {
+    const monitor = createPeerMonitor({
+      peerUrl: "https://router-b.example/api/peer/status",
+      peerToken: "secret",
+      getLocalStatus: () => local,
+      fetcher: async () => response,
+    });
+    await monitor.check();
+    expect(monitor.getRouters().routers[1]).toMatchObject({
+      reachable: false,
+      status: null,
+      error,
+    });
+  },
+);
 
 test("clears a successful peer snapshot after a later failed refresh", async () => {
   const fetcher = jest

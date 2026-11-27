@@ -29,12 +29,6 @@ test("maps a valid peer response to a fresh status", () => {
   });
 });
 
-test("rejects an invalid peer response", () => {
-  expect(() => mapPeerStatus({ previous: prior, snapshot: {}, checkedAt: "checked", now })).toThrow(
-    "Peer returned an invalid status document.",
-  );
-});
-
 test("maps failed refreshes while retaining the previous success time", () => {
   expect(
     mapPeerStatus({

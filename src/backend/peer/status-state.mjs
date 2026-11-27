@@ -1,3 +1,5 @@
+import validatePeerStatusResponse from "./response-validation.mjs";
+
 export default function mapPeerStatus({ previous, snapshot, checkedAt, successAt, error, now }) {
   if (error) {
     return {
@@ -13,8 +15,7 @@ export default function mapPeerStatus({ previous, snapshot, checkedAt, successAt
       error: error instanceof Error ? error.message : "Peer status request failed.",
     };
   }
-  if (!snapshot || typeof snapshot !== "object" || !snapshot.health || !snapshot.metrics)
-    throw new Error("Peer returned an invalid status document.");
+  validatePeerStatusResponse(snapshot);
   return {
     name: typeof snapshot.name === "string" ? snapshot.name : "Peer router",
     configured: true,
