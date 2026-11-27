@@ -10,7 +10,7 @@ export default function collectWireGuardEntries(output, checkedAtMs) {
     if (parsed?.type === "interface")
       interfaces.push(parseWireGuardInterface(parsed.name, parsed.values));
     if (parsed?.type === "peer")
-      peers.push(parseWireGuardPeer(parsed.name, parsed.values, checkedAtMs));
+      peers.push(parseWireGuardPeer(parsed.interfaceName, parsed.values, checkedAtMs));
   }
   return { interfaces, peers };
 }

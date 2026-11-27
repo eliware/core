@@ -69,3 +69,9 @@ test("parses quoted fields and grouped records with the shared DNS tokenizer", (
     '"a \\"quoted\\" value"',
   ]);
 });
+
+test("rejects a zone file with an unfinished record", () => {
+  expect(() =>
+    parseDnsZoneRecords("@ IN SOA ns.example. host.example. (\n  1 3600", "example.zone"),
+  ).toThrow("Unbalanced parentheses in DNS zone file.");
+});

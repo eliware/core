@@ -14,10 +14,17 @@ test.each([
   "service.arpa",
   "::invalid",
   "router",
+  "bad host.example.com",
+  "bad_label.example.com",
+  "-bad.example.com",
+  "bad-.example.com",
+  "bad..example.com",
+  `${"a".repeat(64)}.example.com`,
 ])("rejects non-public hostname %s", (host) => {
   expect(isPublicHostname(host)).toBe(false);
 });
 
 test("accepts a public hostname", () => {
   expect(isPublicHostname("router.example.com")).toBe(true);
+  expect(isPublicHostname("router.example.com.")).toBe(true);
 });

@@ -7,6 +7,11 @@ test("loads persisted JSON and saves only inside Git metadata", () => {
     readFileSync: (path) => files.get(path),
     existsSync: () => true,
     writeFileSync: (path, value) => files.set(path, value),
+    renameSync: (from, to) => {
+      files.set(to, files.get(from));
+      files.delete(from);
+    },
+    unlinkSync: (path) => files.delete(path),
   };
   const persistence = createStatusPersistence({ gitPath: ".git", statusPath: "status" }, fs);
   expect(persistence.load()).toEqual({ status: "running" });
@@ -22,4 +27,38 @@ test("skips writes when Git metadata is unavailable", () => {
   );
   persistence.save({ status: "running" });
   expect(writeFileSync).not.toHaveBeenCalled();
+});
+
+test.each(["writeFileSync", "renameSync"])("ignores a failed atomic status %s", (operation) => {
+  const files = new Map([["status", '{"status":"previous"}']]);
+  const fs = {
+    existsSync: () => true,
+    writeFileSync(path, value) {
+      if (operation === "writeFileSync") throw new Error("write failed");
+      files.set(path, value);
+    },
+    renameSync(from, to) {
+      if (operation === "renameSync") throw new Error("rename failed");
+      files.set(to, files.get(from));
+      files.delete(from);
+    },
+    unlinkSync: (path) => files.delete(path),
+    readFileSync: (path) => files.get(path),
+  };
+  const persistence = createStatusPersistence({ gitPath: ".git", statusPath: "status" }, fs);
+  expect(() => persistence.save({ status: "new" })).not.toThrow();
+  expect(persistence.load()).toEqual({ status: "previous" });
+});
+
+test("ignores a failed write when temporary file cleanup is unavailable", () => {
+  const persistence = createStatusPersistence(
+    { gitPath: ".git", statusPath: "status" },
+    {
+      existsSync: () => true,
+      writeFileSync: () => {
+        throw new Error("write failed");
+      },
+    },
+  );
+  expect(() => persistence.save({ status: "running" })).not.toThrow();
 });

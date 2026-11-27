@@ -14,5 +14,6 @@ export default function readDnsZoneStatements(contents) {
     statements.push({ line: statement, sourceLine });
     statement = "";
   }
+  if (depth !== 0) throw new Error("Unbalanced parentheses in DNS zone file.");
   return statements;
 }

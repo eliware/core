@@ -13,6 +13,11 @@ test("loads and saves deployment status under Git metadata", () => {
     existsSync: (path) => path === join("/router", ".git"),
     readFileSync: (path) => files.get(path),
     writeFileSync: (path, value) => files.set(path, value),
+    renameSync: (from, to) => {
+      files.set(to, files.get(from));
+      files.delete(from);
+    },
+    unlinkSync: (path) => files.delete(path),
   };
   const persisted = createPersistedStatus("/router", fileSystem);
   expect(persisted.load()).toEqual({ status: "running" });

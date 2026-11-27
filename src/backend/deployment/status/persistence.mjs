@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 export default function createStatusPersistence(paths, fs) {
   return {
     load() {
@@ -8,8 +10,20 @@ export default function createStatusPersistence(paths, fs) {
       }
     },
     save(status) {
-      if (paths && fs.existsSync(paths.gitPath))
-        fs.writeFileSync(paths.statusPath, JSON.stringify(status));
+      if (!paths) return;
+      let temporaryPath;
+      try {
+        if (!fs.existsSync(paths.gitPath)) return;
+        temporaryPath = `${paths.statusPath}.${randomUUID()}.tmp`;
+        fs.writeFileSync(temporaryPath, JSON.stringify(status), { flag: "wx", mode: 0o600 });
+        fs.renameSync(temporaryPath, paths.statusPath);
+      } catch {
+        if (temporaryPath && typeof fs.unlinkSync === "function") {
+          try {
+            fs.unlinkSync(temporaryPath);
+          } catch {}
+        }
+      }
     },
   };
 }
