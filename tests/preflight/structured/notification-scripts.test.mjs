@@ -10,8 +10,8 @@ test("checks notification scripts in Keepalived instances", () => {
 
 test("accepts a tracked notification script", () => {
   expect(
-    validateNotificationScripts("keepalived.conf", "notify_stop /eliware/router/bin/stop.sh", [
-      "bin/stop.sh",
+    validateNotificationScripts("keepalived.conf", "notify_stop /etc/keepalived/stop.sh", [
+      "etc/keepalived/stop.sh",
     ]),
   ).toEqual([]);
 });

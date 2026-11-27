@@ -1,13 +1,4 @@
-const builtInMetrics = [
-  ["interfaces", "Interfaces"],
-  ["routes", "Routing table"],
-  ["arp", "ARP table"],
-  ["frr", "FRR"],
-  ["vrrp", "VRRP"],
-  ["firewall", "Firewall rules"],
-  ["wireguard-peers", "WireGuard peers"],
-  ["ntp", "Time synchronization"],
-].map(([type, name]) => ({ component: { id: type, name }, metric: { type } }));
+import builtInMetrics from "./built-in-sources.mjs";
 
 export default function selectConfiguredMetricSources(catalog) {
   const catalogMetrics = (catalog?.components ?? []).flatMap((component) =>

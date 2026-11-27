@@ -1,6 +1,9 @@
+import resolveScreenshotEnvironment from "./environment.mjs";
+
 export default function resolveScreenshotConfig({ url, output, environment = process.env }) {
+  const defaults = resolveScreenshotEnvironment(environment);
   return {
-    url: url ?? environment.WEB_URL ?? "http://127.0.0.1:9300/",
-    output: output ?? environment.SCREENSHOT_PATH ?? "artifacts/home.png",
+    url: url ?? defaults.url,
+    output: output ?? defaults.output,
   };
 }
