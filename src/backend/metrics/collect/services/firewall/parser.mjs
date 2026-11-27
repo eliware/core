@@ -1,10 +1,8 @@
+import parseFirewallRuleFields from "./rule-fields.mjs";
+
 function counter(value) {
   const [, packets, bytes] = /^\[(\d+):(\d+)\]$/u.exec(value);
   return { packets: Number(packets), bytes: Number(bytes) };
-}
-
-function fields(line) {
-  return line.match(/(?:"[^"]*"|\S+)/gu)?.map((field) => field.replace(/^"|"$/gu, "")) ?? [];
 }
 
 export default function parseFirewallRules(output) {
@@ -23,21 +21,11 @@ export default function parseFirewallRules(output) {
     }
     const match = /^(\[\d+:\d+\])\s+-A\s+(\S+)(?:\s+(.*))?$/u.exec(line);
     if (!match) continue;
-    const args = fields(match[3] ?? "");
-    const get = (...names) => {
-      const index = args.findIndex((value) => names.includes(value));
-      return index < 0 ? undefined : args[index + 1];
-    };
     rules.push({
       table,
       chain: match[2],
       ...counter(match[1]),
-      target: get("-j", "--jump"),
-      protocol: get("-p", "--protocol"),
-      source: get("-s", "--source"),
-      destination: get("-d", "--destination"),
-      input: get("-i", "--in-interface"),
-      output: get("-o", "--out-interface"),
+      ...parseFirewallRuleFields(match[3] ?? ""),
     });
   }
   return { totals: { chains: chains.length, rules: rules.length }, chains, rules };

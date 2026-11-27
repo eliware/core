@@ -8,18 +8,8 @@ import collectRouterVrrp from "./router/vrrp.mjs";
 
 const execFile = promisify(nodeExecFile);
 
-export default async function collectRouterMetric(
-  metric,
-  {
-    run = execFile,
-    readFile,
-    readlink,
-    signalProcess,
-    vrrpDelayMs = 50,
-    wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
-    timeoutMs = 10_000,
-  } = {},
-) {
+export default async function collectRouterMetric(metric, dependencies = {}) {
+  const { run = execFile, timeoutMs = 10_000 } = dependencies;
   switch (metric.type) {
     case "interfaces":
       return collectInterfaces({ run, timeoutMs });
@@ -30,15 +20,7 @@ export default async function collectRouterMetric(
     case "frr":
       return collectFrr({ run, timeoutMs });
     case "vrrp":
-      return collectRouterVrrp(metric, {
-        run,
-        readFile,
-        readlink,
-        signalProcess,
-        vrrpDelayMs,
-        wait,
-        timeoutMs,
-      });
+      return collectRouterVrrp(metric, dependencies);
     default:
       throw new Error("Unsupported metric type");
   }

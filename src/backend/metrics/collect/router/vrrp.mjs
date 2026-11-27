@@ -1,5 +1,28 @@
+import { execFile as nodeExecFile } from "node:child_process";
+import { promisify } from "node:util";
 import collectVrrp from "../vrrp.mjs";
 
-export default function collectRouterVrrp(metric, options) {
-  return collectVrrp(metric, options);
+const execFile = promisify(nodeExecFile);
+
+export default function collectRouterVrrp(
+  metric,
+  {
+    run = execFile,
+    readFile,
+    readlink,
+    signalProcess,
+    vrrpDelayMs = 50,
+    wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    timeoutMs = 10_000,
+  } = {},
+) {
+  return collectVrrp(metric, {
+    run,
+    readFile,
+    readlink,
+    signalProcess,
+    vrrpDelayMs,
+    wait,
+    timeoutMs,
+  });
 }

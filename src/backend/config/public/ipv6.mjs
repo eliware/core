@@ -1,13 +1,9 @@
 import isPublicIpv4 from "./ipv4.mjs";
+import convertMappedIpv4 from "./mapped-ipv4.mjs";
 
 export default function isPublicIpv6(host) {
-  if (host.startsWith("::ffff:")) {
-    const mapped = host.slice("::ffff:".length);
-    if (mapped.includes(".")) return isPublicIpv4(mapped);
-    const [high, low] = mapped.split(":").map((part) => parseInt(part, 16));
-    const address = [high >> 8, high & 255, low >> 8, low & 255].join(".");
-    return isPublicIpv4(address);
-  }
+  const mappedAddress = convertMappedIpv4(host);
+  if (mappedAddress !== null) return isPublicIpv4(mappedAddress);
   const [firstPart, secondPart] = host.split(":");
   const first = Number.parseInt(firstPart || "0", 16);
   const second = Number.parseInt(secondPart || "0", 16);

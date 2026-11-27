@@ -1,4 +1,5 @@
 import bearerMatches from "./peer/token.mjs";
+import mapPeerStatus from "./peer/status-state.mjs";
 
 export default function createPeerMonitor({
   routerName = "Core router",
@@ -39,36 +40,10 @@ export default function createPeerMonitor({
         });
         if (!response.ok) throw new Error(`Peer returned HTTP ${response.status}.`);
         const snapshot = await response.json();
-        if (!snapshot || typeof snapshot !== "object" || !snapshot.health || !snapshot.metrics)
-          throw new Error("Peer returned an invalid status document.");
         const successAt = now().toISOString();
-        peer = {
-          name: typeof snapshot.name === "string" ? snapshot.name : "Peer router",
-          configured: true,
-          reachable: true,
-          checkedAt,
-          lastSuccessAt: successAt,
-          dataAgeMs: 0,
-          status: {
-            health: snapshot.health,
-            metrics: snapshot.metrics,
-            deployment: snapshot.deployment,
-          },
-          error: null,
-        };
+        peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now });
       } catch (error) {
-        peer = {
-          name: peer.name,
-          configured: true,
-          reachable: false,
-          checkedAt,
-          lastSuccessAt: peer.lastSuccessAt,
-          dataAgeMs: peer.lastSuccessAt
-            ? Math.max(0, now().getTime() - Date.parse(peer.lastSuccessAt))
-            : null,
-          status: null,
-          error: error instanceof Error ? error.message : "Peer status request failed.",
-        };
+        peer = mapPeerStatus({ previous: peer, checkedAt, error, now });
       }
       return getRouters();
     })().finally(() => {

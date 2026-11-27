@@ -1,5 +1,12 @@
 import { expect, jest, test } from "@jest/globals";
-import collectRouterVrrp from "../../../../../src/backend/metrics/collect/router/vrrp.mjs";
+
+const defaultReadFile = jest.fn();
+jest.unstable_mockModule("node:fs/promises", () => ({
+  readFile: defaultReadFile,
+  readlink: jest.fn(),
+}));
+const { default: collectRouterVrrp } =
+  await import("../../../../../src/backend/metrics/collect/router/vrrp.mjs");
 
 test("collects VRRP state from Keepalived", async () => {
   const readFile = jest.fn(async (path) =>
@@ -76,4 +83,13 @@ test("uses the default VRRP snapshot delay", async () => {
       },
     ),
   ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
+});
+
+test("provides request defaults when no VRRP dependencies are supplied", async () => {
+  defaultReadFile.mockImplementation(async (path) =>
+    path === "/run/keepalived.pid" ? "0" : '{"v1":[]}',
+  );
+  await expect(collectRouterVrrp({ type: "vrrp" })).resolves.toMatchObject({
+    totals: { instances: 0 },
+  });
 });
