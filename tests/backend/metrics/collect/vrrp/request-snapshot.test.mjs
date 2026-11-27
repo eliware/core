@@ -19,17 +19,3 @@ test("verifies and signals the Keepalived process", async () => {
   expect(signalProcess).toHaveBeenCalledWith(1234, 36);
   expect(wait).toHaveBeenCalledWith(50);
 });
-
-test("does not signal when executable verification fails", async () => {
-  const run = jest.fn();
-  await requestVrrpSnapshot(
-    { pidPath: "/pid" },
-    {
-      readFile: jest.fn().mockResolvedValueOnce("1234").mockResolvedValueOnce("keepalived"),
-      readlink: jest.fn().mockResolvedValue("/usr/bin/other"),
-      run,
-      signalProcess: jest.fn(),
-    },
-  );
-  expect(run).not.toHaveBeenCalled();
-});

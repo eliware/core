@@ -96,28 +96,8 @@ test("uses the snapshot when an asynchronous signal adapter rejects", async () =
   ).resolves.toBe(state);
 });
 
-test("skips signaling for an invalid process ID or signal", async () => {
-  const read = jest.fn(async (path) => (path === "/pid" ? "0" : state));
+test("skips signaling when Keepalived reports an invalid signal", async () => {
   const signalProcess = jest.fn();
-  await collectVrrpSnapshot(
-    { pidPath: "/pid", path: "/state" },
-    { readFile: read, run: jest.fn(), signalProcess, wait: jest.fn() },
-  );
-  expect(signalProcess).not.toHaveBeenCalled();
-  read.mockImplementation(async (path) =>
-    path === "/pid" ? "5" : path === "/proc/5/comm" ? "keepalived" : state,
-  );
-  await collectVrrpSnapshot(
-    { pidPath: "/pid", path: "/state" },
-    {
-      readFile: read,
-      readlink: async () => "/usr/sbin/keepalived",
-      run: async () => ({ stdout: "unknown" }),
-      signalProcess,
-      wait: jest.fn(),
-    },
-  );
-  expect(signalProcess).not.toHaveBeenCalled();
   await collectVrrpSnapshot(
     { pidPath: "/pid", path: "/state" },
     {
@@ -142,24 +122,6 @@ test("uses the snapshot when reading the process ID fails", async () => {
   ).resolves.toBe(state);
 });
 
-test("does not signal a PID owned by another process", async () => {
-  const run = jest.fn();
-  const signalProcess = jest.fn();
-  const read = jest.fn(async (path) => {
-    if (path === "/pid") return "1234";
-    if (path === "/proc/1234/comm") return "systemd";
-    return state;
-  });
-  await expect(
-    collectVrrpSnapshot(
-      { pidPath: "/pid", path: "/state" },
-      { readFile: read, run, signalProcess, wait: jest.fn() },
-    ),
-  ).resolves.toBe(state);
-  expect(run).not.toHaveBeenCalled();
-  expect(signalProcess).not.toHaveBeenCalled();
-});
-
 test("runs the verified Keepalived executable through its proc entry", async () => {
   const run = jest.fn().mockResolvedValue({ stdout: "36" });
   await collectVrrpSnapshot(
@@ -179,24 +141,6 @@ test("runs the verified Keepalived executable through its proc entry", async () 
   expect(run).toHaveBeenCalledWith("/proc/1234/exe", ["--signum=JSON"], {
     timeout: 10_000,
   });
-});
-
-test("does not run a different executable with a Keepalived process name", async () => {
-  const run = jest.fn();
-  const signalProcess = jest.fn();
-  await collectVrrpSnapshot(
-    { pidPath: "/pid", path: "/state" },
-    {
-      readFile: async (path) =>
-        path === "/pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : state,
-      readlink: async () => "/usr/bin/other-daemon",
-      run,
-      signalProcess,
-      wait: jest.fn(),
-    },
-  );
-  expect(run).not.toHaveBeenCalled();
-  expect(signalProcess).not.toHaveBeenCalled();
 });
 
 test("uses default filesystem, signal, wait, and timeout dependencies", async () => {

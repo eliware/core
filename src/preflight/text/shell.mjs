@@ -1,4 +1,4 @@
-import stripShellText from "./shell/strip.mjs";
+import validateShellBlocks from "./shell/blocks.mjs";
 
 export default function validateShell(file, text) {
   const errors = [];
@@ -16,17 +16,5 @@ export default function validateShell(file, text) {
   if (quote) errors.push(`FAIL ${file}: quoted string is not closed.`);
   if (!/^#!(?:\/usr\/bin\/env\s+)?(?:\/bin\/)?(?:ba)?sh\b/mu.test(text))
     errors.push(`FAIL ${file}: a shell interpreter line is required.`);
-  const structural = stripShellText(normalized);
-  const stack = [];
-  for (const token of structural.match(/\b(?:if|fi|for|while|until|select|done|case|esac)\b/gu) ??
-    []) {
-    if (["if", "for", "while", "until", "select", "case"].includes(token)) stack.push(token);
-    else {
-      const expected = { fi: "if", done: ["for", "while", "until", "select"], esac: "case" }[token];
-      if (Array.isArray(expected) ? !expected.includes(stack.pop()) : stack.pop() !== expected)
-        errors.push(`FAIL ${file}: unmatched ${token} keyword.`);
-    }
-  }
-  for (const token of stack) errors.push(`FAIL ${file}: unmatched ${token} keyword.`);
-  return errors;
+  return [...errors, ...validateShellBlocks(file, normalized)];
 }
