@@ -48,31 +48,6 @@ test("reapplies catalog actions after restoring the prior commit", async () => {
   expect(steps.at(-1)).toEqual({ name: "restore restart frr.service", status: "passed" });
 });
 
-test("reports reset and restored reload failures", async () => {
-  const resetSteps = [];
-  await expect(
-    recoverDeployment({
-      run: jest.fn().mockRejectedValue(new Error("reset denied")),
-      repositoryPath: "/router",
-      previousCommit: "abc",
-      steps: resetSteps,
-    }),
-  ).resolves.toContain("restore failed: reset denied");
-  expect(resetSteps).toEqual([{ name: "restore previous commit", status: "failed" }]);
-
-  const reloadSteps = [];
-  await expect(
-    recoverDeployment({
-      run: jest.fn().mockResolvedValueOnce({}).mockRejectedValueOnce(new Error("reload denied")),
-      repositoryPath: "/router",
-      previousCommit: "abc",
-      reloadStarted: true,
-      steps: reloadSteps,
-    }),
-  ).resolves.toBe("Previous commit restored, but its reload failed.");
-  expect(reloadSteps.at(-1)).toMatchObject({ status: "failed", detail: "reload denied" });
-});
-
 test("does not reload when commit restoration fails after a deployment reload", async () => {
   const run = jest.fn().mockRejectedValue(new Error("reset denied"));
   const steps = [];

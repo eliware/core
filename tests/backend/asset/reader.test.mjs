@@ -19,7 +19,7 @@ const { default: readAsset } = await import("../../../src/backend/asset/reader.m
 const assetRoot = resolve("public");
 const assetPath = resolve(assetRoot, "index.html");
 
-test("uses the default filesystem helpers", async () => {
+test("reads a checked asset with default and injected filesystem helpers", async () => {
   defaultRealpath.mockResolvedValue(assetPath);
   await expect(
     readAsset({ assetRoot, assetPath, realAsset: assetPath }, {}),
@@ -28,20 +28,9 @@ test("uses the default filesystem helpers", async () => {
   expect(defaultRealpath).toHaveBeenCalledWith(assetPath);
   expect(defaultStat).toHaveBeenCalledWith(assetPath);
   expect(defaultHandle.close).toHaveBeenCalledTimes(1);
-});
 
-function createHandle(content = "asset") {
-  return {
-    stat: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
-    readFile: jest.fn().mockResolvedValue(content),
-    close: jest.fn().mockResolvedValue(undefined),
-  };
-}
-
-test("reads content from the checked file handle", async () => {
   const handle = createHandle();
   const openFile = jest.fn().mockResolvedValue(handle);
-
   await expect(
     readAsset(
       { assetRoot, assetPath, realAsset: assetPath },
@@ -55,6 +44,14 @@ test("reads content from the checked file handle", async () => {
   expect(openFile).toHaveBeenCalledWith(assetPath, "r");
   expect(handle.close).toHaveBeenCalledTimes(1);
 });
+
+function createHandle(content = "asset") {
+  return {
+    stat: jest.fn().mockResolvedValue({ dev: 1, ino: 2 }),
+    readFile: jest.fn().mockResolvedValue(content),
+    close: jest.fn().mockResolvedValue(undefined),
+  };
+}
 
 test("returns asset content when closing the handle fails", async () => {
   const handle = createHandle();

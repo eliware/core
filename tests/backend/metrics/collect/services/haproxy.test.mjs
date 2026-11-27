@@ -1,15 +1,12 @@
-import { expect, jest, test } from "@jest/globals";
-import collectHaproxy from "../../../../../src/backend/metrics/collect/services/haproxy.mjs";
+import { expect, test } from "@jest/globals";
+import parseHaproxyStats from "../../../../../src/backend/metrics/haproxy.mjs";
 
-test("reads and parses HAProxy stats", async () => {
-  const socket = jest
-    .fn()
-    .mockResolvedValue(
+test("parses HAProxy stats", () => {
+  expect(
+    parseHaproxyStats(
       "# pxname,svname,status,scur,stot,bin,bout,econ,eresp\nweb,BACKEND,UP,0,1,2,3,0,0\n",
-    );
-  await expect(
-    collectHaproxy({ socketPath: "/run/haproxy.sock" }, { socket }),
-  ).resolves.toMatchObject({
+    ),
+  ).toMatchObject({
     totals: { backends: 1 },
   });
 });

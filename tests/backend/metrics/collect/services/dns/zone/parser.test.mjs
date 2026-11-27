@@ -1,0 +1,60 @@
+import { expect, test } from "@jest/globals";
+import parseDnsZoneRecords from "../../../../../../../src/backend/metrics/collect/services/dns/zone/parser.mjs";
+
+test("parses origins, records, multiline data, and comments", () => {
+  const result = parseDnsZoneRecords(
+    [
+      "$ORIGIN example.test.",
+      "$TTL 3600",
+      "@ IN SOA ns.example.test. hostmaster.example.test. (",
+      "  2026112601 3600 600 604800 300 )",
+      "@ 300 IN NS ns.example.test.",
+      "ns.example.test. IN NS ns.example.test.",
+      "www 60 IN A 192.0.2.10 ; edge address",
+      'txt IN TXT "semi;colon stays" ; comment ends here',
+      "  IN AAAA 2001:db8::10",
+      "broken IN A",
+      "unsupported value",
+    ].join("\n"),
+    "db.example.test",
+  );
+  expect(result.origin).toBe("example.test.");
+  expect(result.records).toEqual([
+    {
+      name: "example.test.",
+      type: "SOA",
+      ttl: null,
+      class: "IN",
+      data: "ns.example.test. hostmaster.example.test. 2026112601 3600 600 604800 300",
+    },
+    { name: "example.test.", type: "NS", ttl: "300", class: "IN", data: "ns.example.test." },
+    {
+      name: "ns.example.test.",
+      type: "NS",
+      ttl: null,
+      class: "IN",
+      data: "ns.example.test.",
+    },
+    { name: "www.example.test.", type: "A", ttl: "60", class: "IN", data: "192.0.2.10" },
+    {
+      name: "txt.example.test.",
+      type: "TXT",
+      ttl: null,
+      class: "IN",
+      data: '"semi;colon stays"',
+    },
+    { name: "txt.example.test.", type: "AAAA", ttl: null, class: "IN", data: "2001:db8::10" },
+  ]);
+});
+
+test("uses a file origin and supports escaped quotes and alternate record classes", () => {
+  const result = parseDnsZoneRecords(
+    'host TXT "a \\"quoted\\" value"; comment\n@ CH NS ns.example.\n',
+    "example.zone",
+  );
+  expect(result.origin).toBe("example.");
+  expect(result.records).toEqual([
+    { name: "host.example.", type: "TXT", ttl: null, class: "IN", data: '"a \\"quoted\\" value"' },
+    { name: "example.", type: "NS", ttl: null, class: "CH", data: "ns.example." },
+  ]);
+});
