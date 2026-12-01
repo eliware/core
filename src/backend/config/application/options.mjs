@@ -2,7 +2,7 @@ import validateBranch from "../branch.mjs";
 import validateDiscordUrl from "../discord-url.mjs";
 import parseHealthUnits from "../health-units.mjs";
 import parseSnowflakeOptions from "../snowflake.mjs";
-import parsePeerSettings from "../peer-settings.mjs";
+import parsePeerSettings from "../peer/validation.mjs";
 
 export default function validateApplicationOptions(application) {
   return {
