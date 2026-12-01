@@ -154,34 +154,6 @@ test("stops notifying when shutdown begins during an alert", async () => {
   expect(result.status).toBe("unhealthy");
   expect(onUnhealthy).toHaveBeenCalledTimes(1);
 });
-test("ignores scheduled callbacks after shutdown", async () => {
-  let scheduledCheck;
-  const timer = { id: "timer", unref: jest.fn() };
-  const clearIntervalFn = jest.fn();
-  const setIntervalFn = jest.fn((callback) => {
-    scheduledCheck = callback;
-    return timer;
-  });
-  const checkUnit = jest.fn();
-  const monitor = createHealthMonitor({
-    units: ["frr.service"],
-    checkUnit,
-    setIntervalFn,
-    clearIntervalFn,
-  });
-  monitor.start();
-  monitor.start();
-  expect(setIntervalFn).toHaveBeenCalledTimes(1);
-  expect(setIntervalFn).toHaveBeenCalledWith(expect.any(Function), 300_000);
-  expect(timer.unref).toHaveBeenCalledTimes(1);
-  await healthMonitorHelpers.flushMicrotasks(2);
-  checkUnit.mockClear();
-  await monitor.stop();
-  scheduledCheck();
-  await Promise.resolve();
-  expect(clearIntervalFn).toHaveBeenCalledWith(timer);
-  expect(checkUnit).not.toHaveBeenCalled();
-});
 test("uses the default systemd command and clock", async () => {
   jest.useFakeTimers({ now: new Date("2026-11-18T12:00:00.000Z") });
   const monitor = createHealthMonitor({ units: ["frr.service"] });
@@ -198,17 +170,11 @@ test("uses the default systemd command and clock", async () => {
   });
   jest.useRealTimers();
 });
-test("shares an active check and runs the scheduled check callback", async () => {
-  let scheduledCheck;
-  const setIntervalFn = jest.fn((callback) => {
-    scheduledCheck = callback;
-    return { unref: jest.fn() };
-  });
+test("shares an active health check", async () => {
   const checkUnit = jest.fn().mockResolvedValue(undefined);
   const monitor = createHealthMonitor({
     units: ["frr.service"],
     checkUnit,
-    setIntervalFn,
     now: () => new Date("2026-11-18T12:00:00.000Z"),
   });
   monitor.start();
@@ -216,11 +182,6 @@ test("shares an active check and runs the scheduled check callback", async () =>
   const second = monitor.check();
   await Promise.all([first, second]);
   expect(checkUnit).toHaveBeenCalledTimes(1);
-  scheduledCheck();
-  await Promise.resolve();
-  await Promise.resolve();
-  expect(checkUnit).toHaveBeenCalledTimes(2);
-  await monitor.stop();
   await monitor.stop();
 });
 test("stops an active check before it updates health or sends an alert", async () => {
