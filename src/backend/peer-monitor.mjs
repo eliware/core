@@ -25,11 +25,18 @@ export default function createPeerMonitor({
     status: null,
     error: null,
   };
+  function safeNow() {
+    try {
+      const current = now();
+      if (current instanceof Date && Number.isFinite(current.getTime())) return current;
+    } catch {}
+    return new Date();
+  }
   const getRouters = createPeerRouterStatus({
     routerName,
     pollIntervalMs,
     getLocalStatus,
-    now,
+    now: safeNow,
     getPeer: () => peer,
   });
 
@@ -37,8 +44,9 @@ export default function createPeerMonitor({
     if (!peerUrl || !peerToken) return getRouters();
     if (running) return running;
     running = (async () => {
-      const checkedAt = now().toISOString();
+      let checkedAt = null;
       try {
+        checkedAt = now().toISOString();
         const response = await fetcher(peerUrl, {
           method: "GET",
           headers: { authorization: `Bearer ${peerToken}`, accept: "application/json" },
@@ -51,7 +59,7 @@ export default function createPeerMonitor({
         const successAt = now().toISOString();
         peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now });
       } catch (error) {
-        peer = mapPeerStatus({ previous: peer, checkedAt, error, now });
+        peer = mapPeerStatus({ previous: peer, checkedAt, error, now: safeNow });
       }
       return getRouters();
     })().finally(() => {

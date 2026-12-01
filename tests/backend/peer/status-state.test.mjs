@@ -56,3 +56,19 @@ test("uses a generic failure message when a non-error value has no prior success
     }),
   ).toMatchObject({ reachable: false, dataAgeMs: null, error: "Peer status request failed." });
 });
+
+test.each([
+  () => {
+    throw new Error("clock failed");
+  },
+  () => new Date(Number.NaN),
+])("clears peer age when the clock cannot provide a valid time", (readClock) => {
+  expect(
+    mapPeerStatus({
+      previous: prior,
+      checkedAt: null,
+      error: new Error("refresh failed"),
+      now: readClock,
+    }),
+  ).toMatchObject({ reachable: false, status: null, dataAgeMs: null });
+});

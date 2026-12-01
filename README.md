@@ -96,9 +96,12 @@ Read the [web application guide](docs/web-application.md) for dashboard and depl
 | `core-cli status [component] [--repo <path>]` | Check component health units.                |
 | `core-cli reload [component] [--repo <path>]` | Run component reload actions.                |
 | `core-web`                                    | Start the dashboard and webhook application. |
+| `core-web --help`                             | Print web application help.                  |
+| `core-web --version`                          | Print the package version.                   |
 
 Run `core-cli --help` or `core-web --help` for command help.
 Run `core-cli --version` or `core-web --version` for the package version.
+Run each help or version option alone.
 Read the [CLI guide](docs/cli-application.md) for arguments, defaults, and command results.
 
 ## Exit codes

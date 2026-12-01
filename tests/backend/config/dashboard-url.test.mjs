@@ -27,6 +27,7 @@ test.each([
   "http://198.18.0.1/",
   "http://198.51.100.1/",
   "http://203.0.113.1/",
+  "https://[2002:c000:201::1]/",
   "http://224.0.0.1/",
 ])("rejects an unsafe dashboard URL %s", (value) => {
   expect(() => validateDashboardUrl(value, 9300)).toThrow("CORE_DASHBOARD_URL");

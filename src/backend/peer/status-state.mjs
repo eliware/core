@@ -2,15 +2,23 @@ import validatePeerStatusResponse from "./response-validation.mjs";
 
 export default function mapPeerStatus({ previous, snapshot, checkedAt, successAt, error, now }) {
   if (error) {
+    let currentTime;
+    try {
+      currentTime = now().getTime();
+    } catch {
+      currentTime = Number.NaN;
+    }
+    const previousSuccessTime = Date.parse(previous.lastSuccessAt);
     return {
       name: previous.name,
       configured: true,
       reachable: false,
       checkedAt,
       lastSuccessAt: previous.lastSuccessAt,
-      dataAgeMs: previous.lastSuccessAt
-        ? Math.max(0, now().getTime() - Date.parse(previous.lastSuccessAt))
-        : null,
+      dataAgeMs:
+        Number.isFinite(currentTime) && Number.isFinite(previousSuccessTime)
+          ? Math.max(0, currentTime - previousSuccessTime)
+          : null,
       status: null,
       error: error instanceof Error ? error.message : "Peer status request failed.",
     };
