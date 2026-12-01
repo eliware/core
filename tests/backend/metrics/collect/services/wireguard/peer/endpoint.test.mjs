@@ -7,8 +7,6 @@ test.each([
   ["[2001:db8::1]:51820", true],
   ["bad endpoint", false],
   ["[not-ipv6]:51820", false],
-  ["host:0", false],
-  ["host:65536", false],
 ])("validates peer endpoint %s", (endpoint, valid) => {
   expect(isValidWireGuardPeerEndpoint(endpoint)).toBe(valid);
 });

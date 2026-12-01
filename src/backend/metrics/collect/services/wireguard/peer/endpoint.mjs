@@ -1,11 +1,11 @@
 import { isIP } from "node:net";
 import isValidWireGuardPeerPort from "./port.mjs";
+import parseWireGuardPeerEndpoint from "./endpoint/parser.mjs";
 
 export default function isValidWireGuardPeerEndpoint(value) {
   if (value === "(none)") return true;
-  const match = /^(?:\[([^\]]+)\]|([^:\s]+)):(\d+)$/u.exec(value);
-  if (!match || !isValidWireGuardPeerPort(match[3])) return false;
-  const host = match[1] ?? match[2];
-  if (match[1]) return isIP(host) === 6;
-  return host.length <= 253;
+  const endpoint = parseWireGuardPeerEndpoint(value);
+  if (!endpoint || !isValidWireGuardPeerPort(endpoint.port)) return false;
+  if (endpoint.bracketed) return isIP(endpoint.host) === 6;
+  return endpoint.host.length <= 253;
 }
