@@ -1,6 +1,7 @@
 import tokenizeDnsRecord from "../../../../dns/tokenize.mjs";
 import removeDnsZoneComment from "../../../../dns/zone/comment.mjs";
 import getParenthesisDelta from "../../../../dns/zone/parenthesis-delta.mjs";
+import validateDnsDirective from "../directives.mjs";
 import validateDnsRecord from "../records.mjs";
 
 export default function parseDnsZoneRecords(file, text) {
@@ -30,7 +31,9 @@ export default function parseDnsZoneRecords(file, text) {
     const tokens =
       pendingOwnerOmitted && previousOwner ? [previousOwner, ...parsedTokens] : parsedTokens;
     pendingOwnerOmitted = false;
-    const result = validateDnsRecord(file, tokens, index + 1);
+    const result = tokens[0]?.startsWith("$")
+      ? { errors: validateDnsDirective(file, tokens, index + 1), type: null }
+      : validateDnsRecord(file, tokens, index + 1);
     errors.push(...result.errors);
     if (result.type) previousOwner = tokens[0];
     if (result.type === "SOA") soa += 1;

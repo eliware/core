@@ -6,6 +6,8 @@ test("enumerates and reads only entries selected by the caller", async () => {
   const readDirectory = jest
     .fn()
     .mockResolvedValue([
+      "",
+      ".hidden",
       { name: "nested", isDirectory: () => true },
       { name: "first.zone", isDirectory: () => false },
       "second.zone",

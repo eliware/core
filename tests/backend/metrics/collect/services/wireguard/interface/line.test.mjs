@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseWireGuardInterfaceLine from "../../../../../../src/backend/metrics/collect/services/wireguard/interface-line.mjs";
+import parseWireGuardInterfaceLine from "../../../../../../../src/backend/metrics/collect/services/wireguard/interface/line.mjs";
 
 const key = `${"A".repeat(43)}=`;
 

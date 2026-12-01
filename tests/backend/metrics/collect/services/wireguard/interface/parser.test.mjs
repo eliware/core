@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseWireGuardInterface from "../../../../../../src/backend/metrics/collect/services/wireguard/interface.mjs";
+import parseWireGuardInterface from "../../../../../../../src/backend/metrics/collect/services/wireguard/interface/parser.mjs";
 
 test("parses an interface listen port", () => {
   expect(parseWireGuardInterface("wg0", ["private", "public", "51820", "off"])).toEqual({

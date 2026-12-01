@@ -1,4 +1,3 @@
-import validateDnsDirective from "./directives.mjs";
 import isValidDnsName from "./records/name.mjs";
 import validateAddressRecord from "./records/address.mjs";
 import validateTargetRecord from "./records/targets.mjs";
@@ -8,9 +7,6 @@ const recordTypes = new Set(["SOA", "NS", "A", "AAAA", "PTR", "CNAME", "MX", "TX
 
 export default function validateDnsRecord(file, tokens, line) {
   const errors = [];
-  if (tokens[0]?.startsWith("$")) {
-    return { errors: validateDnsDirective(file, tokens, line), type: null };
-  }
   let typeIndex = 1;
   for (let count = 0; count < 2; count += 1) {
     if (
