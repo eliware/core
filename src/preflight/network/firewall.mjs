@@ -1,4 +1,4 @@
-import hasFirewallRuleAction from "./firewall-rule.mjs";
+import isValidFirewallRule from "./firewall/rule-validation.mjs";
 import parseFirewallState from "./firewall/parser.mjs";
 
 export default function validateFirewall(file, text) {
@@ -17,7 +17,7 @@ export default function validateFirewall(file, text) {
       if (!table || committed || !statement.valid || statement.duplicate)
         errors.push(`FAIL ${file}:${line}: invalid or duplicate chain declaration.`);
     } else if (kind === "rule") {
-      if (!table || committed || !statement.chainExists || !hasFirewallRuleAction(statement.rule))
+      if (!isValidFirewallRule({ ...statement, table, committed }))
         errors.push(`FAIL ${file}:${line}: rule has an unknown chain or missing target.`);
     } else errors.push(`FAIL ${file}:${line}: unknown firewall statement.`);
   }

@@ -1,5 +1,5 @@
 import readRepositoryFile from "./preflight-config/read-repository-file.mjs";
-import validateConfigFile from "./preflight-config/file-validator.mjs";
+import validateConfigFile from "./preflight-config/file/validator.mjs";
 import validateProfile from "./preflight-config/profile.mjs";
 import isRouterFile from "./preflight-config/router-file.mjs";
 

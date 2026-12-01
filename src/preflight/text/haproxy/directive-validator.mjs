@@ -1,5 +1,6 @@
-import isValidBindDirective from "./bind-directive.mjs";
-import isValidServerDirective from "./server/directive.mjs";
+import validateBindDirective from "./bind/validation.mjs";
+import validateServerDirective from "./server-validation.mjs";
+import extractBackendReference from "./backend-references.mjs";
 
 const allowed = {
   global: new Set([
@@ -72,14 +73,16 @@ export default function validateDirectives(file, kind, directives) {
     const directiveName = value.split(/\s+/u)[0];
     if (!allowed[kind].has(directiveName))
       result.errors.push(`FAIL ${file}:${line}: unknown ${kind} directive.`);
-    if (/^bind\s+/u.test(value) && isValidBindDirective(value)) result.bound = true;
-    if (/^bind(?:\s|$)/u.test(value) && !isValidBindDirective(value))
+    const bind = validateBindDirective(value);
+    if (bind === true) result.bound = true;
+    if (bind === false)
       result.errors.push(`FAIL ${file}:${line}: bind needs a valid address and port.`);
-    if (/^server\s+/u.test(value) && isValidServerDirective(value)) result.serverCount += 1;
-    const reference = value.match(/^(?:default_backend|use_backend)\s+(\S+)/u);
-    if (reference) result.references.push(reference[1]);
-    if (/^server\s+/u.test(value) && !isValidServerDirective(value))
+    const server = validateServerDirective(value);
+    if (server === true) result.serverCount += 1;
+    if (server === false)
       result.errors.push(`FAIL ${file}:${line}: server needs a valid address and port.`);
+    const reference = extractBackendReference(value);
+    if (reference) result.references.push(reference);
   }
   return result;
 }

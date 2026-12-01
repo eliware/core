@@ -12,6 +12,7 @@ import runCatalogCommand from "./commands/catalog.mjs";
 import runStatusCommand from "./commands/status.mjs";
 import runReloadCommand from "./commands/reload.mjs";
 import runCompareCommand from "./commands/compare.mjs";
+import presentCliResult from "./result.mjs";
 
 export default async function runCli(
   args,
@@ -40,28 +41,24 @@ export default async function runCli(
 
   if (parsed.type === "preflight") {
     const result = await preflightCommand(cwd);
-    output.lines(result.lines);
-    return result.ok ? 0 : 1;
+    return presentCliResult(output, result);
   }
 
   if (parsed.type === "catalog") {
     const result = runCatalogCommand(cwd, catalogCommand);
-    output.lines(result.lines);
-    return result.ok ? 0 : 1;
+    return presentCliResult(output, result);
   }
 
   if (["status", "reload"].includes(parsed.type)) {
     const command = parsed.type === "status" ? runStatusCommand : runReloadCommand;
     const operation = parsed.type === "status" ? { statusCommand } : { reloadCommand };
     const result = await command(parsed, { cwd, catalogCommand, systemCommand, ...operation });
-    output.lines(result.lines);
-    return result.usageError ? 2 : result.ok ? 0 : 1;
+    return presentCliResult(output, result);
   }
 
   if (parsed.type === "compare") {
     const result = await runCompareCommand(parsed, { cwd, compareCommand });
-    output.lines(result.lines);
-    return result.ok ? 0 : 1;
+    return presentCliResult(output, result);
   }
 
   if (parsed.type === "invalid") {

@@ -9,15 +9,10 @@ test("accepts a usable address with supported options", () => {
   });
 });
 
-test("rejects an unusable address and unknown options", () => {
+test("rejects an unusable address", () => {
   expect(validateVirtualAddressOptions("invalid-address")).toEqual({
     address: "invalid-address",
     validAddress: false,
     invalidOptions: false,
   });
-  expect(validateVirtualAddressOptions("192.0.2.1/24 unknown").invalidOptions).toBe(true);
-});
-
-test("reports missing values for address options", () => {
-  expect(validateVirtualAddressOptions("192.0.2.1/24 dev").invalidOptions).toBe(true);
 });

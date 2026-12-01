@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import isValidBindDirective from "../../../../src/preflight/text/haproxy/bind-directive.mjs";
+import isValidBindDirective from "../../../../../src/preflight/text/haproxy/bind/directive.mjs";
 
 test.each([
   "bind :80",

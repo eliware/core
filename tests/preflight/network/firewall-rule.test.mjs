@@ -1,5 +1,6 @@
 import { expect, test } from "@jest/globals";
 import hasFirewallRuleAction from "../../../src/preflight/network/firewall-rule.mjs";
+import isValidFirewallRule from "../../../src/preflight/network/firewall/rule-validation.mjs";
 
 test.each([
   "--bogus value -j ACCEPT",
@@ -19,4 +20,18 @@ test("accepts quoted comments with known options", () => {
 
 test("accepts negated selectors and boolean options", () => {
   expect(hasFirewallRuleAction("! -s 10.0.0.0/8 -f -j ACCEPT")).toBe(true);
+});
+
+test("rejects rules without a declared chain or action", () => {
+  expect(
+    isValidFirewallRule({
+      table: "filter",
+      committed: false,
+      chainExists: false,
+      rule: "-j ACCEPT",
+    }),
+  ).toBe(false);
+  expect(
+    isValidFirewallRule({ table: "filter", committed: false, chainExists: true, rule: "-i enX0" }),
+  ).toBe(false);
 });

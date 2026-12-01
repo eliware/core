@@ -1,4 +1,4 @@
-import isValidServerAddress from "./server/address.mjs";
+import isValidServerAddress from "../server/address.mjs";
 
 const flags = new Set([
   "accept-proxy",
