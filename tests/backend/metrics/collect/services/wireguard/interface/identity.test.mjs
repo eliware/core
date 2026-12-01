@@ -1,0 +1,11 @@
+import { expect, test } from "@jest/globals";
+import isValidWireGuardIdentity from "../../../../../../../src/backend/metrics/collect/services/wireguard/interface/identity.mjs";
+
+const key = `${"A".repeat(43)}=`;
+
+test("validates interface names and interface keys", () => {
+  expect(isValidWireGuardIdentity("wg0", key, key)).toBe(true);
+  expect(isValidWireGuardIdentity("bad interface", key, key)).toBe(false);
+  expect(isValidWireGuardIdentity("wg0", "bad", key)).toBe(false);
+  expect(isValidWireGuardIdentity("wg0", key, "bad")).toBe(false);
+});
