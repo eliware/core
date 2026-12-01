@@ -1,7 +1,7 @@
+import tokenizeFirewallRule from "./firewall-rule/tokens.mjs";
+
 export default function hasFirewallRuleAction(rule) {
-  const tokens = [...rule.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\S+/gu)].map(
-    ([token]) => token,
-  );
+  const tokens = tokenizeFirewallRule(rule);
   const targets = new Set([
     "ACCEPT",
     "DROP",

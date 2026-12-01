@@ -1,0 +1,15 @@
+export default function assembleDnsZoneStatements(lines, depth) {
+  let statement = "";
+  let firstSourceLine = "";
+  const statements = [];
+  for (const { line, sourceLine, depth: lineDepth } of lines) {
+    if (!statement) firstSourceLine = sourceLine;
+    statement += `${statement ? " " : ""}${line}`;
+    if (lineDepth > 0) continue;
+    statements.push({ line: statement, sourceLine: firstSourceLine });
+    statement = "";
+    firstSourceLine = "";
+  }
+  if (depth !== 0) throw new Error("Unbalanced parentheses in DNS zone file.");
+  return statements;
+}
