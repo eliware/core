@@ -1,10 +1,14 @@
 import validateDnsDirective from "../directives.mjs";
 import validateDnsRecord from "../records.mjs";
-import scanDnsZoneRecords from "./scanner.mjs";
+import scanDnsZoneRecords from "../../../../dns/zone/record-scanner.mjs";
 
 export default function parseDnsZoneRecords(file, text) {
-  const scanned = scanDnsZoneRecords(file, text);
-  const errors = [...scanned.errors];
+  const scanned = scanDnsZoneRecords(text);
+  const errors = scanned.errors.map(({ line }) =>
+    line
+      ? `FAIL ${file}:${line}: record parentheses are not balanced.`
+      : `FAIL ${file}: record parentheses are not balanced.`,
+  );
   let soa = 0;
   let nameservers = 0;
   let previousOwner;

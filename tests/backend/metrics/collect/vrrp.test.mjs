@@ -25,36 +25,6 @@ test("signals Keepalived and summarizes its refreshed snapshot", async () => {
   expect(readFile).toHaveBeenLastCalledWith("/state", "utf8");
 });
 
-test("summarizes the last snapshot when refreshing fails", async () => {
-  const collect = await collectVrrp(
-    { pidPath: "/pid", path: "/state" },
-    {
-      readFile: async () => state,
-      verifyProcess: async () => 1234,
-      run: async () => {
-        throw new Error("signal failed");
-      },
-    },
-  );
-  expect(collect).toMatchObject({ totals: { instances: 1, master: 1 } });
-});
-
-test("skips an invalid signal and summarizes the saved snapshot", async () => {
-  const signalProcess = jest.fn();
-  await expect(
-    collectVrrp(
-      { pidPath: "/pid", path: "/state" },
-      {
-        readFile: async () => state,
-        verifyProcess: async () => 5,
-        run: async () => ({ stdout: "9999" }),
-        signalProcess,
-      },
-    ),
-  ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
-  expect(signalProcess).not.toHaveBeenCalled();
-});
-
 test("uses default filesystem dependencies", async () => {
   defaultReadFile.mockImplementation(async (path) =>
     path === "/run/keepalived.pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : state,

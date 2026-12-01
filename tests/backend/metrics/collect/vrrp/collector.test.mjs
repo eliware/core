@@ -1,10 +1,10 @@
 import { expect, jest, test } from "@jest/globals";
-const requestSnapshot = jest.fn();
+const refreshSnapshot = jest.fn();
 const readSnapshot = jest.fn();
 jest.unstable_mockModule(
-  "../../../../../src/backend/metrics/collect/vrrp/request-snapshot.mjs",
+  "../../../../../src/backend/metrics/collect/vrrp/snapshot/refresher.mjs",
   () => ({
-    default: requestSnapshot,
+    default: refreshSnapshot,
   }),
 );
 jest.unstable_mockModule(
@@ -19,9 +19,9 @@ const { default: collectVrrpSnapshot } =
 test("requests then reads the VRRP snapshot", async () => {
   const metric = { type: "vrrp", path: "/state" };
   const dependencies = { readFile: jest.fn() };
-  requestSnapshot.mockResolvedValue(undefined);
+  refreshSnapshot.mockResolvedValue(undefined);
   readSnapshot.mockResolvedValue("snapshot");
   await expect(collectVrrpSnapshot(metric, dependencies)).resolves.toBe("snapshot");
-  expect(requestSnapshot).toHaveBeenCalledWith(metric, dependencies);
+  expect(refreshSnapshot).toHaveBeenCalledWith(metric, dependencies);
   expect(readSnapshot).toHaveBeenCalledWith(metric, dependencies);
 });

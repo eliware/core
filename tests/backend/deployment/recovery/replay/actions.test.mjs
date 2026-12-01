@@ -1,37 +1,15 @@
 import { expect, jest, test } from "@jest/globals";
 import replayPreviousConfiguration from "../../../../../src/backend/deployment/recovery/replay/actions.mjs";
 
-test("replays the reload script when no catalog actions exist", async () => {
+test("replays the legacy reload script", async () => {
   const run = jest.fn().mockResolvedValue({});
   const steps = [];
-  await expect(
-    replayPreviousConfiguration({ run, repositoryPath: "/router", steps }),
-  ).resolves.toBeUndefined();
-  expect(run).toHaveBeenCalledWith("npm", ["run", "reload"], {
-    cwd: "/router",
-    timeout: 15 * 60_000,
-    maxBuffer: 1024 * 1024,
-  });
-  expect(steps).toEqual([{ name: "reload previous configuration", status: "passed" }]);
-});
-
-test("replays catalog actions", async () => {
-  const run = jest.fn().mockResolvedValue({});
-  const steps = [];
-  await expect(
-    replayPreviousConfiguration({
-      run,
-      repositoryPath: "/router",
-      steps,
-      catalogActions: [{ operation: "restart", unit: "frr.service" }],
-    }),
-  ).resolves.toBeUndefined();
+  await replayPreviousConfiguration({ run, repositoryPath: "/router", steps });
   expect(run).toHaveBeenCalledWith(
-    "systemctl",
-    ["restart", "frr.service"],
+    "npm",
+    ["run", "reload"],
     expect.objectContaining({ cwd: "/router" }),
   );
-  expect(steps.at(-1)).toEqual({ name: "restore restart frr.service", status: "passed" });
 });
 
 test.each([

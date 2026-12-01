@@ -1,6 +1,6 @@
 import bearerMatches from "./peer/token.mjs";
 import mapPeerStatus from "./peer/status-state.mjs";
-import createRouterStatus from "./router-status.mjs";
+import createPeerRouterStatus from "./peer/router-status.mjs";
 
 export default function createPeerMonitor({
   routerName = "Core router",
@@ -25,11 +25,12 @@ export default function createPeerMonitor({
     status: null,
     error: null,
   };
-  const getRouterStatus = createRouterStatus({
+  const getRouters = createPeerRouterStatus({
     routerName,
     pollIntervalMs,
     getLocalStatus,
     now,
+    getPeer: () => peer,
   });
 
   async function check() {
@@ -57,10 +58,6 @@ export default function createPeerMonitor({
       running = undefined;
     });
     return running;
-  }
-
-  function getRouters() {
-    return getRouterStatus(peer);
   }
 
   return {
