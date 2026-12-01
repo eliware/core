@@ -11,14 +11,21 @@ const { default: collectDnsZoneRecords } =
 
 test("collects zone files and summarizes the zones", async () => {
   const result = await collectDnsZoneRecords("/zones", {
-    readDirectory: async () => ["example.zone"],
-    readFile: async () => "$ORIGIN example.test.\n@ IN A 192.0.2.1\n",
+    readDirectory: async () => [{ name: "db.example.test", isDirectory: () => false }],
+    readFile: async () => "$ORIGIN example.test.\n@ IN A 192.0.2.10\n",
   });
-  expect(result).toMatchObject({
+  expect(result).toEqual({
     zoneCount: 1,
     recordCount: 1,
+    zones: [
+      {
+        name: "example.test.",
+        file: "db.example.test",
+        recordCount: 1,
+        records: [{ name: "example.test.", type: "A", ttl: null, class: "IN", data: "192.0.2.10" }],
+      },
+    ],
   });
-  expect(result.zones).toHaveLength(1);
 });
 
 test("uses the default file reader dependencies", async () => {

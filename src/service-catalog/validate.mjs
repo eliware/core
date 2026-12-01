@@ -1,4 +1,4 @@
-import validateMetricDefinition from "./metric-validation.mjs";
+import validateMetricDefinition from "./metric-definition.mjs";
 
 const serviceUnitPattern = /^[a-zA-Z0-9_.@-]+\.service$/u;
 const idPattern = /^[a-z][a-z0-9-]*$/u;

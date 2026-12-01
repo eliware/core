@@ -1,4 +1,4 @@
-import loadCatalog from "./catalog.mjs";
+import loadCatalog from "./application/catalog.mjs";
 import validateApplicationSettings from "./application/validation.mjs";
 
 export default function loadApplicationSettings(application) {

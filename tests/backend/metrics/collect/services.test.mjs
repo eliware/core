@@ -7,27 +7,11 @@ test("rejects unsupported service metric types", async () => {
   );
 });
 
-test("collects DNS zones through the service coordinator", async () => {
-  const readDirectory = jest
-    .fn()
-    .mockResolvedValue([{ name: "db.example.test", isDirectory: () => false }]);
-  const readFile = jest.fn().mockResolvedValue("$ORIGIN example.test.\n@ IN A 192.0.2.10\n");
-  const result = await collectServiceMetric(
-    { type: "dns-zones", path: "/etc/named/zones" },
-    { readDirectory, readFile },
-  );
-  expect(readDirectory).toHaveBeenCalledWith("/etc/named/zones");
-  expect(readFile).toHaveBeenCalledTimes(1);
-  expect(result).toEqual({
-    zoneCount: 1,
-    recordCount: 1,
-    zones: [
-      {
-        name: "example.test.",
-        file: "db.example.test",
-        recordCount: 1,
-        records: [{ name: "example.test.", type: "A", ttl: null, class: "IN", data: "192.0.2.10" }],
-      },
-    ],
+test("wires the service timeout and command runner into NTP collection", async () => {
+  const run = jest.fn().mockResolvedValue({ stdout: "Leap status : Normal\nStratum : 3\n" });
+  const result = await collectServiceMetric({ type: "ntp" }, { run });
+  expect(result).toMatchObject({ synchronized: true, stratum: 3 });
+  expect(run).toHaveBeenCalledWith("chronyc", ["-n", "tracking"], {
+    timeout: 10_000,
   });
 });

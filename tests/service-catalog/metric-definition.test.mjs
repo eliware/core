@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import validateMetricDefinition from "../../src/service-catalog/metric-validation.mjs";
+import validateMetricDefinition from "../../src/service-catalog/metric-definition.mjs";
 
 test.each([
   { type: "interfaces" },
