@@ -17,4 +17,5 @@ test("registers readiness and status endpoints through the route coordinator", a
     const response = await server.inject({ method: "GET", url });
     expect(response.statusCode).not.toBe(404);
   }
+  expect(server.hasRoute({ method: "GET", url: "/api/peer/status" })).toBe(true);
 });

@@ -1,30 +1,6 @@
-import { execFile as nodeExecFile } from "node:child_process";
-import { promisify } from "node:util";
+import getRouterCommandRunner from "./command-runner.mjs";
 import collectVrrp from "../vrrp.mjs";
 
-const execFile = promisify(nodeExecFile);
-
-export default function collectRouterVrrp(
-  metric,
-  {
-    run = execFile,
-    readFile,
-    readlink,
-    verifyProcess,
-    signalProcess,
-    vrrpDelayMs = 50,
-    wait,
-    timeoutMs = 10_000,
-  } = {},
-) {
-  return collectVrrp(metric, {
-    run,
-    readFile,
-    readlink,
-    verifyProcess,
-    signalProcess,
-    vrrpDelayMs,
-    wait,
-    timeoutMs,
-  });
+export default function collectRouterVrrp(metric, dependencies = {}) {
+  return collectVrrp(metric, { ...dependencies, ...getRouterCommandRunner(dependencies) });
 }
