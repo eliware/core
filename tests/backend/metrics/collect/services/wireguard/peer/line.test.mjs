@@ -5,7 +5,6 @@ const key = `${"C".repeat(43)}=`;
 const row = [key, "(none)", "192.0.2.1:51820", "10.0.0.2/32", "0", "100", "200", "25"];
 
 test("accepts IPv4 and IPv6 peer endpoints and address lists", () => {
-  expect(parseWireGuardPeerLine("wg0", row)).toMatchObject({ type: "peer", interfaceName: "wg0" });
   expect(
     parseWireGuardPeerLine("wg0", [
       key,

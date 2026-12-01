@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseWireGuardPeer from "../../../../../../src/backend/metrics/collect/services/wireguard/peer.mjs";
+import parseWireGuardPeer from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/mapper.mjs";
 
 test("parses peer addresses, handshake time, and traffic counters", () => {
   expect(

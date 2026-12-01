@@ -1,5 +1,5 @@
-import getHandshakeTime from "./handshake-time.mjs";
-import parseWireGuardNumber from "./number.mjs";
+import getHandshakeTime from "../handshake-time.mjs";
+import parseWireGuardNumber from "../number.mjs";
 
 export default function parseWireGuardPeer(name, values, checkedAtMs) {
   const handshakeSeconds = parseWireGuardNumber(values[4]);

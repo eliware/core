@@ -1,4 +1,4 @@
-import parseWireGuardPeer from "./peer.mjs";
+import parseWireGuardPeer from "./peer/mapper.mjs";
 
 export default function collectWireGuardPeers(entries, checkedAtMs) {
   return entries
