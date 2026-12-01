@@ -1,20 +1,12 @@
-import parseFirewallRuleFields from "./rule-fields.mjs";
-import parseFirewallCounter from "./counter.mjs";
 import parseFirewallChain from "./chain.mjs";
+import parseFirewallTableMarker from "./table.mjs";
+import parseFirewallRule from "./rule.mjs";
 
 export default function parseFirewallTableLine(line, table) {
-  if (line.startsWith("*") && line.length > 1) return { table: line.slice(1) };
+  const marker = parseFirewallTableMarker(line);
+  if (marker) return { table: marker };
   const chain = parseFirewallChain(line, table);
   if (chain) return { table, chain };
-  const match = /^(\[\d+:\d+\])\s+-A\s+(\S+)(?:\s+(.*))?$/u.exec(line);
-  if (!match) return { table };
-  return {
-    table,
-    rule: {
-      table,
-      chain: match[2],
-      ...parseFirewallCounter(match[1]),
-      ...parseFirewallRuleFields(match[3] ?? ""),
-    },
-  };
+  const rule = parseFirewallRule(line, table);
+  return rule ? { table, rule } : { table };
 }

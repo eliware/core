@@ -13,3 +13,7 @@ test("dispatches table declarations, chains, and rules", () => {
   });
   expect(parseFirewallTableLine("COMMIT", "filter")).toEqual({ table: "filter" });
 });
+
+test("keeps non-table lines in the current table", () => {
+  expect(parseFirewallTableLine("COMMIT", "filter")).toEqual({ table: "filter" });
+});

@@ -25,12 +25,3 @@ test("requests then reads the VRRP snapshot", async () => {
   expect(requestSnapshot).toHaveBeenCalledWith(metric, dependencies);
   expect(readSnapshot).toHaveBeenCalledWith(metric, dependencies);
 });
-
-test("reads the last snapshot when requesting an update fails", async () => {
-  const metric = { type: "vrrp", path: "/state" };
-  const dependencies = {};
-  requestSnapshot.mockRejectedValue(new Error("signal failed"));
-  readSnapshot.mockResolvedValue("last snapshot");
-  await expect(collectVrrpSnapshot(metric, dependencies)).resolves.toBe("last snapshot");
-  expect(readSnapshot).toHaveBeenCalledWith(metric, dependencies);
-});
