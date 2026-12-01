@@ -1,6 +1,7 @@
 import createApplicationIntegrations from "./main-integrations.mjs";
 import createReadinessState from "./readiness-state.mjs";
 import registerApplicationShutdown from "./application-shutdown.mjs";
+import createListenerBinding from "./listener-binding.mjs";
 
 export default async function startWebApplication(dependencies) {
   const {
@@ -83,9 +84,9 @@ export default async function startWebApplication(dependencies) {
   });
   try {
     openServers.add(server);
-    await server.listen({ port: tcpEndpoint, host: "127.0.0.1" });
+    await server.listen(createListenerBinding(tcpEndpoint));
     openServers.add(webhookServer);
-    await webhookServer.listen({ port: webhookEndpoint, host: "127.0.0.1" });
+    await webhookServer.listen(createListenerBinding(webhookEndpoint));
     healthMonitor.start();
     metricsMonitor.start();
     systemdEventMonitor.start();

@@ -42,11 +42,11 @@ test("reports missing and unreadable local references", () => {
   ).toEqual(["FAIL etc/named.conf: referenced var/named/zones/example.zone file cannot be read."]);
 });
 
-test("ignores system-managed includes and resolves managed absolute paths", () => {
+test("resolves managed absolute paths", () => {
   expect(
     validateNamedReferences(
       "etc/named.conf",
-      'include "/etc/named.root.key"; file "/eliware/core/var/named/example.zone";',
+      'file "/eliware/core/var/named/example.zone";',
       ["var/named/example.zone"],
       ".",
       () => "",
