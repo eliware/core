@@ -25,3 +25,16 @@ test("omits private and preshared keys from parsed results", () => {
   expect(JSON.stringify(result)).not.toContain(privateKey);
   expect(JSON.stringify(result)).not.toContain(presharedKey);
 });
+
+test("handles peers without handshake or endpoint values", () => {
+  const result = parseWireGuardDump(
+    `wg0\t${"C".repeat(43)}=\t(none)\t(none)\t(none)\t0\t0\t0\t0\n`,
+  );
+  expect(result.peers[0]).toMatchObject({
+    endpoint: null,
+    allowedIPs: [],
+    lastHandshakeAt: null,
+    receivedBytes: 0,
+    keepaliveSeconds: 0,
+  });
+});

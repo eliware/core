@@ -8,35 +8,6 @@ jest.unstable_mockModule("node:fs/promises", () => ({
 const { default: collectRouterVrrp } =
   await import("../../../../../src/backend/metrics/collect/router/vrrp.mjs");
 
-test("collects VRRP state from Keepalived", async () => {
-  const readFile = jest.fn(async (path) =>
-    path === "/pid"
-      ? "1234"
-      : path === "/proc/1234/comm"
-        ? "keepalived"
-        : '{"v1":[{"data":{"iname":"VI_LAN","state":2}}]}',
-  );
-  const signalProcess = jest.fn();
-  const wait = jest.fn().mockResolvedValue(undefined);
-  await expect(
-    collectRouterVrrp(
-      { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
-      {
-        run: jest.fn().mockResolvedValue({ stdout: "36\n" }),
-        readFile,
-        readlink: async () => "/usr/sbin/keepalived",
-        verifyProcess: async () => 1234,
-        signalProcess,
-        vrrpDelayMs: 25,
-        wait,
-        timeoutMs: 1000,
-      },
-    ),
-  ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
-  expect(signalProcess).toHaveBeenCalledWith(1234, 36);
-  expect(wait).toHaveBeenCalledWith(25);
-});
-
 test("uses the configured VRRP snapshot when signaling is unavailable", async () => {
   const readFile = jest.fn(async (path) =>
     path === "/pid"

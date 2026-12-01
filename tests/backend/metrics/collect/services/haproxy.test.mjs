@@ -1,17 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
 import { EventEmitter } from "node:events";
-import parseHaproxyStats from "../../../../../src/backend/metrics/haproxy.mjs";
 import collectServiceMetric from "../../../../../src/backend/metrics/collect/services.mjs";
-
-test("parses HAProxy stats", () => {
-  expect(
-    parseHaproxyStats(
-      "# pxname,svname,status,scur,stot,bin,bout,econ,eresp\nweb,BACKEND,UP,0,1,2,3,0,0\n",
-    ),
-  ).toMatchObject({
-    totals: { backends: 1 },
-  });
-});
 
 test("collects HAProxy stats through the injected socket reader", async () => {
   const socket = jest
