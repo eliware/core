@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import replayPreviousConfiguration from "../../../../src/backend/deployment/recovery/replay-actions.mjs";
+import replayPreviousConfiguration from "../../../../../src/backend/deployment/recovery/replay/actions.mjs";
 
 test("replays the reload script when no catalog actions exist", async () => {
   const run = jest.fn().mockResolvedValue({});

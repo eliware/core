@@ -1,4 +1,4 @@
-import replayPreviousConfiguration from "./recovery/replay-actions.mjs";
+import replayPreviousConfiguration from "./recovery/replay/actions.mjs";
 import restorePreviousCommit from "./recovery/restore-commit.mjs";
 
 export default async function recoverDeployment({

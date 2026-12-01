@@ -1,26 +1,15 @@
-import runCatalogActions from "../catalog-actions.mjs";
+import replayConfiguration from "../recovery/replay/configuration.mjs";
 import rollback from "./rollback.mjs";
 
 export default async function restore(payload, steps, { run, checkReady }) {
   try {
     await rollback(payload, steps, run);
-    if (Array.isArray(payload.catalogActions)) {
-      await runCatalogActions({
-        actions: payload.catalogActions,
-        repositoryPath: payload.repositoryPath,
-        run,
-        steps,
-        onStart: () => {},
-        prefix: "restore ",
-      });
-    } else {
-      await run("npm", ["run", "reload"], {
-        cwd: payload.repositoryPath,
-        timeout: 15 * 60_000,
-        maxBuffer: 1024 * 1024,
-      });
-      steps.push({ name: "reload previous configuration", status: "passed" });
-    }
+    await replayConfiguration({
+      run,
+      repositoryPath: payload.repositoryPath,
+      steps,
+      catalogActions: Array.isArray(payload.catalogActions) ? payload.catalogActions : undefined,
+    });
     await run("systemctl", ["restart", payload.serviceUnit]);
     steps.push({ name: "restart Core with previous version", status: "passed" });
     await checkReady(payload.port, payload.serviceUnit, run);

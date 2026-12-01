@@ -1,6 +1,9 @@
 import { expect, jest, test } from "@jest/globals";
-const defaultReadDirectory = jest.fn().mockResolvedValue([]);
-const defaultReadFile = jest.fn();
+import { join } from "node:path";
+const defaultReadDirectory = jest
+  .fn()
+  .mockResolvedValue([{ name: "zone.db", isDirectory: () => false }]);
+const defaultReadFile = jest.fn().mockResolvedValue("zone contents");
 jest.unstable_mockModule("node:fs/promises", () => ({
   readdir: defaultReadDirectory,
   readFile: defaultReadFile,
@@ -8,9 +11,12 @@ jest.unstable_mockModule("node:fs/promises", () => ({
 const { default: readDnsZoneFiles } =
   await import("../../../../../../src/backend/metrics/collect/services/dns/zone-files.mjs");
 
-test("uses default file readers for an empty zone directory", async () => {
-  await expect(readDnsZoneFiles("/zones")).resolves.toEqual([]);
+test("uses default file readers to filter and read zone files", async () => {
+  await expect(readDnsZoneFiles("/zones")).resolves.toEqual([
+    { fileName: "zone.db", content: "zone contents" },
+  ]);
   expect(defaultReadDirectory).toHaveBeenCalledWith("/zones");
+  expect(defaultReadFile).toHaveBeenCalledWith(join("/zones", "zone.db"), "utf8");
 });
 
 test("filters and selects zone files before reading their contents", async () => {
