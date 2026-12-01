@@ -1,30 +1,12 @@
 import { afterEach, expect, jest, test } from "@jest/globals";
 import runPwaAudit from "../../src/backend/pwa-audit.mjs";
+import {
+  createPwaAuditPage as createPage,
+  restorePwaGlobals,
+  setPwaGlobal as setGlobal,
+} from "../../test-fixtures/pwa-audit.mjs";
 
-const descriptors = new Map();
-
-function setGlobal(name, value) {
-  descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
-  Object.defineProperty(globalThis, name, { configurable: true, value });
-}
-
-afterEach(() => {
-  for (const [name, descriptor] of descriptors) {
-    if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-    else delete globalThis[name];
-  }
-  descriptors.clear();
-});
-
-function createPage({ response = { ok: () => true }, offlineResponse = { ok: () => true } } = {}) {
-  return {
-    goto: jest.fn().mockResolvedValue(response),
-    evaluate: jest.fn((callback, value) => callback(value)),
-    reload: jest.fn().mockResolvedValueOnce(response).mockResolvedValueOnce(offlineResponse),
-    setOfflineMode: jest.fn(),
-    title: jest.fn().mockResolvedValue("Core"),
-  };
-}
+afterEach(restorePwaGlobals);
 
 test("reports install assets, worker control, and offline app shell", async () => {
   const assets = [
