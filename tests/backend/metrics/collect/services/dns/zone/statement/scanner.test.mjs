@@ -4,8 +4,10 @@ import scanDnsZoneStatementLines from "../../../../../../../../src/backend/metri
 test("tracks parenthesis depth across cleaned statement lines", () => {
   expect(scanDnsZoneStatementLines("@ IN SOA ns.example. ( ; start\n  1 2 )\n\n")).toEqual({
     lines: [
-      { line: "@ IN SOA ns.example. (", sourceLine: "@ IN SOA ns.example. ( ; start", depth: 1 },
-      { line: "1 2 )", sourceLine: "  1 2 )", depth: 0 },
+      {
+        line: "@ IN SOA ns.example. ( 1 2 )",
+        sourceLine: "@ IN SOA ns.example. ( ; start",
+      },
     ],
     depth: 0,
   });

@@ -1,5 +1,5 @@
-import removeDnsZoneComment from "./comment.mjs";
-import getParenthesisDelta from "./parenthesis-delta.mjs";
+import removeDnsZoneComment from "../comment.mjs";
+import getParenthesisDelta from "../parenthesis-delta.mjs";
 
 export default function scanDnsZoneLines(contents) {
   return contents

@@ -1,12 +1,10 @@
-import scanDnsZoneLines from "../../../../../../../dns/zone/scan-lines.mjs";
+import scanDnsZoneStatements from "../../../../../../../dns/zone/scan/statements.mjs";
 
 export default function scanDnsZoneStatementLines(contents) {
-  let depth = 0;
-  const lines = [];
-  for (const { line, sourceLine, parenthesisDelta } of scanDnsZoneLines(contents)) {
-    if (!line) continue;
-    depth += parenthesisDelta;
-    lines.push({ line, sourceLine, depth });
-  }
-  return { lines, depth };
+  const scanned = scanDnsZoneStatements(contents);
+  if (scanned.errors.length) throw new Error("Unbalanced parentheses in DNS zone file.");
+  return {
+    lines: scanned.statements.map(({ line, sourceLine }) => ({ line, sourceLine })),
+    depth: 0,
+  };
 }

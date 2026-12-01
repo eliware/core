@@ -1,5 +1,4 @@
-import renderDataTable from "../data-table.mjs";
-import renderDnsZones from "./zones.mjs";
+import renderMetricValues from "./values.mjs";
 
 function appendText(document, parent, tag, className, value) {
   const element = document.createElement(tag);
@@ -7,10 +6,6 @@ function appendText(document, parent, tag, className, value) {
   element.textContent = value;
   parent.append(element);
   return element;
-}
-
-function displayValue(value) {
-  return value === null || value === undefined || value === "" ? "—" : String(value);
 }
 
 export default function renderMetricCard(document, parent, component) {
@@ -47,33 +42,6 @@ export default function renderMetricCard(document, parent, component) {
       "subtle",
       `Checked ${new Date(component.checkedAt).toLocaleString()}`,
     );
-  const values = component.values;
-  if (values && typeof values === "object") {
-    const scalars = Object.entries(values).filter(
-      ([, value]) => !Array.isArray(value) && (value === null || typeof value !== "object"),
-    );
-    if (scalars.length) {
-      const stats = document.createElement("dl");
-      stats.className = "stat-grid";
-      for (const [key, value] of scalars) {
-        const item = document.createElement("div");
-        appendText(document, item, "dt", "", key);
-        appendText(document, item, "dd", "", displayValue(value));
-        stats.append(item);
-      }
-      card.append(stats);
-    }
-    for (const [key, rows] of Object.entries(values).filter(
-      ([key, value]) =>
-        Array.isArray(value) && !(component.type === "dns-zones" && key === "zones"),
-    ))
-      renderDataTable(
-        document,
-        card,
-        key,
-        rows.map((row) => (row && typeof row === "object" ? row : { value: row })),
-      );
-    if (component.type === "dns-zones") renderDnsZones(document, card, values.zones);
-  }
+  renderMetricValues(document, card, component);
   parent.append(card);
 }

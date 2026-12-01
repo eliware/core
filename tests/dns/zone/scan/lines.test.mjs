@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import scanDnsZoneLines from "../../../src/dns/zone/scan-lines.mjs";
+import scanDnsZoneLines from "../../../../src/dns/zone/scan/lines.mjs";
 
 test("cleans DNS lines and reports their source positions and parenthesis changes", () => {
   expect(scanDnsZoneLines('\uFEFF@ IN TXT "text (value)" ; comment\r\n  1 2 (\r\n')).toEqual([

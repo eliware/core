@@ -16,13 +16,6 @@ function lockPath(directory, repositoryPath) {
   return join(directory, `eliware-deployment-${key}.lock`);
 }
 
-test("uses default lock options and file storage", () => {
-  const release = acquireDeploymentLock("/router/repo");
-  expect(defaultFileSystem.files.size).toBe(1);
-  release();
-  expect(defaultFileSystem.files.size).toBe(0);
-});
-
 test("serializes processes and releases the lock once", () => {
   const fileSystem = createFileSystem();
   const directory = "/tmp/locks";

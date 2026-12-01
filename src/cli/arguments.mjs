@@ -1,5 +1,5 @@
 import parseOperationArguments from "./operation-arguments.mjs";
-import parseCommandArguments from "./command-arguments.mjs";
+import parseCommandArguments from "./command/arguments.mjs";
 
 export default function parseArguments(args) {
   const command = parseCommandArguments(args);
