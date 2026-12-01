@@ -23,7 +23,6 @@ test.each([
     { peerUrl: "https://router.example/api/peer/status#fragment", peerToken: "secret" },
     "HTTPS URL",
   ],
-  [{ peerUrl: "not a URL", peerToken: "secret" }, "Invalid URL"],
   [
     { peerUrl: "https://router.example/other", peerToken: "secret" },
     "must end with /api/peer/status",

@@ -1,4 +1,5 @@
 import isValidGenerate from "./generate.mjs";
+import isValidDnsIncludePath from "./include-path.mjs";
 
 export default function validateDnsDirective(file, tokens, line) {
   const [directive, ...args] = tokens;
@@ -11,10 +12,8 @@ export default function validateDnsDirective(file, tokens, line) {
 
 function isValidInclude(args) {
   const filename = args[0] ?? "";
-  const pathIsValid = filename
-    .split("/")
-    .every((part) => part !== "." && part !== ".." && /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/u.test(part));
-  return (args.length === 1 || (args.length === 2 && validDnsName(args[1]))) && pathIsValid;
+  const validPath = isValidDnsIncludePath(filename);
+  return (args.length === 1 || (args.length === 2 && validDnsName(args[1]))) && validPath;
 }
 
 function validDnsName(name) {
