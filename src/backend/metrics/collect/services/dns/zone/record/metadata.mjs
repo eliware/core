@@ -1,4 +1,4 @@
-import isDnsRecordType from "./types.mjs";
+import isDnsRecordType from "../../../../../../../dns/zone/record/types.mjs";
 
 export default function readDnsZoneRecordMetadata(tokens, sourceLine) {
   const omittedOwner = /^\s/u.test(sourceLine);

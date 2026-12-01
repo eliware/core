@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import scanDnsZoneRecords from "../../../src/dns/zone/record-scanner.mjs";
+import scanDnsZoneRecords from "../../../../src/dns/zone/record/scanner.mjs";
 
 test("scans complete records and preserves omitted-owner metadata", () => {
   expect(scanDnsZoneRecords("@ IN NS ns.test.\n  IN A 192.0.2.1\n")).toEqual({

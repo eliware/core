@@ -1,5 +1,5 @@
-import tokenizeDnsRecord from "../tokenize.mjs";
-import scanDnsZoneStatements from "./scan/statements.mjs";
+import tokenizeDnsRecord from "../../tokenize.mjs";
+import scanDnsZoneStatements from "../scan/statements.mjs";
 
 export default function scanDnsZoneRecords(contents) {
   const scanned = scanDnsZoneStatements(contents);

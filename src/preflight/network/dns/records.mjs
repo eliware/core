@@ -2,8 +2,20 @@ import isValidDnsName from "./records/name.mjs";
 import validateAddressRecord from "./records/address.mjs";
 import validateTargetRecord from "./records/targets.mjs";
 import validateTextRecord from "./records/text.mjs";
+import isDnsRecordType from "../../../dns/zone/record/types.mjs";
 
-const recordTypes = new Set(["SOA", "NS", "A", "AAAA", "PTR", "CNAME", "MX", "TXT", "SRV", "CAA"]);
+const supportedRecordTypes = new Set([
+  "SOA",
+  "NS",
+  "A",
+  "AAAA",
+  "PTR",
+  "CNAME",
+  "MX",
+  "TXT",
+  "SRV",
+  "CAA",
+]);
 
 export default function validateDnsRecord(file, tokens, line) {
   const errors = [];
@@ -16,7 +28,11 @@ export default function validateDnsRecord(file, tokens, line) {
       typeIndex += 1;
     else break;
   }
-  if (!recordTypes.has(tokens[typeIndex]?.toUpperCase())) typeIndex = -1;
+  if (
+    !isDnsRecordType(tokens[typeIndex] ?? "") ||
+    !supportedRecordTypes.has(tokens[typeIndex]?.toUpperCase())
+  )
+    typeIndex = -1;
   const type = tokens[typeIndex]?.toUpperCase();
   if (typeIndex < 0 || !isValidDnsName(tokens[0])) {
     errors.push(`FAIL ${file}:${line}: invalid DNS record.`);

@@ -1,6 +1,6 @@
 import validateDnsDirective from "../directives.mjs";
 import validateDnsRecord from "../records.mjs";
-import scanDnsZoneRecords from "../../../../dns/zone/record-scanner.mjs";
+import scanDnsZoneRecords from "../../../../dns/zone/record/scanner.mjs";
 
 export default function parseDnsZoneRecords(file, text) {
   const scanned = scanDnsZoneRecords(text);
