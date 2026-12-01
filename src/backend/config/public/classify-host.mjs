@@ -1,6 +1,6 @@
 import isPublicAddress from "./address.mjs";
 import isPublicHost from "./host.mjs";
-import normalizePublicHost from "./normalize-host.mjs";
+import normalizePublicHost from "./hostname/normalize.mjs";
 
 export default function classifyPublicHost(value) {
   const host = normalizePublicHost(value);

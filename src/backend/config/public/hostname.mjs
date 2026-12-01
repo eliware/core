@@ -1,6 +1,6 @@
-import normalizePublicHost from "./normalize-host.mjs";
-import validateHostnameLabels from "./hostname-labels.mjs";
-import isSpecialHostname from "./special-hostname.mjs";
+import normalizePublicHost from "./hostname/normalize.mjs";
+import validateHostnameLabels from "./hostname/labels.mjs";
+import isSpecialHostname from "./hostname/special.mjs";
 
 export default function isPublicHostname(host) {
   const normalized = normalizePublicHost(host);

@@ -1,16 +1,16 @@
 import { expect, test } from "@jest/globals";
-import isSpecialHostname from "../../../../src/backend/config/public/special-hostname.mjs";
+import isSpecialHostname from "../../../../../src/backend/config/public/hostname/special.mjs";
 
 test.each([
   "localhost",
   "router.localhost",
-  "router.local",
   "router.internal",
   "router.lan",
   "router.example",
   "host.invalid",
   "router.test",
   "hidden.onion",
+  "router.alt",
   "service.arpa",
 ])("identifies special-use hostname %s", (hostname) => {
   expect(isSpecialHostname(hostname)).toBe(true);

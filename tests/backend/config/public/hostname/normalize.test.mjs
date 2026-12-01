@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import normalizePublicHost from "../../../../src/backend/config/public/normalize-host.mjs";
+import normalizePublicHost from "../../../../../src/backend/config/public/hostname/normalize.mjs";
 
 test.each([
   ["[2001:DB8::1]", "2001:db8::1"],

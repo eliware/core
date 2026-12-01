@@ -1,19 +1,13 @@
-function fields(line) {
-  return line.match(/(?:"[^"]*"|\S+)/gu)?.map((field) => field.replace(/^"|"$/gu, "")) ?? [];
-}
+import parseFirewallArguments from "./fields/arguments.mjs";
+import parseFirewallTarget from "./fields/target.mjs";
+import parseFirewallNetworkFields from "./fields/network.mjs";
+import parseFirewallInterfaceFields from "./fields/interfaces.mjs";
 
 export default function parseFirewallRuleFields(line) {
-  const args = fields(line);
-  const get = (...names) => {
-    const index = args.findIndex((value) => names.includes(value));
-    return index < 0 ? undefined : args[index + 1];
-  };
+  const args = parseFirewallArguments(line);
   return {
-    target: get("-j", "--jump"),
-    protocol: get("-p", "--protocol"),
-    source: get("-s", "--source"),
-    destination: get("-d", "--destination"),
-    input: get("-i", "--in-interface"),
-    output: get("-o", "--out-interface"),
+    ...parseFirewallTarget(args),
+    ...parseFirewallNetworkFields(args),
+    ...parseFirewallInterfaceFields(args),
   };
 }
