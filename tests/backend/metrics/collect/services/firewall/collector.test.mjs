@@ -1,11 +1,11 @@
 import { expect, jest, test } from "@jest/globals";
-import collectServiceMetric from "../../../../../../src/backend/metrics/collect/services.mjs";
+import collectFirewall from "../../../../../../src/backend/metrics/collect/services/firewall/collector.mjs";
 
 test("collects a complete firewall snapshot through the command adapter", async () => {
   const snapshot =
     "*filter\n:INPUT DROP [4:500]\n[2:200] -A INPUT -i enX0 -p tcp -s 10.0.0.1 -d 10.0.0.2 -j ACCEPT\n[0:0] -A OUTPUT\nCOMMIT\n";
   const run = jest.fn().mockResolvedValue({ stdout: snapshot });
-  await expect(collectServiceMetric({ type: "firewall" }, { run })).resolves.toMatchObject({
+  await expect(collectFirewall({ run, timeoutMs: 10_000 })).resolves.toMatchObject({
     totals: { chains: 1, rules: 2 },
     chains: [{ table: "filter", chain: "INPUT", policy: "DROP", packets: 4, bytes: 500 }],
     rules: [

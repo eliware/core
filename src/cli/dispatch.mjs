@@ -9,6 +9,7 @@ import checkCatalogStatus from "./status.mjs";
 import reloadCatalogComponents from "./reload.mjs";
 import runSystemCommand from "./system-command.mjs";
 import runCatalogCommand from "./commands/catalog.mjs";
+import runPreflightCommand from "./commands/preflight.mjs";
 import runStatusCommand from "./commands/status.mjs";
 import runReloadCommand from "./commands/reload.mjs";
 import runCompareCommand from "./commands/compare.mjs";
@@ -40,8 +41,7 @@ export default async function runCli(
   }
 
   if (parsed.type === "preflight") {
-    const result = await preflightCommand(cwd);
-    return presentCliResult(output, result);
+    return runPreflightCommand(cwd, { preflightCommand, output });
   }
 
   if (parsed.type === "catalog") {
