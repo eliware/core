@@ -1,12 +1,9 @@
-import parseWireGuardLine from "./line-parser.mjs";
+import parseWireGuardDumpEntries from "./dump.mjs";
 import collectWireGuardInterfaces from "./interface/collector.mjs";
 import collectWireGuardPeers from "./peer-collector.mjs";
 
 export default function parseWireGuardDump(output, now = () => new Date()) {
-  const entries = output
-    .split(/\r?\n/u)
-    .map((line) => parseWireGuardLine(line))
-    .filter(Boolean);
+  const entries = parseWireGuardDumpEntries(output);
   const interfaces = collectWireGuardInterfaces(entries);
   const peers = collectWireGuardPeers(entries, now().getTime());
   return {
