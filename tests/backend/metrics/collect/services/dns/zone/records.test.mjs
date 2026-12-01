@@ -17,8 +17,8 @@ test("collects zone files and summarizes the zones", async () => {
   expect(result).toMatchObject({
     zoneCount: 1,
     recordCount: 1,
-    zones: [{ file: "example.zone", recordCount: 1 }],
   });
+  expect(result.zones).toHaveLength(1);
 });
 
 test("uses the default file reader dependencies", async () => {

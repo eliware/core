@@ -1,4 +1,4 @@
-import parseIscLeaseRecords from "./isc-records.mjs";
+import parseIscLeaseRecords from "./records.mjs";
 
 export default function countIscLeases(source, now) {
   const latest = new Map();

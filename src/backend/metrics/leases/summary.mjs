@@ -1,4 +1,4 @@
-import countIscLeases from "./isc.mjs";
+import countIscLeases from "./isc/count.mjs";
 import countDnsmasqLeases from "./dnsmasq.mjs";
 import summarizeKeaLeases from "./kea/csv.mjs";
 

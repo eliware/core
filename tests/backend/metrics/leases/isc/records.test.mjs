@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseIscLeaseRecords from "../../../../src/backend/metrics/leases/isc-records.mjs";
+import parseIscLeaseRecords from "../../../../../src/backend/metrics/leases/isc/records.mjs";
 
 test("parses lease addresses, timestamps, and binding states", () => {
   expect(

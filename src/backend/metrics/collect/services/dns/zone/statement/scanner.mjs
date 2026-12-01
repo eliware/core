@@ -1,4 +1,4 @@
-import scanStatementSourceLines from "./line-scanner.mjs";
+import scanStatementSourceLines from "./lines.mjs";
 
 export default function scanDnsZoneStatementLines(contents) {
   let depth = 0;

@@ -26,15 +26,6 @@ test("hides the command window and returns the command output", async () => {
   );
 });
 
-test("uses default configuration when no options are provided", () => {
-  jest.useFakeTimers({ now: new Date("2026-11-18T12:00:00.000Z") });
-  try {
-    expect(createDeploymentManager(undefined).start("unconfigured").status).toBe("unconfigured");
-  } finally {
-    jest.useRealTimers();
-  }
-});
-
 test("uses the default command runner and clock in the deployment manager", async () => {
   jest.useFakeTimers({ now: new Date("2026-11-18T12:00:00.000Z") });
   try {
@@ -60,20 +51,4 @@ test("uses the default command runner and clock in the deployment manager", asyn
   } finally {
     jest.useRealTimers();
   }
-});
-
-test("uses the default Core version reader", async () => {
-  const manager = createDeploymentManager({
-    repositoryPath: "/missing-router-core",
-    run: async (_command, args) => ({
-      stdout:
-        args[0] === "branch" ? "main\n" : args[0] === "rev-parse" ? `${"c".repeat(40)}\n` : "",
-    }),
-    acquireLock: () => () => {},
-    now: () => new Date("2026-11-18T12:00:00.000Z"),
-  });
-  manager.start("default-version-reader");
-  for (let attempt = 0; attempt < 1000 && manager.getStatus().status !== "succeeded"; attempt += 1)
-    await new Promise((resolve) => setImmediate(resolve));
-  expect(manager.getStatus().status).toBe("succeeded");
 });

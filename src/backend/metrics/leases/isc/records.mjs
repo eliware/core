@@ -1,8 +1,4 @@
-function parseIscTime(value) {
-  if (!value) return undefined;
-  const timestamp = Date.parse(`${value.replaceAll("/", "-").replace(/\s+/u, "T")}Z`);
-  return Number.isFinite(timestamp) ? timestamp : undefined;
-}
+import parseIscTime from "./time.mjs";
 
 export default function parseIscLeaseRecords(source) {
   return [...source.matchAll(/lease\s+(\S+)\s*\{([\s\S]*?)\}/gu)].map(([, address, body]) => ({

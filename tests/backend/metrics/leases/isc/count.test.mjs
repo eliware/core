@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import countIscLeases from "../../../../src/backend/metrics/leases/isc.mjs";
+import countIscLeases from "../../../../../src/backend/metrics/leases/isc/count.mjs";
 
 test("counts the latest active unexpired ISC lease for each address", () => {
   const now = Date.parse("2026-11-19T12:00:00Z");
