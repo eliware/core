@@ -13,7 +13,7 @@ export default function collectRouterVrrp(
     verifyProcess,
     signalProcess,
     vrrpDelayMs = 50,
-    wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    wait,
     timeoutMs = 10_000,
   } = {},
 ) {

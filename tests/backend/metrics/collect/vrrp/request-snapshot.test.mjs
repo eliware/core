@@ -20,16 +20,24 @@ test("verifies and signals the Keepalived process", async () => {
   expect(wait).toHaveBeenCalledWith(50);
 });
 
-test("uses its default wait adapter after signaling", async () => {
+test("skips the request when Keepalived is not running", async () => {
+  const run = jest.fn();
+  await requestVrrpSnapshot({}, { run, verifyProcess: async () => null });
+  expect(run).not.toHaveBeenCalled();
+});
+
+test("skips invalid snapshot signals", async () => {
   const signalProcess = jest.fn();
+  const wait = jest.fn();
   await requestVrrpSnapshot(
     {},
     {
       verifyProcess: async () => 1234,
-      run: async () => ({ stdout: "36" }),
+      run: async () => ({ stdout: "not a signal" }),
       signalProcess,
-      vrrpDelayMs: 0,
+      wait,
     },
   );
-  expect(signalProcess).toHaveBeenCalledWith(1234, 36);
+  expect(signalProcess).not.toHaveBeenCalled();
+  expect(wait).not.toHaveBeenCalled();
 });

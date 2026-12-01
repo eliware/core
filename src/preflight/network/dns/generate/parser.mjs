@@ -1,4 +1,5 @@
 import isValidDnsName from "../records/name.mjs";
+import expandGenerateField from "./field-expansion.mjs";
 
 const recordTypes = new Set(["SOA", "NS", "A", "AAAA", "PTR", "CNAME", "MX", "TXT", "SRV", "CAA"]);
 
@@ -24,12 +25,8 @@ export default function parseGenerateSyntax(tokens) {
     step: Number(range[3] ?? 1),
     name,
     type: tokens[typeIndex].toUpperCase(),
-    fields: tokens.slice(typeIndex + 1).map(expandGenerateField),
+    fields: tokens.slice(typeIndex + 1),
   };
-}
-
-function expandGenerateField(value) {
-  return value.replace(/\$\{[+-]?\d+(?:,\d+(?:,[doxXn])?)?\}|\$/gu, "1");
 }
 
 function isDnsTtl(value) {

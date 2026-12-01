@@ -3,7 +3,7 @@ import { expect, jest, test } from "@jest/globals";
 const readFile = jest.fn();
 jest.unstable_mockModule("node:fs/promises", () => ({ readFile }));
 const { default: readVrrpSnapshot } =
-  await import("../../../../../src/backend/metrics/collect/vrrp/snapshot-reader.mjs");
+  await import("../../../../../../src/backend/metrics/collect/vrrp/snapshot/reader.mjs");
 
 test("reads the default Keepalived snapshot path", async () => {
   readFile.mockResolvedValue("state");

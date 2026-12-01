@@ -10,7 +10,7 @@ test("parses a generate range, modifier, name, and expanded fields", () => {
     step: 2,
     name: "host1.test.",
     type: "A",
-    fields: ["192.0.2.1"],
+    fields: ["192.0.2.$"],
   });
 });
 

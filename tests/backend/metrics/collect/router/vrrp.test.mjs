@@ -39,6 +39,7 @@ test("uses the configured VRRP snapshot when signaling is unavailable", async ()
 });
 
 test("uses the default VRRP snapshot delay", async () => {
+  const wait = jest.fn();
   await expect(
     collectRouterVrrp(
       { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
@@ -53,10 +54,11 @@ test("uses the default VRRP snapshot delay", async () => {
         readlink: async () => "/usr/sbin/keepalived",
         verifyProcess: async () => 1234,
         signalProcess: jest.fn(),
-        vrrpDelayMs: 0,
+        wait,
       },
     ),
   ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
+  expect(wait).toHaveBeenCalledWith(50);
 });
 
 test("provides request defaults when no VRRP dependencies are supplied", async () => {
