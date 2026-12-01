@@ -1,3 +1,5 @@
+import assertDnsZoneBalanced from "./balance.mjs";
+
 export default function assembleDnsZoneStatements(lines, depth) {
   let statement = "";
   let firstSourceLine = "";
@@ -10,6 +12,6 @@ export default function assembleDnsZoneStatements(lines, depth) {
     statement = "";
     firstSourceLine = "";
   }
-  if (depth !== 0) throw new Error("Unbalanced parentheses in DNS zone file.");
+  assertDnsZoneBalanced(depth);
   return statements;
 }

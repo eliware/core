@@ -1,4 +1,4 @@
-export default function releaseDeploymentLock({ releaseLock, status }) {
+export default function safelyReleaseDeploymentLock({ releaseLock, status }) {
   try {
     releaseLock?.();
   } catch {

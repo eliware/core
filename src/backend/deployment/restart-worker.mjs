@@ -23,12 +23,12 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     payload.status.finishedAt = new Date().toISOString();
   }
   status.finish();
-  await persistStatusSafely(saveStatus, payload.status);
-  await notifyDeployment({
-    status: createNotificationStatusAdapter(payload.status),
-    notify,
-    branch: payload.branch,
-    githubPayload: payload.githubPayload,
-  });
-  await persistStatusSafely(saveStatus, payload.status);
+  await persistStatusSafely(saveStatus, payload.status, () =>
+    notifyDeployment({
+      status: createNotificationStatusAdapter(payload.status),
+      notify,
+      branch: payload.branch,
+      githubPayload: payload.githubPayload,
+    }),
+  );
 }

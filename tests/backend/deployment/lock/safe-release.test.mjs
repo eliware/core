@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import releaseDeploymentLock from "../../../../src/backend/deployment/lock/release.mjs";
+import releaseDeploymentLock from "../../../../src/backend/deployment/lock/safe-release.mjs";
 
 test("releases an existing deployment lock", () => {
   const releaseLock = jest.fn();

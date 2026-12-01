@@ -3,7 +3,7 @@ import completeDeployment from "./completion.mjs";
 import createDeploymentOperations from "./operations.mjs";
 import prepareDeployment from "./prepare-deployment.mjs";
 import restartCoreAfterUpdate from "./core/restart.mjs";
-import releaseDeploymentLock from "./lock/release.mjs";
+import safelyReleaseDeploymentLock from "./lock/safe-release.mjs";
 
 export default async function executeDeployment({
   event,
@@ -26,7 +26,7 @@ export default async function executeDeployment({
   let startedAt;
   const steps = [];
   const deploymentState = { reloadStarted: false };
-  const releaseLockSafely = () => releaseDeploymentLock({ releaseLock, status });
+  const releaseLockSafely = () => safelyReleaseDeploymentLock({ releaseLock, status });
   const operations = createDeploymentOperations({ repositoryPath, run, steps, status });
   try {
     startedAt = now().toISOString();

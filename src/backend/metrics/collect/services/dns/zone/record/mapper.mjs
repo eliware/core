@@ -1,5 +1,6 @@
 import readDnsZoneRecordFields from "./fields.mjs";
 import resolveDnsZoneRecordOwner from "./owner.mjs";
+import createDnsZoneRecord from "./record.mjs";
 
 export default function mapDnsZoneRecord(tokens, sourceLine, currentOwner, origin) {
   const fields = readDnsZoneRecordFields(tokens, sourceLine);
@@ -7,12 +8,6 @@ export default function mapDnsZoneRecord(tokens, sourceLine, currentOwner, origi
   const owner = resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwner, origin);
   return {
     currentOwner: owner.currentOwner,
-    record: {
-      name: owner.name,
-      type: fields.type,
-      ttl: fields.ttl,
-      class: fields.class,
-      data: fields.data,
-    },
+    record: createDnsZoneRecord(fields, owner.name),
   };
 }

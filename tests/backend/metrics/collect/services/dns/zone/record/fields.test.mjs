@@ -28,3 +28,9 @@ test("ignores unknown or incomplete record types", () => {
   });
   expect(readDnsZoneRecordFields(["owner", "A"], "owner")).toEqual({ typeIndex: 1 });
 });
+
+test("defaults to class IN when metadata has no supported class", () => {
+  expect(
+    readDnsZoneRecordFields(["www", "300", "XX", "A", "192.0.2.1"], "www 300 XX A"),
+  ).toMatchObject({ type: "A", ttl: "300", class: "IN" });
+});
