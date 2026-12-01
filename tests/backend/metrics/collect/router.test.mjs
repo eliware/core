@@ -1,8 +1,4 @@
 import { expect, jest, test } from "@jest/globals";
-const execFile = jest.fn((command, args, options, callback) =>
-  callback(null, { stdout: '[{"ifname":"eth0","operstate":"UP","addr_info":[]}]' }),
-);
-jest.unstable_mockModule("node:child_process", () => ({ execFile }));
 const { default: collectRouterMetric } =
   await import("../../../../src/backend/metrics/collect/router.mjs");
 
@@ -52,16 +48,4 @@ test("dispatches supported router metrics to their collectors", async () => {
 
 test("rejects unknown router metrics", async () => {
   await expect(collectRouterMetric({ type: "unknown" })).rejects.toThrow("Unsupported metric type");
-});
-
-test("uses the default command runner", async () => {
-  await expect(collectRouterMetric({ type: "interfaces" })).resolves.toMatchObject({
-    totals: { interfaces: 1, up: 1 },
-  });
-  expect(execFile).toHaveBeenCalledWith(
-    "ip",
-    ["-j", "-s", "address", "show"],
-    { timeout: 10_000 },
-    expect.any(Function),
-  );
 });

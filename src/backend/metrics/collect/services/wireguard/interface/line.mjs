@@ -1,3 +1,5 @@
+import mapWireGuardInterface from "./map-entry.mjs";
+
 const interfacePattern = /^[A-Za-z0-9_.-]{1,15}$/u;
 const keyPattern = /^[A-Za-z0-9+/]{43}=$/u;
 
@@ -15,5 +17,5 @@ export default function parseWireGuardInterfaceLine(name, values) {
     !/^(?:off|0x[0-9a-f]+)$/iu.test(values[3])
   )
     return null;
-  return { type: "interface", name, values };
+  return mapWireGuardInterface(name, values);
 }
