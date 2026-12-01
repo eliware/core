@@ -1,4 +1,4 @@
-import parseFirewallRules from "./firewall/parser.mjs";
+import parseFirewallRules from "./parser.mjs";
 
 export default async function collectFirewall({ run, timeoutMs }) {
   const { stdout } = await run("iptables-save", ["-c"], { timeout: timeoutMs });

@@ -1,10 +1,5 @@
-const interfacePattern = /^[A-Za-z0-9_.-]{1,15}$/u;
-const keyPattern = /^[A-Za-z0-9+/]{43}=$/u;
+import isValidWireGuardIdentity from "../identity.mjs";
 
 export default function isValidWireGuardPeerIdentity(interfaceName, values) {
-  return (
-    interfacePattern.test(interfaceName) &&
-    keyPattern.test(values[0]) &&
-    (values[1] === "(none)" || keyPattern.test(values[1]))
-  );
+  return isValidWireGuardIdentity(interfaceName, values[0], values[1], true);
 }

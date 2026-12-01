@@ -3,7 +3,7 @@ import collectLeases from "./leases.mjs";
 import collectDnsCache from "./dns/cache.mjs";
 import collectNtp from "./ntp.mjs";
 import collectDnsZones from "./dns/zones.mjs";
-import collectFirewall from "./firewall.mjs";
+import collectFirewall from "./firewall/collector.mjs";
 import collectWireGuard from "./wireguard.mjs";
 
 export default function dispatchServiceMetric(metric, options) {

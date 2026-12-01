@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import collectServiceMetric from "../../../../../src/backend/metrics/collect/services.mjs";
+import collectServiceMetric from "../../../../../../src/backend/metrics/collect/services.mjs";
 
 test("collects a complete firewall snapshot through the command adapter", async () => {
   const snapshot =

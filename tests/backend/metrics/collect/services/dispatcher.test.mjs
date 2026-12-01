@@ -25,7 +25,7 @@ jest.unstable_mockModule("../../../../../src/backend/metrics/collect/services/nt
   default: collectors.ntp,
 }));
 jest.unstable_mockModule(
-  "../../../../../src/backend/metrics/collect/services/firewall.mjs",
+  "../../../../../src/backend/metrics/collect/services/firewall/collector.mjs",
   () => ({
     default: collectors.firewall,
   }),
