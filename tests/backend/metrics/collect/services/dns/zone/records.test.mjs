@@ -2,9 +2,11 @@ import { expect, jest, test } from "@jest/globals";
 
 const readDirectory = jest.fn();
 const readFile = jest.fn();
+const realPath = jest.fn(async (path) => path);
 jest.unstable_mockModule("node:fs/promises", () => ({
   readdir: readDirectory,
   readFile,
+  realpath: realPath,
 }));
 const { default: collectDnsZoneRecords } =
   await import("../../../../../../../src/backend/metrics/collect/services/dns/zone/records.mjs");

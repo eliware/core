@@ -10,8 +10,9 @@ test("requires a configured DNS zone directory", async () => {
 test("passes the zone directory and file dependencies to the collector", async () => {
   const readDirectory = jest.fn().mockResolvedValue([]);
   const readFile = jest.fn();
+  const realPath = jest.fn(async (path) => path);
   await expect(
-    collectDnsZones({ type: "dns-zones", path: "/zones" }, { readDirectory, readFile }),
+    collectDnsZones({ type: "dns-zones", path: "/zones" }, { readDirectory, readFile, realPath }),
   ).resolves.toEqual({ zoneCount: 0, recordCount: 0, zones: [] });
   expect(readDirectory).toHaveBeenCalledWith("/zones");
   expect(readFile).not.toHaveBeenCalled();

@@ -107,6 +107,37 @@ test("clears a successful peer snapshot after a later failed refresh", async () 
   });
 });
 
+test.each([
+  [
+    "invalid JSON",
+    async () => {
+      throw new SyntaxError("invalid JSON");
+    },
+  ],
+  ["invalid status data", async () => ({ health: null, metrics: {} })],
+])("hides peer values after a refresh returns %s", async (_name, json) => {
+  const fetcher = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => valid })
+    .mockResolvedValueOnce({ ok: true, json });
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router-b.example/api/peer/status",
+    peerToken: "secret",
+    getLocalStatus: () => local,
+    fetcher,
+  });
+
+  await monitor.check();
+  await monitor.check();
+
+  expect(monitor.getRouters().routers[1]).toMatchObject({
+    reachable: false,
+    status: null,
+    lastSuccessAt: expect.any(String),
+    error: expect.any(String),
+  });
+});
+
 test("schedules polling once and waits for an active request at shutdown", async () => {
   let poll;
   let release;
