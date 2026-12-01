@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import renderMetricDetails from "../../../src/frontend/metrics/details.mjs";
+import renderMetricDetails from "../../../src/frontend/render/metric-details.mjs";
 
 function element() {
   return {

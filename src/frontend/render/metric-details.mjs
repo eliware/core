@@ -1,3 +1,4 @@
+import renderMetricSummary from "../metrics/summary.mjs";
 function addTextElement(document, parent, tag, className, value) {
   const element = document.createElement(tag);
   element.className = className;
@@ -33,4 +34,3 @@ export default function renderMetricDetails(document, content, values) {
     content.append(group);
   }
 }
-import renderMetricSummary from "./summary.mjs";

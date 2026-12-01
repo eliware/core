@@ -1,4 +1,5 @@
 import inspectPwaManifest from "./pwa-audit/manifest.mjs";
+import inspectPwaAssets from "./pwa-audit/assets.mjs";
 
 export default async function runPwaAudit(browser, baseUrl) {
   const checks = [];
@@ -14,23 +15,7 @@ export default async function runPwaAudit(browser, baseUrl) {
       return response.ok ? response.json() : null;
     });
     record("Manifest loads", Boolean(manifest));
-    const manifestAssets = await page.evaluate(async (appManifest) => {
-      if (!appManifest) return [];
-      const icons = Array.isArray(appManifest.icons) ? appManifest.icons : [];
-      const screenshots = Array.isArray(appManifest.screenshots) ? appManifest.screenshots : [];
-      const assets = [...icons, ...screenshots].filter(
-        (asset) => asset && typeof asset.src === "string",
-      );
-      return Promise.all(
-        assets.map(async (asset) => {
-          const response = await fetch(asset.src);
-          if (!response.ok) return { ...asset, loads: false };
-          if (!asset.sizes || asset.sizes === "any") return { ...asset, loads: true };
-          const image = await createImageBitmap(await response.blob());
-          return { ...asset, loads: true, width: image.width, height: image.height };
-        }),
-      );
-    }, manifest);
+    const manifestAssets = await inspectPwaAssets(page, manifest);
     for (const check of inspectPwaManifest(manifest, manifestAssets))
       record(check.name, check.passed);
     await page.evaluate(() => navigator.serviceWorker.ready);

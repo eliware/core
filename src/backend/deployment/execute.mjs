@@ -1,5 +1,5 @@
 import handleDeploymentFailure from "./failure.mjs";
-import notifyDeployment from "./notify.mjs";
+import completeDeployment from "./completion.mjs";
 import createDeploymentOperations from "./operations.mjs";
 import prepareDeployment from "./prepare-deployment.mjs";
 import restartCoreAfterUpdate from "./core/restart.mjs";
@@ -63,17 +63,18 @@ export default async function executeDeployment({
       return;
     }
     const finishedAt = now().toISOString();
-    status.set({
-      ...status.get(),
+    await completeDeployment({
+      status,
       runId,
       event,
-      status: "succeeded",
       startedAt,
       finishedAt,
       steps,
+      releaseLock: releaseLockSafely,
+      notify,
+      branch,
+      githubPayload,
     });
-    releaseLockSafely();
-    await notifyDeployment({ status, notify, branch, githubPayload });
   } catch (error) {
     await handleDeploymentFailure({
       error,
