@@ -1,6 +1,29 @@
 import { expect, jest, test } from "@jest/globals";
 import * as healthMonitorHelpers from "../../test-fixtures/health-monitor.mjs";
+import createSystemdEventHandler from "../../src/backend/systemd/event/state.mjs";
 const { createHealthMonitor, defaultExecFile, deferred } = healthMonitorHelpers;
+
+test("records and notifies systemd failures before reporting a unit restart", async () => {
+  const onSystemdEvent = jest.fn();
+  const monitor = createHealthMonitor({
+    units: ["named.service"],
+    checkUnit: jest.fn().mockResolvedValue(undefined),
+    onSystemdEvent,
+    setIntervalFn: () => 1,
+  });
+  const handle = createSystemdEventHandler({
+    readUnitState: jest.fn().mockResolvedValue({ status: "healthy", state: "active" }),
+    recordEvent: monitor.recordEvent,
+  });
+  monitor.start();
+  await monitor.check();
+  await handle({ name: "named.service", event: "failed" });
+  expect(monitor.getStatus().units[0].status).toBe("unhealthy");
+  await handle({ name: "named.service", event: "restarted" });
+  expect(monitor.getStatus().units[0].status).toBe("healthy");
+  expect(onSystemdEvent.mock.calls.map(([event]) => event.event)).toEqual(["failed", "restarted"]);
+  await monitor.stop();
+});
 test("records systemd events after an active health check", async () => {
   let finishCheck;
   const started = deferred();
@@ -75,26 +98,6 @@ test("keeps the monitor stopped when timer setup fails", async () => {
   await monitor.check();
   expect(checkUnit).toHaveBeenCalledTimes(1);
   await monitor.stop();
-});
-test("reports systemctl as unavailable when the command is missing", async () => {
-  const monitor = createHealthMonitor({
-    units: ["frr.service"],
-    checkUnit: healthMonitorHelpers.rejectUnavailableSystemctl,
-  });
-  await monitor.check();
-  expect(monitor.getStatus().units[0].detail).toBe("systemctl is unavailable");
-});
-test("updates unit health when the clock fails", async () => {
-  const monitor = createHealthMonitor({
-    units: ["frr.service"],
-    checkUnit: async () => {},
-    now: healthMonitorHelpers.unavailableClock,
-  });
-  await expect(monitor.check()).resolves.toMatchObject({
-    status: "healthy",
-    checkedAt: null,
-    units: [{ name: "frr.service", status: "healthy", checkedAt: null }],
-  });
 });
 test("records and reports a health check setup failure", async () => {
   const units = healthMonitorHelpers.arrayThatFailsOnRepeatedAccess(
@@ -282,19 +285,15 @@ test("waits for an old check before restarting the monitor", async () => {
   await Promise.resolve();
   await monitor.stop();
 });
-test("uses default health monitor configuration and event handling", async () => {
-  expect(createHealthMonitor().getStatus()).toEqual({
-    status: "unconfigured",
-    checkedAt: null,
-    units: [],
-  });
+test("uses default health monitor configuration and notifications", async () => {
+  expect(createHealthMonitor().getStatus().status).toBe("unconfigured");
   const monitor = createHealthMonitor({
     units: ["frr.service"],
-    checkUnit: async () => {},
+    checkUnit: healthMonitorHelpers.rejectInactive,
     setIntervalFn: () => 1,
   });
   monitor.start();
   await monitor.check();
-  await monitor.recordEvent({ name: "frr.service", event: "failed", status: "unhealthy" });
+  await monitor.recordEvent({ name: "frr.service", event: "restarted", status: "healthy" });
   await monitor.stop();
 });

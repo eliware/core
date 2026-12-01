@@ -11,6 +11,14 @@ test("maps a passing unit check to healthy status", async () => {
   });
 });
 
+test("keeps a passing unit healthy when the clock fails", async () => {
+  await expect(
+    checkHealthUnit("named.service", jest.fn(), () => {
+      throw new Error("clock unavailable");
+    }),
+  ).resolves.toEqual({ name: "named.service", status: "healthy", checkedAt: null });
+});
+
 test("maps missing systemctl and inactive units to useful details", async () => {
   await expect(
     checkHealthUnit("named.service", jest.fn().mockRejectedValue({ code: "ENOENT" }), now),
