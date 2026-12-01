@@ -1,6 +1,5 @@
 import tokenizeDnsRecord from "../../../../dns/tokenize.mjs";
-import removeDnsZoneComment from "../../../../dns/zone/comment.mjs";
-import getParenthesisDelta from "../../../../dns/zone/parenthesis-delta.mjs";
+import scanDnsZoneLines from "../../../../dns/zone/scan-lines.mjs";
 
 export default function scanDnsZoneRecords(file, text) {
   const errors = [];
@@ -8,20 +7,19 @@ export default function scanDnsZoneRecords(file, text) {
   let parentheses = 0;
   let pending = "";
   let pendingOwnerOmitted = false;
-  for (const [index, source] of text.replace(/\r/gu, "").split("\n").entries()) {
-    const line = removeDnsZoneComment(source).trim();
+  for (const { sourceLine, line, lineNumber, parenthesisDelta } of scanDnsZoneLines(text)) {
     if (!line) continue;
-    if (!pending) pendingOwnerOmitted = /^\s/u.test(source) && !line.startsWith("$");
-    parentheses += getParenthesisDelta(line);
+    if (!pending) pendingOwnerOmitted = /^\s/u.test(sourceLine) && !line.startsWith("$");
+    parentheses += parenthesisDelta;
     if (parentheses < 0) {
-      errors.push(`FAIL ${file}:${index + 1}: record parentheses are not balanced.`);
+      errors.push(`FAIL ${file}:${lineNumber}: record parentheses are not balanced.`);
       parentheses = 0;
       pending = "";
       continue;
     }
     pending += `${pending ? " " : ""}${line}`;
     if (parentheses > 0) continue;
-    records.push({ tokens: tokenizeDnsRecord(pending), line: index + 1, pendingOwnerOmitted });
+    records.push({ tokens: tokenizeDnsRecord(pending), line: lineNumber, pendingOwnerOmitted });
     pending = "";
     pendingOwnerOmitted = false;
   }
