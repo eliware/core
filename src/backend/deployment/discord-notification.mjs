@@ -1,10 +1,8 @@
-import escapeMarkdown from "./notification/escape.mjs";
-import formatCommits from "./notification/commits.mjs";
-import formatFileChanges from "./notification/files.mjs";
-import formatSteps from "./notification/steps.mjs";
 import formatDeploymentDuration from "./notification/duration.mjs";
 import normalizeDeploymentPayload from "./notification/payload.mjs";
 import createDeploymentStatusPresentation from "./notification/status-presentation.mjs";
+import createDeploymentFields from "./notification/fields.mjs";
+import escapeMarkdown from "./notification/escape.mjs";
 
 export default function createDeploymentDiscordNotification({
   status,
@@ -23,24 +21,17 @@ export default function createDeploymentDiscordNotification({
     branch,
     githubPayload,
   });
-  const fields = [
-    { name: "Deployment ID", value: String(runId ?? "unknown"), inline: true },
-    { name: "Branch", value: escapeMarkdown(targetBranch), inline: true },
-    {
-      name: "Repository",
-      value: repository
-        ? `[${escapeMarkdown(repository.name)}](${repository.url})`
-        : "Unknown repository",
-      inline: true,
-    },
-    { name: `Commits (${commits.length})`, value: formatCommits(commits, repository) },
-    ...formatFileChanges(commits),
-    { name: "Deployment steps", value: formatSteps(steps) },
-  ];
-  if (presentation.failure) fields.push(presentation.failure);
-  if (recovery) fields.push({ name: "Recovery", value: escapeMarkdown(recovery) });
   const elapsed = formatDeploymentDuration(startedAt, finishedAt);
-  if (elapsed) fields.push({ name: "Duration", value: elapsed, inline: true });
+  const fields = createDeploymentFields({
+    runId,
+    targetBranch,
+    repository,
+    commits,
+    steps,
+    presentation,
+    recovery,
+    elapsed,
+  });
 
   const description = [
     `Branch: **${escapeMarkdown(targetBranch)}**`,

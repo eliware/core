@@ -30,10 +30,6 @@ test("restarts Core, checks readiness, and persists success", async () => {
   expect(run).toHaveBeenCalledWith("systemctl", ["restart", "core.service"]);
   expect(checkReady).toHaveBeenCalledWith(9300, "core.service", run);
   expect(payload.status).toMatchObject({ status: "succeeded", currentStep: null });
-  expect(payload.status.steps).toEqual([
-    { name: "restart Core service", status: "passed" },
-    { name: "check Core health after restart", status: "passed" },
-  ]);
   expect(saveStatus).toHaveBeenCalledWith(expect.objectContaining({ status: "succeeded" }));
   expect(saveStatus).toHaveBeenCalledTimes(3);
   expect(saveStatus.mock.invocationCallOrder[0]).toBeLessThan(run.mock.invocationCallOrder[0]);

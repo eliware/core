@@ -1,3 +1,5 @@
+import shouldNotifyHealthEvent from "./notification-policy.mjs";
+
 function createUnitEventUpdate(checks, event) {
   const index = checks.findIndex(({ name }) => name === event.name);
   if (index < 0) return undefined;
@@ -11,9 +13,7 @@ function createUnitEventUpdate(checks, event) {
     state: event.state,
     detail: event.detail,
   };
-  const shouldNotify =
-    (["failed", "stopped"].includes(event.event) && previous.status !== "unhealthy") ||
-    event.event === "restarted";
+  const shouldNotify = shouldNotifyHealthEvent(event, previous);
   return {
     result,
     checks: checks.map((item, itemIndex) => (itemIndex === index ? result : item)),

@@ -1,7 +1,5 @@
-import collectRouterMetric from "./collect/router.mjs";
-import dispatchServiceMetric from "./collect/service-dispatch.mjs";
+import selectMetricCollector from "./collect/selector.mjs";
 
 export default function collectMetric(metric, options = {}) {
-  const serviceCollection = dispatchServiceMetric(metric, options);
-  return serviceCollection ?? collectRouterMetric(metric, options);
+  return selectMetricCollector(metric)(metric, options);
 }
