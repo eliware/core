@@ -1,4 +1,4 @@
-import builtInMetrics from "./built-in-sources.mjs";
+import builtInMetrics from "./built-in.mjs";
 
 export default function selectConfiguredMetricSources(catalog) {
   const catalogMetrics = (catalog?.components ?? []).flatMap((component) =>

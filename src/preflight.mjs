@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import listRepositoryFiles from "./repo-files.mjs";
 import parseConfigFile from "./config-parser.mjs";
-import validateConfigFiles from "./preflight-config.mjs";
+import validateRepositoryConfiguration from "./preflight/configuration.mjs";
 import checkPackageMetadata from "./preflight/package/metadata-check.mjs";
 import isParseableConfig from "./preflight/config-files.mjs";
 import checkRepositoryCatalog from "./preflight/catalog-check.mjs";
@@ -19,7 +19,7 @@ export default async function preflight(
     run = spawnSync,
     nodePath = process.execPath,
     platform = process.platform,
-    configValidator = validateConfigFiles,
+    configValidator,
   } = {},
 ) {
   const lines = [];
@@ -61,7 +61,8 @@ export default async function preflight(
   const shell = checkShellSyntax(root, inventory.files, { run, readFile });
   errors.push(...javascript.errors, ...shell.errors);
 
-  const configuration = configValidator(root, inventory.files, {
+  const configuration = validateRepositoryConfiguration(root, inventory.files, {
+    validator: configValidator,
     readFile,
     repositoryName: packageJson?.name,
   });

@@ -1,4 +1,5 @@
 import formatTime from "../time-format.mjs";
+import getOverallStatus from "./overall-status.mjs";
 
 function addTextElement(document, parent, tag, className, value) {
   const element = document.createElement(tag);
@@ -18,17 +19,7 @@ export default function renderHealth(document, data) {
 
   list.replaceChildren();
   const health = data.health ?? { status: "unknown", units: [] };
-  const metrics = data.metrics?.components ?? [];
-  const overall =
-    health.status === "unhealthy" || metrics.some(({ status }) => status === "unhealthy")
-      ? "unhealthy"
-      : metrics.some(({ status }) => status === "unavailable")
-        ? "unavailable"
-        : metrics.some(({ status }) => status === "unknown")
-          ? "unknown"
-          : health.status === "healthy" || (health.status === "unconfigured" && metrics.length > 0)
-            ? "healthy"
-            : health.status;
+  const overall = getOverallStatus(health, data.metrics?.components ?? []);
   const states = {
     healthy: "All available router checks are healthy",
     unhealthy: "One or more router checks need attention",

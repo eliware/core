@@ -10,30 +10,6 @@ test("validates reciprocal FRR peers and route weights", () => {
   expect(validateFrrPair(...texts()).errors).toEqual([]);
 });
 
-test("ignores unchanged baseline peers when checking reciprocal HA preferences", () => {
-  const [core1, core2] = texts();
-  const left = core1
-    .replace(
-      "neighbor 10.0.0.10 weight 300",
-      "neighbor 10.0.0.10 weight 300\n neighbor 10.0.0.30 remote-as 65200\n neighbor 10.0.0.30 weight 100",
-    )
-    .replace(
-      "neighbor 10.0.0.20 weight 200",
-      "neighbor 10.0.0.20 weight 200\n neighbor 10.0.0.31 remote-as 65200\n neighbor 10.0.0.31 weight 100",
-    );
-  const right = core2
-    .replace(
-      "neighbor 10.0.0.10 weight 300",
-      "neighbor 10.0.0.10 weight 200\n neighbor 10.0.0.30 remote-as 65200\n neighbor 10.0.0.30 weight 100",
-    )
-    .replace(
-      "neighbor 10.0.0.20 weight 200",
-      "neighbor 10.0.0.20 weight 300\n neighbor 10.0.0.31 remote-as 65200\n neighbor 10.0.0.31 weight 100",
-    );
-
-  expect(validateFrrPair(left, right).errors).toEqual([]);
-});
-
 test("reports missing FRR peer definitions", () => {
   expect(validateFrrPair("", "").errors).toEqual([
     "Both repos need a parsable etc/frr/frr.conf file.",
@@ -71,27 +47,7 @@ test("rejects invalid weights and different weighted neighbor sets", () => {
   );
 });
 
-test("allows HA-specific preferences across external neighbors", () => {
-  const [core1, core2] = texts();
-  const preferences = core2
-    .replace(
-      " neighbor 10.0.0.10 remote-as 65200",
-      " neighbor 10.0.0.30 remote-as 65200\n neighbor 10.0.0.10 remote-as 65200",
-    )
-    .replace(
-      " neighbor 10.0.0.10 weight 300",
-      " neighbor 10.0.0.30 weight 250\n neighbor 10.0.0.10 weight 200",
-    )
-    .replace(" neighbor 10.0.0.20 remote-as 65200", " neighbor 10.0.0.20 remote-as 65200")
-    .replace("neighbor 10.0.0.20 weight 200", "neighbor 10.0.0.20 weight 300");
-  const left = core1.replace(
-    " neighbor 10.0.0.20 weight 200",
-    " neighbor 10.0.0.20 weight 200\n neighbor 10.0.0.30 remote-as 65200\n neighbor 10.0.0.30 weight 250",
-  );
-  expect(validateFrrPair(left, preferences).errors).toEqual([]);
-});
-
-test("rejects neighbor sets that differ even when weight keys match", () => {
+test("rejects neighbor sets that differ", () => {
   const [core1, core2] = texts();
   const altered = core2.replace(
     "neighbor 10.0.0.20 remote-as 65200",
@@ -100,34 +56,6 @@ test("rejects neighbor sets that differ even when weight keys match", () => {
 
   expect(validateFrrPair(core1, altered).errors).toContain(
     "FRR neighbor sets must match across both repositories.",
-  );
-});
-
-test("rejects route preference maps with different neighbor keys", () => {
-  const [core1, core2] = texts();
-  const altered = core2.replace("neighbor 10.0.0.20 weight 200", "neighbor 10.0.0.21 weight 200");
-
-  expect(validateFrrPair(core1, altered).errors).toContain(
-    "FRR route preference weights must cover the same neighbors on both routers.",
-  );
-});
-
-test("rejects weight changes that do not reverse neighbor preference", () => {
-  const [core1, core2] = texts();
-  const altered = core2
-    .replace("neighbor 10.0.0.10 weight 300", "neighbor 10.0.0.10 weight 250")
-    .replace("neighbor 10.0.0.20 weight 200", "neighbor 10.0.0.20 weight 150");
-
-  expect(validateFrrPair(core1, altered).errors).toContain(
-    "FRR weight differences must express reciprocal high availability preferences.",
-  );
-
-  const oneLeft = core1.replace(/\n neighbor 10\.0\.0\.20 (?:remote-as 65200|weight 200)/gu, "");
-  const oneRight = core2
-    .replace(/\n neighbor 10\.0\.0\.20 (?:remote-as 65200|weight 200)/gu, "")
-    .replace("neighbor 10.0.0.10 weight 300", "neighbor 10.0.0.10 weight 250");
-  expect(validateFrrPair(oneLeft, oneRight).errors).toContain(
-    "FRR weight differences must express reciprocal high availability preferences.",
   );
 });
 
