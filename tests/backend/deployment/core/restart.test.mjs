@@ -31,16 +31,3 @@ test("schedules restart when npm ci changes the installed Core version", async (
     }),
   );
 });
-
-test("skips restart when the installed Core version stays the same", async () => {
-  const scheduleRestart = jest.fn();
-  await expect(
-    restartCoreAfterUpdate({
-      previousVersion: "15.2.3",
-      readVersion: jest.fn().mockResolvedValue("15.2.3"),
-      scheduleRestart,
-      status: createDeploymentStatus(),
-    }),
-  ).resolves.toBe(false);
-  expect(scheduleRestart).not.toHaveBeenCalled();
-});

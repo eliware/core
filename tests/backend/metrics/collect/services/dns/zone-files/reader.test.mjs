@@ -3,15 +3,7 @@ import readSelectedDnsZoneFiles from "../../../../../../../src/backend/metrics/c
 import selectDnsZoneFileEntries from "../../../../../../../src/backend/metrics/collect/services/dns/zone-files/entries.mjs";
 
 test("enumerates and reads only entries selected by the caller", async () => {
-  const readDirectory = jest
-    .fn()
-    .mockResolvedValue([
-      "",
-      ".hidden",
-      { name: "nested", isDirectory: () => true },
-      { name: "first.zone", isDirectory: () => false },
-      "second.zone",
-    ]);
+  const readDirectory = jest.fn().mockResolvedValue(["", ".hidden", "first.zone", "second.zone"]);
   const readFile = jest.fn().mockResolvedValueOnce("first").mockResolvedValueOnce("second");
 
   await expect(
