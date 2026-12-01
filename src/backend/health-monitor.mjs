@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { promisify } from "node:util";
 import checkHealthUnits from "./health/check/units.mjs";
 import createHealthPolling from "./health/polling.mjs";
-import createUnitEventUpdate from "./health/record-event.mjs";
+import createHealthEvents from "./health/events.mjs";
 import createHealthStatus from "./health/status.mjs";
 
 const execFile = promisify(nodeExecFile);
@@ -54,28 +54,21 @@ export default function createHealthMonitor({
       return getStatus();
     },
   });
+  const recordEvent = createHealthEvents({
+    getChecks: () => checks,
+    setChecks: (next) => {
+      checks = next;
+    },
+    getActiveCheck: polling.getActiveCheck,
+    isStopped: polling.isStopped,
+    notify: async (event) => {
+      const activeCheck = polling.getActiveCheck();
+      await notificationContext.run(activeCheck, () => onSystemdEvent(event));
+    },
+  });
 
   function getStatus() {
     return createHealthStatus(checks);
-  }
-
-  async function recordEvent(event) {
-    const activeCheck = polling.getActiveCheck();
-    if (activeCheck) await activeCheck;
-    const update = createUnitEventUpdate(checks, event);
-    if (!update) return undefined;
-    checks = update.checks;
-    if (update.shouldNotify && !polling.isStopped()) {
-      try {
-        const activeCheck = polling.getActiveCheck();
-        await notificationContext.run(activeCheck, () =>
-          onSystemdEvent({ ...event, result: update.result }),
-        );
-      } catch {
-        // Notification failures do not change health results or stop future checks.
-      }
-    }
-    return update.result;
   }
 
   async function stop() {
