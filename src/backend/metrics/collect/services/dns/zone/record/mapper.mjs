@@ -1,29 +1,18 @@
-import isDnsRecordType from "./types.mjs";
+import readDnsZoneRecordFields from "./fields.mjs";
 import resolveDnsZoneRecordOwner from "./owner.mjs";
 
 export default function mapDnsZoneRecord(tokens, sourceLine, currentOwner, origin) {
-  const omittedOwner = /^\s/u.test(sourceLine);
-  const typeStart = omittedOwner ? 0 : 1;
-  const typeIndex = tokens.findIndex(
-    (token, index) => index >= typeStart && isDnsRecordType(token),
-  );
-  if (typeIndex < 0 || !tokens[typeIndex + 1]) return { currentOwner, typeIndex };
-  const fields = {
-    ...resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwner, origin),
-    type: tokens[typeIndex].toUpperCase(),
-    typeIndex,
-  };
-  const metadata = tokens.slice(fields.omittedOwner ? 0 : 1, fields.typeIndex);
+  const fields = readDnsZoneRecordFields(tokens, sourceLine);
+  if (!fields.type) return { currentOwner, typeIndex: fields.typeIndex };
+  const owner = resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwner, origin);
   return {
-    currentOwner: fields.currentOwner,
+    currentOwner: owner.currentOwner,
     record: {
-      name: fields.name,
+      name: owner.name,
       type: fields.type,
-      ttl: metadata.find((token) => /^\d+$/u.test(token)) ?? null,
-      class:
-        metadata.find((token) => ["IN", "CH", "HS"].includes(token.toUpperCase()))?.toUpperCase() ??
-        "IN",
-      data: tokens.slice(fields.typeIndex + 1).join(" "),
+      ttl: fields.ttl,
+      class: fields.class,
+      data: fields.data,
     },
   };
 }
