@@ -1,8 +1,4 @@
-function normalizeOwner(owner, origin) {
-  if (owner === "@") return origin;
-  if (owner.endsWith(".")) return owner;
-  return `${owner}.${origin}`;
-}
+import normalizeDnsZoneOwner from "./owner-name.mjs";
 
 export default function resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwner, origin) {
   const omittedOwner = /^\s/u.test(sourceLine);
@@ -10,6 +6,6 @@ export default function resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwn
   return {
     omittedOwner,
     currentOwner: omittedOwner ? currentOwner : owner,
-    name: normalizeOwner(owner, origin),
+    name: normalizeDnsZoneOwner(owner, origin),
   };
 }

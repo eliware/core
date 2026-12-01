@@ -1,5 +1,7 @@
+import parseIpv4Octets from "./ipv4-octets.mjs";
+
 export default function isPublicIpv4(host) {
-  const [first, second, third, fourth] = host.split(".").map(Number);
+  const [first, second, third, fourth] = parseIpv4Octets(host);
   return !(
     first === 0 ||
     first === 10 ||

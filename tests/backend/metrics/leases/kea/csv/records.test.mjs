@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import parseKeaCsvRecords from "../../../../../src/backend/metrics/leases/kea/csv-records.mjs";
+import parseKeaCsvRecords from "../../../../../../src/backend/metrics/leases/kea/csv/records.mjs";
 
 test("parses header-based rows and quoted commas", () => {
   expect(parseKeaCsvRecords('address,hostname\n"10.0.0.2","router, west"\n')).toEqual([

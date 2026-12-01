@@ -1,4 +1,4 @@
-import parseKeaCsvRecords from "./csv-records.mjs";
+import parseKeaCsvRecords from "./csv/records.mjs";
 
 export default function summarizeKeaLeases(source, now) {
   const rows = parseKeaCsvRecords(source);
