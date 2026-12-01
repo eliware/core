@@ -9,7 +9,7 @@ test("requires balanced Sync and General blocks", () => {
   expect(
     validateConntrackd(
       "etc/conntrackd/conntrackd.conf",
-      'Sync { Note "escaped \\\" brace }"; } General { }',
+      'Sync { Note "escaped \\" brace }"; } General { }',
     ),
   ).toEqual([]);
 });

@@ -1,5 +1,8 @@
 import { expect, jest, test } from "@jest/globals";
-import checkShellSyntax from "../../src/preflight/shell-syntax.mjs";
+
+const spawnSync = jest.fn().mockReturnValue({ status: 0 });
+jest.unstable_mockModule("node:child_process", () => ({ spawnSync }));
+const { default: checkShellSyntax } = await import("../../src/preflight/shell-syntax.mjs");
 
 test("checks shell files and counts successful Bash syntax checks", () => {
   const run = jest.fn().mockReturnValue({ status: 0 });
@@ -40,7 +43,13 @@ test("reports shell files that cannot be read", () => {
 });
 
 test("uses the default file and Bash command adapters", () => {
-  expect(checkShellSyntax(process.cwd(), ["test-fixtures/valid-shell-syntax.sh"]).errors).toEqual(
-    [],
+  expect(checkShellSyntax(process.cwd(), ["test-fixtures/valid-shell-syntax.sh"])).toEqual({
+    count: 1,
+    errors: [],
+  });
+  expect(spawnSync).toHaveBeenCalledWith(
+    "bash",
+    ["-n"],
+    expect.objectContaining({ cwd: process.cwd(), input: expect.any(String) }),
   );
 });

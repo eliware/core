@@ -14,11 +14,11 @@ test("splits DNS record fields and removes grouping parentheses", () => {
 });
 
 test("keeps quoted record fields and escaped quotes together", () => {
-  expect(tokenizeDnsRecord('txt IN TXT "a \\\"quoted\\\" value"')).toEqual([
+  expect(tokenizeDnsRecord('txt IN TXT "a \\"quoted\\" value"')).toEqual([
     "txt",
     "IN",
     "TXT",
-    '"a \\\"quoted\\\" value"',
+    '"a \\"quoted\\" value"',
   ]);
   expect(tokenizeDnsRecord("")).toEqual([]);
 });

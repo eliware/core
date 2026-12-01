@@ -1,5 +1,12 @@
 # Release Notes
 
+## 16.0.0 — 2026-12-01
+
+### Changed
+
+- Update `@eliware/common` and `@eliware/test` to 16.0.0.
+- Send rich embeds through `@eliware/discord-webhook` with rate limit retries.
+
 ## 15.2.5 — 2026-11-27
 
 ### Added

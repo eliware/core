@@ -1,4 +1,4 @@
-version: "15.2"
+version: "16.0"
 description: Shared directives for Core Networking Manager.
 directives:
   - id: E-9300.0
