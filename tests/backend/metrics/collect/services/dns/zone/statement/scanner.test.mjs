@@ -9,6 +9,12 @@ test("tracks parenthesis depth across cleaned statement lines", () => {
         sourceLine: "@ IN SOA ns.example. ( ; start",
       },
     ],
-    depth: 0,
+    errors: [],
   });
+});
+
+test("returns scan errors without applying zone-specific policy", () => {
+  expect(scanDnsZoneStatementLines(")\n").errors).toEqual([
+    { line: 1, message: "record parentheses are not balanced." },
+  ]);
 });

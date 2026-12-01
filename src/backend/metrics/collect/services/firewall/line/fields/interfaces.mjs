@@ -1,11 +1,8 @@
-function getValue(args, names) {
-  const index = args.findIndex((value) => names.includes(value));
-  return index < 0 ? undefined : args[index + 1];
-}
+import readFirewallFieldValue from "./lookup.mjs";
 
 export default function parseFirewallInterfaceFields(args) {
   return {
-    input: getValue(args, ["-i", "--in-interface"]),
-    output: getValue(args, ["-o", "--out-interface"]),
+    input: readFirewallFieldValue(args, ["-i", "--in-interface"]),
+    output: readFirewallFieldValue(args, ["-o", "--out-interface"]),
   };
 }

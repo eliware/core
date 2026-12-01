@@ -1,6 +1,5 @@
-import scanDnsZoneStatementLines from "./scanner.mjs";
+import scanValidatedDnsZoneStatements from "./validated-scanner.mjs";
 
 export default function collectDnsZoneStatements(contents) {
-  const scanned = scanDnsZoneStatementLines(contents);
-  return scanned.lines;
+  return scanValidatedDnsZoneStatements(contents);
 }
