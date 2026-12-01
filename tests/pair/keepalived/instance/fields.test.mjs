@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import extractInstanceFields from "../../../src/pair/keepalived/instance-fields.mjs";
+import extractInstanceFields from "../../../../src/pair/keepalived/instance/fields.mjs";
 
 test("composes Keepalived fields and preserves both instance bodies", () => {
   const body = " state MASTER { virtual_router_id 42 } ";

@@ -3,7 +3,7 @@ import isValidWireGuardPeerIdentity from "../../../../../../../src/backend/metri
 
 const key = `${"C".repeat(43)}=`;
 
-test("validates peer key fields", () => {
+test("coordinates interface and peer key validation", () => {
   expect(isValidWireGuardPeerIdentity("wg0", [key, "(none)"])).toBe(true);
   expect(isValidWireGuardPeerIdentity("wg0", [key, key])).toBe(true);
   expect(isValidWireGuardPeerIdentity("wg0", ["bad", key])).toBe(false);

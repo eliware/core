@@ -1,11 +1,6 @@
 import isValidWireGuardInterfaceName from "../interface/name.mjs";
-
-const keyPattern = /^[A-Za-z0-9+/]{43}=$/u;
+import areValidWireGuardPeerKeys from "./keys.mjs";
 
 export default function isValidWireGuardPeerIdentity(interfaceName, values) {
-  return (
-    isValidWireGuardInterfaceName(interfaceName) &&
-    keyPattern.test(values[0]) &&
-    (keyPattern.test(values[1]) || values[1] === "(none)")
-  );
+  return isValidWireGuardInterfaceName(interfaceName) && areValidWireGuardPeerKeys(values);
 }

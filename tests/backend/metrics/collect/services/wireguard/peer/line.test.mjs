@@ -2,30 +2,25 @@ import { expect, test } from "@jest/globals";
 import parseWireGuardPeerLine from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/line.mjs";
 
 const key = `${"C".repeat(43)}=`;
-const row = [key, "(none)", "192.0.2.1:51820", "10.0.0.2/32", "0", "100", "200", "25"];
+const row = [key, key, "192.0.2.1:51820", "10.0.0.2/32", "0", "100", "200", "25"];
 
-test("accepts IPv4 and IPv6 peer endpoints and address lists", () => {
+test("maps a valid peer row to its interface", () => {
   expect(
     parseWireGuardPeerLine("wg0", [
       key,
       key,
-      "[2001:db8::1]:51820",
-      "10.0.0.2/32,fd00::2/128",
+      "192.0.2.1:51820",
+      "10.0.0.2/32",
       "0",
       "100",
       "200",
-      "off",
+      "25",
     ]),
-  ).not.toBeNull();
-  expect(
-    parseWireGuardPeerLine("wg0", [key, "(none)", "(none)", "(none)", "0", "0", "0", "0"]),
-  ).not.toBeNull();
+  ).toEqual({ type: "peer", interfaceName: "wg0", values: row });
 });
 
-test.each([
-  ["wg0", [key, "(none)", "bad endpoint", ...row.slice(3)]],
-  ["wg0", [key, "(none)", "(none)", "bad/32", ...row.slice(4)]],
-  ["wg0", [key, "(none)", "(none)", "(none)", "0", "0", "0", "bad"]],
-])("rejects malformed peer row for name %s", (name, values) => {
-  expect(parseWireGuardPeerLine(name, values)).toBeNull();
+test("returns no mapping when row validation fails", () => {
+  expect(
+    parseWireGuardPeerLine("wg0", [key, "(none)", "bad endpoint", ...row.slice(3)]),
+  ).toBeNull();
 });

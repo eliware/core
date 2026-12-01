@@ -1,8 +1,8 @@
-import readInstanceId from "./instance/id.mjs";
-import readInstanceState from "./instance/state.mjs";
-import readInstancePriority from "./instance/priority.mjs";
-import readInstanceSource from "./instance/source.mjs";
-import readInstancePeer from "./instance/peer.mjs";
+import readInstanceId from "./id.mjs";
+import readInstanceState from "./state.mjs";
+import readInstancePriority from "./priority.mjs";
+import readInstanceSource from "./source.mjs";
+import readInstancePeer from "./peer.mjs";
 
 export default function extractInstanceFields(body, validationBody) {
   return {
