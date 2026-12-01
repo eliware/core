@@ -64,6 +64,10 @@ test("rejects empty record tokens", () => {
   });
 });
 
+test("rejects missing metadata tokens without throwing", () => {
+  expect(validateDnsRecord("test.zone", ["@", undefined, "A", "192.0.2.1"], 1).type).toBeNull();
+});
+
 test("rejects an empty TXT token", () => {
   const value = "";
   expect(validateDnsRecord("test.zone", ["@", "IN", "TXT", value], 2).errors).toContain(

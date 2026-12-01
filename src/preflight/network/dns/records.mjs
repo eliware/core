@@ -2,7 +2,7 @@ import isValidDnsName from "./records/name.mjs";
 import validateAddressRecord from "./records/address.mjs";
 import validateTargetRecord from "./records/targets.mjs";
 import validateTextRecord from "./records/text.mjs";
-import isDnsRecordType from "../../../dns/zone/record/types.mjs";
+import parseDnsRecordMetadata from "../../../dns/zone/record/metadata.mjs";
 
 const supportedRecordTypes = new Set([
   "SOA",
@@ -19,25 +19,21 @@ const supportedRecordTypes = new Set([
 
 export default function validateDnsRecord(file, tokens, line) {
   const errors = [];
-  let typeIndex = 1;
-  for (let count = 0; count < 2; count += 1) {
-    if (
-      isDnsTtl(tokens[typeIndex]) ||
-      ["IN", "CH", "HS"].includes(tokens[typeIndex]?.toUpperCase())
-    )
-      typeIndex += 1;
-    else break;
-  }
+  const metadata = parseDnsRecordMetadata(tokens);
+  const typeIndex = metadata.typeIndex;
+  const options = tokens.slice(1, typeIndex);
   if (
-    !isDnsRecordType(tokens[typeIndex] ?? "") ||
+    options.length > 2 ||
+    options.some(
+      (value) =>
+        !isDnsTtl(value) &&
+        (typeof value !== "string" || !["IN", "CH", "HS"].includes(value.toUpperCase())),
+    ) ||
     !supportedRecordTypes.has(tokens[typeIndex]?.toUpperCase())
   )
-    typeIndex = -1;
+    return invalidRecord(file, line);
   const type = tokens[typeIndex]?.toUpperCase();
-  if (typeIndex < 0 || !isValidDnsName(tokens[0])) {
-    errors.push(`FAIL ${file}:${line}: invalid DNS record.`);
-    return { errors, type: null };
-  }
+  if (typeIndex < 0 || !isValidDnsName(tokens[0])) return invalidRecord(file, line);
   const fields = tokens.slice(typeIndex + 1);
   const detail =
     validateTargetRecord(type, fields) ??
@@ -45,6 +41,10 @@ export default function validateDnsRecord(file, tokens, line) {
     validateTextRecord(type, fields);
   if (detail) errors.push(`FAIL ${file}:${line}: ${detail}.`);
   return { errors, type };
+}
+
+function invalidRecord(file, line) {
+  return { errors: [`FAIL ${file}:${line}: invalid DNS record.`], type: null };
 }
 
 function isDnsTtl(value) {

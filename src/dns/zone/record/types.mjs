@@ -20,5 +20,5 @@ const recordTypes = new Set([
 ]);
 
 export default function isDnsRecordType(value) {
-  return recordTypes.has(value.toUpperCase());
+  return typeof value === "string" && recordTypes.has(value.toUpperCase());
 }
