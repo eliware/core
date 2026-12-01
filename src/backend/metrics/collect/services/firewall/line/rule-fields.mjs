@@ -1,4 +1,4 @@
-import parseFirewallArguments from "./fields/arguments.mjs";
+import parseFirewallArguments from "./fields/arguments-parser.mjs";
 import parseFirewallTarget from "./fields/target.mjs";
 import parseFirewallNetworkFields from "./fields/network.mjs";
 import parseFirewallInterfaceFields from "./fields/interfaces.mjs";
