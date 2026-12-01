@@ -21,12 +21,6 @@ test("collects zone files and summarizes the zones", async () => {
   });
 });
 
-test("summarizes an empty zone directory", async () => {
-  await expect(collectDnsZoneRecords("/zones", { readDirectory: async () => [] })).resolves.toEqual(
-    { zoneCount: 0, recordCount: 0, zones: [] },
-  );
-});
-
 test("uses the default file reader dependencies", async () => {
   readDirectory.mockResolvedValue([]);
   await expect(collectDnsZoneRecords("/zones")).resolves.toEqual({

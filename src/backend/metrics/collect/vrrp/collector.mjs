@@ -1,8 +1,11 @@
-export default async function collectVrrpSnapshot(requestSnapshot, readSnapshot) {
+import requestVrrpSnapshot from "./request-snapshot.mjs";
+import readVrrpSnapshot from "./snapshot/reader.mjs";
+
+export default async function collectVrrpSnapshot(metric, dependencies) {
   try {
-    await requestSnapshot();
+    await requestVrrpSnapshot(metric, dependencies);
   } catch {
     // Keep using the last snapshot when Keepalived cannot refresh it.
   }
-  return readSnapshot();
+  return readVrrpSnapshot(metric, dependencies);
 }

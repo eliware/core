@@ -27,4 +27,6 @@ test.each([
 test("accepts a public hostname", () => {
   expect(isPublicHostname("router.example.com")).toBe(true);
   expect(isPublicHostname("router.example.com.")).toBe(true);
+  expect(isPublicHostname("Router.Example.COM")).toBe(true);
+  expect(isPublicHostname("router.local")).toBe(false);
 });
