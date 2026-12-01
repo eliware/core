@@ -1,14 +1,23 @@
 import { expect, jest, test } from "@jest/globals";
 import readSelectedDnsZoneFiles from "../../../../../../../src/backend/metrics/collect/services/dns/zone-files/reader.mjs";
+import selectDnsZoneFileEntries from "../../../../../../../src/backend/metrics/collect/services/dns/zone-files/entries.mjs";
 
 test("enumerates and reads only entries selected by the caller", async () => {
-  const readDirectory = jest.fn().mockResolvedValue(["first.zone", "second.zone"]);
+  const readDirectory = jest
+    .fn()
+    .mockResolvedValue([
+      { name: "nested", isDirectory: () => true },
+      { name: "first.zone", isDirectory: () => false },
+      "second.zone",
+    ]);
   const readFile = jest.fn().mockResolvedValueOnce("first").mockResolvedValueOnce("second");
-  const selectEntries = jest.fn((entries) => entries.slice(0, 1));
 
   await expect(
-    readSelectedDnsZoneFiles("/zones", selectEntries, { readDirectory, readFile }),
-  ).resolves.toEqual([{ fileName: "first.zone", content: "first" }]);
+    readSelectedDnsZoneFiles("/zones", selectDnsZoneFileEntries, { readDirectory, readFile }),
+  ).resolves.toEqual([
+    { fileName: "first.zone", content: "first" },
+    { fileName: "second.zone", content: "second" },
+  ]);
   expect(readDirectory).toHaveBeenCalledWith("/zones");
-  expect(readFile).toHaveBeenCalledTimes(1);
+  expect(readFile).toHaveBeenCalledTimes(2);
 });

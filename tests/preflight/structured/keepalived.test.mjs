@@ -24,3 +24,30 @@ test("checks VRRP fields, addresses, and priority", () => {
     validateKeepalived("etc/keepalived/keepalived.conf", "vrrp_instance broken {", []).join(" "),
   ).toContain("no VRRP instances are defined");
 });
+
+test("checks declared, tracked, and notification scripts", () => {
+  const scripts = `vrrp_script check.dns { script "/eliware/router/scripts/check.sh" }
+vrrp_instance VI { state MASTER
+interface enX0
+virtual_router_id 1
+priority 101
+unicast_src_ip 10.0.0.1
+unicast_peer { 10.0.0.2 }
+virtual_ipaddress { 10.0.0.254/24 }
+track_script { check.dns }
+notify_master /etc/keepalived/missing.sh
+}`;
+  expect(validateKeepalived("etc/keepalived/keepalived.conf", scripts, []).join(" ")).toContain(
+    "referenced scripts/check.sh script is missing",
+  );
+  expect(validateKeepalived("etc/keepalived/keepalived.conf", scripts, []).join(" ")).toContain(
+    "referenced etc/keepalived/missing.sh script is missing",
+  );
+  expect(
+    validateKeepalived(
+      "etc/keepalived/keepalived.conf",
+      scripts.replace('vrrp_script check.dns { script "/eliware/router/scripts/check.sh" }\n', ""),
+      [],
+    ).join(" "),
+  ).toContain("tracked script check.dns is not defined");
+});

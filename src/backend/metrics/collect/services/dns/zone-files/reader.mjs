@@ -6,7 +6,9 @@ export default async function readSelectedDnsZoneFiles(
   selectEntries,
   { readDirectory = nodeReadDirectory, readFile = nodeReadFile } = {},
 ) {
-  const entries = await readDirectory(directory);
+  const entries = (await readDirectory(directory)).filter(
+    (entry) => typeof entry === "string" || !entry.isDirectory?.(),
+  );
   const files = [];
   for (const fileName of selectEntries(entries))
     files.push({ fileName, content: await readFile(join(directory, fileName), "utf8") });

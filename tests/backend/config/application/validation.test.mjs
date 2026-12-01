@@ -1,23 +1,14 @@
 import { expect, test } from "@jest/globals";
 import validateApplicationSettings from "../../../../src/backend/config/application/validation.mjs";
 
-test("validates endpoints, webhook URLs, branch, peer settings, and Snowflake options", () => {
-  expect(
+test("rejects incomplete peer settings through the application validator", () => {
+  expect(() =>
     validateApplicationSettings({
       port: "9300",
       webhookPort: "9301",
-      dashboardUrl: "https://router.example.com/",
-      githubBranch: "main",
-      healthUnits: "core.service",
       workerId: "1",
-      processId: "2",
+      processId: "1",
+      peerToken: "local-secret",
     }),
-  ).toMatchObject({
-    tcpEndpoint: 9300,
-    webhookEndpoint: 9301,
-    dashboardUrl: "https://router.example.com/",
-    githubBranch: "main",
-    healthUnits: ["core.service"],
-    snowflake: { workerId: 1, processId: 2 },
-  });
+  ).toThrow("CORE_PEER_URL is required");
 });

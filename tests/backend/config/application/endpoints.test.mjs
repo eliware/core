@@ -1,16 +1,15 @@
 import { expect, test } from "@jest/globals";
 import validateApplicationEndpoints from "../../../../src/backend/config/application/endpoints.mjs";
 
-test("validates the dashboard and distinct HTTP endpoints", () => {
+test("uses the dashboard endpoint as the default URL", () => {
   expect(
     validateApplicationEndpoints({
       port: "9300",
       webhookPort: "9301",
-      dashboardUrl: "https://router.example.com/",
     }),
   ).toEqual({
     tcpEndpoint: 9300,
-    dashboardUrl: "https://router.example.com/",
+    dashboardUrl: "http://127.0.0.1:9300/",
     webhookEndpoint: 9301,
   });
 });
