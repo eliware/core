@@ -1,5 +1,5 @@
 import getDefaultZoneOrigin from "./default-origin.mjs";
-import readStatements from "./statement/records.mjs";
+import readStatements from "./statement/validated-scanner.mjs";
 import processDnsZoneStatements from "./statement/processor.mjs";
 
 export default function readDnsZoneStatements(contents, fileName) {
