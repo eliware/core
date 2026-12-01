@@ -1,7 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
 
 const isPublicAddress = jest.fn();
-jest.unstable_mockModule("../../../../src/backend/config/public/address.mjs", () => ({
+jest.unstable_mockModule("../../../../src/backend/config/public/address/classify.mjs", () => ({
   default: isPublicAddress,
 }));
 const { default: classifyPublicHost } =
