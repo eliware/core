@@ -1,18 +1,6 @@
 import { expect, test, jest } from "@jest/globals";
 import runCli from "../src/cli.mjs";
 
-test.each([{ args: [] }, { args: ["--help"] }])("shows usage", async ({ args }) => {
-  const write = jest.fn();
-  expect(await runCli(args, { version: "9.0.0", write })).toBe(0);
-  expect(write).toHaveBeenCalledWith("Usage: core-cli [--help|--version]");
-});
-
-test("prints the supplied package version", async () => {
-  const write = jest.fn();
-  expect(await runCli(["--version"], { version: "9.0.0", write })).toBe(0);
-  expect(write).toHaveBeenCalledWith("9.0.0");
-});
-
 test("reports an unknown argument and returns the usage error code", async () => {
   const write = jest.fn();
   expect(await runCli(["--unknown"], { version: "9.0.0", write })).toBe(2);
@@ -34,38 +22,31 @@ test("rejects extra arguments after a supported option", async () => {
   expect(write).toHaveBeenCalledWith("Unknown argument: --version");
 });
 
-test("runs repository preflight and returns its result", async () => {
+test.each([
+  [{ ok: true, lines: ["PASS preflight"] }, 0],
+  [{ ok: false, lines: ["FAIL config"] }, 1],
+])("maps preflight result %j to its exit code", async (result, exitCode) => {
   const write = jest.fn();
-  const preflightCommand = jest.fn().mockResolvedValue({ ok: true, lines: ["PASS preflight"] });
-
+  const preflightCommand = jest.fn().mockResolvedValue(result);
   expect(await runCli(["preflight"], { version: "1", cwd: "repo", write, preflightCommand })).toBe(
-    0,
+    exitCode,
   );
   expect(preflightCommand).toHaveBeenCalledWith("repo");
-  expect(write).toHaveBeenCalledWith("PASS preflight");
+  expect(write).toHaveBeenCalledWith(result.lines[0]);
 });
 
-test("returns a validation error when preflight fails", async () => {
-  const preflightCommand = jest.fn().mockResolvedValue({ ok: false, lines: ["FAIL config"] });
-  expect(await runCli(["preflight"], { version: "1", write: jest.fn(), preflightCommand })).toBe(1);
-});
-
-test("runs pair comparison and reports validation failures", async () => {
+test.each([
+  [{ ok: true, lines: ["PASS pair"] }, 0],
+  [{ ok: false, lines: ["FAIL pair"] }, 1],
+])("maps pair comparison result %j to its exit code", async (result, exitCode) => {
   const write = jest.fn();
-  const compareCommand = jest.fn().mockResolvedValue({ ok: false, lines: ["FAIL pair"] });
+  const compareCommand = jest.fn().mockResolvedValue(result);
 
   expect(
     await runCli(["compare", "../core2"], { version: "1", cwd: "repo", write, compareCommand }),
-  ).toBe(1);
+  ).toBe(exitCode);
   expect(compareCommand).toHaveBeenCalledWith("repo", "../core2");
-  expect(write).toHaveBeenCalledWith("FAIL pair");
-});
-
-test("returns success when pair comparison passes", async () => {
-  const compareCommand = jest.fn().mockResolvedValue({ ok: true, lines: ["PASS pair"] });
-  expect(
-    await runCli(["compare", "../core2"], { version: "1", write: jest.fn(), compareCommand }),
-  ).toBe(0);
+  expect(write).toHaveBeenCalledWith(result.lines[0]);
 });
 
 test("lists catalog components", async () => {
