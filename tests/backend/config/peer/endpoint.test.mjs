@@ -25,7 +25,11 @@ test.each([
   ],
   [
     { peerUrl: "https://router.example/other", peerToken: "secret" },
-    "must end with /api/peer/status",
+    "must use the /api/peer/status route",
+  ],
+  [
+    { peerUrl: "https://router.example/api/peer/status?target=other", peerToken: "secret" },
+    "without a query",
   ],
 ])("rejects invalid peer endpoints", (settings, message) => {
   expect(() => validatePeerEndpoint(settings)).toThrow(message);

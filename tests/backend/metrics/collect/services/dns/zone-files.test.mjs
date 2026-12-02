@@ -20,7 +20,7 @@ test("coordinates directory listing and selected file reads", async () => {
   await expect(readDnsZoneFiles("/zones", { readDirectory, readFile, realPath })).resolves.toEqual([
     { fileName: "zone.db", content: "zone contents" },
   ]);
-  expect(readDirectory).toHaveBeenCalledWith("/zones");
+  expect(readDirectory).toHaveBeenCalledWith("/zones", { withFileTypes: true });
   expect(readFile).toHaveBeenCalledWith(expect.stringMatching(/zone\.db/u), "utf8");
   expect(readFile).toHaveBeenCalledTimes(1);
   expect(realPath).toHaveBeenCalledTimes(2);

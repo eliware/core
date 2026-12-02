@@ -62,6 +62,7 @@ The dashboard and webhook listener use loopback.
 Set `CORE_PEER_URL` and `CORE_PEER_TOKEN` together to enable the peer view.
 Set the same long random token on both routers.
 Set each router's peer URL to the other router's HTTPS `/api/peer/status` route.
+Use that exact route without a query string.
 The server requires a valid TLS certificate and rejects redirects.
 The peer route returns HTTP 401 without the bearer token.
 
@@ -215,6 +216,8 @@ WireGuard peer addresses, allowed networks, handshake times, and traffic counter
 The collector removes private and preshared keys before it stores or returns peer metrics.
 
 Configure a `dns-zones` metric with the directory that holds authoritative zone files.
+The collector reads zone files directly inside that directory.
+It skips subdirectories.
 The dashboard parses zone origins and resource records into expandable tables.
 The dashboard reports missing or unreadable files, sockets, and commands as unavailable data.
 The Core process needs permission to run `vtysh`, read local status files, and signal Keepalived.

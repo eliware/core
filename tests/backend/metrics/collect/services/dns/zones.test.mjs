@@ -14,6 +14,6 @@ test("passes the zone directory and file dependencies to the collector", async (
   await expect(
     collectDnsZones({ type: "dns-zones", path: "/zones" }, { readDirectory, readFile, realPath }),
   ).resolves.toEqual({ zoneCount: 0, recordCount: 0, zones: [] });
-  expect(readDirectory).toHaveBeenCalledWith("/zones");
+  expect(readDirectory).toHaveBeenCalledWith("/zones", { withFileTypes: true });
   expect(readFile).not.toHaveBeenCalled();
 });

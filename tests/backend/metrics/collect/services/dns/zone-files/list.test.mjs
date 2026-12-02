@@ -11,11 +11,11 @@ test("filters directory entries and selects visible file names", async () => {
     { name: "zone.db", isDirectory: () => false },
   ]);
   await expect(listDnsZoneFiles("/zones", { readDirectory })).resolves.toEqual(["zone.db"]);
-  expect(readDirectory).toHaveBeenCalledWith("/zones");
+  expect(readDirectory).toHaveBeenCalledWith("/zones", { withFileTypes: true });
 });
 
 test("uses the default directory reader", async () => {
   defaultReadDirectory.mockResolvedValue([]);
   await expect(listDnsZoneFiles("/zones")).resolves.toEqual([]);
-  expect(defaultReadDirectory).toHaveBeenCalledWith("/zones");
+  expect(defaultReadDirectory).toHaveBeenCalledWith("/zones", { withFileTypes: true });
 });
