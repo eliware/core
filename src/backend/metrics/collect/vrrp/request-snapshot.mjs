@@ -15,10 +15,11 @@ export default async function requestVrrpSnapshot(
   },
 ) {
   const pid = await verifyProcess(metric);
-  if (!pid) return;
+  if (!pid) throw new Error("Keepalived process is unavailable.");
   const { stdout } = await run(`/proc/${pid}/exe`, ["--signum=JSON"], { timeout: timeoutMs });
   const signal = Number(stdout.trim());
-  if (!Number.isSafeInteger(signal) || signal <= 0 || signal > maximumSignal) return;
+  if (!Number.isSafeInteger(signal) || signal <= 0 || signal > maximumSignal)
+    throw new Error("Keepalived returned an invalid JSON signal.");
   await signalProcess(pid, signal);
   await waitForVrrpSnapshot(vrrpDelayMs, wait);
 }

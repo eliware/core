@@ -21,11 +21,11 @@ test("requests then reads the VRRP snapshot", async () => {
   expect(dependencies.readFile).toHaveBeenCalledWith("/state", "utf8");
 });
 
-test("reads the default snapshot path when refresh fails", async () => {
+test("does not report a stale snapshot when refresh fails", async () => {
   refreshSnapshot.mockRejectedValue(new Error("signal failed"));
   defaultReadFile.mockResolvedValue("saved snapshot");
-  await expect(collectVrrpSnapshot({}, {})).resolves.toBe("saved snapshot");
-  expect(defaultReadFile).toHaveBeenCalledWith("/tmp/keepalived.json", "utf8");
+  await expect(collectVrrpSnapshot({}, {})).rejects.toThrow("signal failed");
+  expect(defaultReadFile).not.toHaveBeenCalled();
 });
 
 test("reads a configured snapshot path with the injected reader", async () => {

@@ -20,24 +20,28 @@ test("verifies and signals the Keepalived process", async () => {
   expect(wait).toHaveBeenCalledWith(50);
 });
 
-test("skips the request when Keepalived is not running", async () => {
+test("reports unavailable when Keepalived is not running", async () => {
   const run = jest.fn();
-  await requestVrrpSnapshot({}, { run, verifyProcess: async () => null });
+  await expect(requestVrrpSnapshot({}, { run, verifyProcess: async () => null })).rejects.toThrow(
+    "Keepalived process is unavailable.",
+  );
   expect(run).not.toHaveBeenCalled();
 });
 
-test("skips invalid snapshot signals", async () => {
+test("rejects invalid snapshot signals", async () => {
   const signalProcess = jest.fn();
   const wait = jest.fn();
-  await requestVrrpSnapshot(
-    {},
-    {
-      verifyProcess: async () => 1234,
-      run: async () => ({ stdout: "not a signal" }),
-      signalProcess,
-      wait,
-    },
-  );
+  await expect(
+    requestVrrpSnapshot(
+      {},
+      {
+        verifyProcess: async () => 1234,
+        run: async () => ({ stdout: "not a signal" }),
+        signalProcess,
+        wait,
+      },
+    ),
+  ).rejects.toThrow("Keepalived returned an invalid JSON signal.");
   expect(signalProcess).not.toHaveBeenCalled();
   expect(wait).not.toHaveBeenCalled();
 });

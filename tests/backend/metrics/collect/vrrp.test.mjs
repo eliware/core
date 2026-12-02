@@ -31,6 +31,13 @@ test("uses default filesystem dependencies", async () => {
   );
   defaultReadlink.mockResolvedValue("/usr/sbin/keepalived");
   await expect(
-    collectVrrp({}, { run: async () => ({ stdout: "36" }), vrrpDelayMs: 0 }),
+    collectVrrp(
+      {},
+      {
+        run: async () => ({ stdout: "36" }),
+        signalProcess: jest.fn(),
+        vrrpDelayMs: 0,
+      },
+    ),
   ).resolves.toMatchObject({ totals: { instances: 1, master: 1 } });
 });

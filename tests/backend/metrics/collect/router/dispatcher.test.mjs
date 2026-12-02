@@ -38,6 +38,7 @@ test("dispatches VRRP metrics with their dependencies", async () => {
       { type: "vrrp", pidPath: "/pid", path: "/vrrp.json" },
       {
         run: metricRun,
+        verifyProcess: async () => 1234,
         readFile: async (path) =>
           path === "/pid" ? "1234" : path === "/proc/1234/comm" ? "keepalived" : '{"v1":[]}',
         readlink: async () => "/usr/sbin/keepalived",
