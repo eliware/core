@@ -29,7 +29,7 @@ export default function renderMetrics(document, metrics, routers) {
   const checkedAt = document.querySelector("[data-metrics-checked-at]");
   if (checkedAt)
     checkedAt.textContent = metrics?.checkedAt
-      ? `Updated ${new Date(metrics.checkedAt).toLocaleString()}`
+      ? `Local router checked ${new Date(metrics.checkedAt).toLocaleString()}`
       : "Waiting for first check";
   for (const view of document.querySelectorAll?.("[data-service-view]") ?? [])
     view.replaceChildren();

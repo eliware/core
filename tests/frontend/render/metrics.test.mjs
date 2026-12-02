@@ -101,7 +101,7 @@ test("renders service cards, parsed metric tables, and overview tiles", () => {
   ).toEqual(["1", "2"]);
   expect(document.elements['[data-service-view="system"]'].children).toHaveLength(3);
   expect(document.elements["[data-summary-grid]"].children).toHaveLength(13);
-  expect(document.elements["[data-metrics-checked-at]"].text).toContain("Updated");
+  expect(document.elements["[data-metrics-checked-at]"].text).toContain("Local router checked");
 });
 
 test("reports empty metric configuration and safely handles a partial page", () => {
