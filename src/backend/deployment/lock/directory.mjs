@@ -10,11 +10,11 @@ export default function prepareLockDirectory(options = {}) {
   const directory =
     options.directory ??
     join(temporaryDirectory, `eliware-core-locks-${userId ?? safePathSegment(userName)}`);
-  if (!options.directory)
-    ensurePrivateDirectory(directory, fileSystem, userId, {
-      homeDirectory: options.homeDirectory ?? homedir(),
-      temporaryDirectory,
-    });
+  ensurePrivateDirectory(directory, fileSystem, userId, {
+    homeDirectory: options.homeDirectory ?? homedir(),
+    temporaryDirectory,
+    enforceHome: !options.directory,
+  });
   return directory;
 }
 
@@ -22,7 +22,7 @@ function ensurePrivateDirectory(
   directory,
   fileSystem,
   userId,
-  { homeDirectory, temporaryDirectory },
+  { homeDirectory, temporaryDirectory, enforceHome },
 ) {
   try {
     fileSystem.mkdirSync(directory, { mode: 0o700 });
@@ -35,14 +35,17 @@ function ensurePrivateDirectory(
   if (userId !== undefined && (info.uid !== userId || (info.mode & 0o077) !== 0))
     throw new Error("Deployment lock directory must be private to the application user.");
   if (userId === undefined) {
+    if (!enforceHome && (info.mode & 0o022) !== 0)
+      throw new Error("Deployment lock directory must be private to the application user.");
     const relativeTemporaryDirectory = relative(
       resolve(homeDirectory),
       resolve(temporaryDirectory),
     );
     if (
-      relativeTemporaryDirectory === ".." ||
-      relativeTemporaryDirectory.startsWith(`..${sep}`) ||
-      isAbsolute(relativeTemporaryDirectory)
+      enforceHome &&
+      (relativeTemporaryDirectory === ".." ||
+        relativeTemporaryDirectory.startsWith(`..${sep}`) ||
+        isAbsolute(relativeTemporaryDirectory))
     )
       throw new Error("Deployment lock directory must be private to the application user.");
   }

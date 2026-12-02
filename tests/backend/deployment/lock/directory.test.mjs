@@ -94,9 +94,53 @@ test("tolerates an existing directory and reports creation errors", () => {
   );
 });
 
-test("does not create or validate an explicitly supplied directory", () => {
+test("creates and validates an explicitly supplied private directory", () => {
   const fileSystem = createFileSystem();
   const mkdir = jest.spyOn(fileSystem, "mkdirSync");
-  expect(prepareLockDirectory({ directory: "/tmp/custom", fileSystem })).toBe("/tmp/custom");
-  expect(mkdir).not.toHaveBeenCalled();
+  expect(prepareLockDirectory({ directory: "/tmp/custom", fileSystem, userId: 1000 })).toBe(
+    "/tmp/custom",
+  );
+  expect(mkdir).toHaveBeenCalledWith("/tmp/custom", { mode: 0o700 });
+});
+
+test("rejects an explicitly supplied directory that other users can write", () => {
+  const fileSystem = createFileSystem();
+  fileSystem.lstatSync = jest.fn(() => ({
+    uid: 1000,
+    mode: 0o40777,
+    isDirectory: () => true,
+    isSymbolicLink: () => false,
+  }));
+
+  expect(() =>
+    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: 1000 }),
+  ).toThrow("private to the application user");
+});
+
+test("checks write permissions for explicit directories when user IDs are unavailable", () => {
+  const fileSystem = createFileSystem();
+  fileSystem.lstatSync = jest.fn(() => ({
+    uid: undefined,
+    mode: 0o40700,
+    isDirectory: () => true,
+    isSymbolicLink: () => false,
+  }));
+
+  expect(prepareLockDirectory({ directory: "/tmp/private", fileSystem, userId: null })).toBe(
+    "/tmp/private",
+  );
+});
+
+test("rejects writable explicit directories when user IDs are unavailable", () => {
+  const fileSystem = createFileSystem();
+  fileSystem.lstatSync = jest.fn(() => ({
+    uid: undefined,
+    mode: 0o40777,
+    isDirectory: () => true,
+    isSymbolicLink: () => false,
+  }));
+
+  expect(() =>
+    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: null }),
+  ).toThrow("private to the application user");
 });

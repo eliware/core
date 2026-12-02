@@ -7,5 +7,13 @@ export default function isValidWireGuardPeerEndpoint(value) {
   const endpoint = parseWireGuardPeerEndpoint(value);
   if (!endpoint || !isValidWireGuardPeerPort(endpoint.port)) return false;
   if (endpoint.bracketed) return isIP(endpoint.host) === 6;
-  return endpoint.host.length <= 253;
+  return isIP(endpoint.host) === 4 || isValidWireGuardPeerHostname(endpoint.host);
+}
+
+function isValidWireGuardPeerHostname(host) {
+  const hostname = host.endsWith(".") ? host.slice(0, -1) : host;
+  if (!hostname || hostname.length > 253 || /^\d+(?:\.\d+){3}$/u.test(hostname)) return false;
+  return hostname
+    .split(".")
+    .every((label) => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/u.test(label));
 }

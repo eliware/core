@@ -10,5 +10,9 @@ export default function parseFirewallRules(output) {
     if (parsed.chain) chains.push(parsed.chain);
     if (parsed.rule) rules.push(parsed.rule);
   }
-  return { totals: { chains: chains.length, rules: rules.length }, chains, rules };
+  const declaredChains = new Set(chains.map(({ table: name, chain }) => `${name}:${chain}`));
+  const validRules = rules.filter(({ table: name, chain }) =>
+    declaredChains.has(`${name}:${chain}`),
+  );
+  return { totals: { chains: chains.length, rules: validRules.length }, chains, rules: validRules };
 }

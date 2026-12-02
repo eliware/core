@@ -18,3 +18,13 @@ test("parses table, chain, and rule details from complete output", () => {
     rules: [{ table: "filter", chain: "INPUT", target: "ACCEPT" }],
   });
 });
+
+test("ignores rules for chains that the output does not declare", () => {
+  expect(
+    parseFirewallRules("*filter\n:INPUT DROP [0:0]\n[2:200] -A MISSING -j ACCEPT\nCOMMIT\n"),
+  ).toEqual({
+    totals: { chains: 1, rules: 0 },
+    chains: [{ table: "filter", chain: "INPUT", policy: "DROP", packets: 0, bytes: 0 }],
+    rules: [],
+  });
+});
