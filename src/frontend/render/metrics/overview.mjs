@@ -15,9 +15,10 @@ export default function renderMetricOverview(document, summary, components) {
     tile.dataset.state = component.status ?? "unknown";
     appendText(document, tile, "span", "summary-state", component.status ?? "unknown");
     appendText(document, tile, "strong", "", component.name ?? component.type ?? "Service");
-    const scalar = Object.entries(component.values ?? {}).find(
-      ([, value]) => typeof value === "number",
-    );
+    const values = component.values ?? {};
+    const scalar =
+      Object.entries(values.totals ?? {}).find(([, value]) => typeof value === "number") ??
+      Object.entries(values).find(([, value]) => typeof value === "number");
     if (scalar)
       appendText(document, tile, "span", "summary-value", `${scalar[0]}: ${String(scalar[1])}`);
     summary.append(tile);

@@ -42,3 +42,15 @@ test("renders the empty service state", () => {
   renderMetricOverview({ createElement: element }, summary, []);
   expect(summary.children[0].text).toBe("No service metrics are configured.");
 });
+
+test("shows nested metric totals in overview tiles", () => {
+  const summary = element("section");
+  renderMetricOverview({ createElement: element }, summary, [
+    { name: "Routes", status: "healthy", values: { totals: { routes: 12 } } },
+  ]);
+  expect(summary.children[0].children.map(({ text }) => text)).toEqual([
+    "healthy",
+    "Routes",
+    "routes: 12",
+  ]);
+});

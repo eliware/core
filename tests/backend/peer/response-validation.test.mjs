@@ -7,11 +7,16 @@ test("accepts a peer document with health and metrics", () => {
   expect(validatePeerStatusResponse(snapshot)).toBe(snapshot);
 });
 
-test.each([null, {}, { health: {} }, { metrics: {} }])(
-  "rejects an invalid peer document %j",
-  (snapshot) => {
-    expect(() => validatePeerStatusResponse(snapshot)).toThrow(
-      "Peer returned an invalid status document.",
-    );
-  },
-);
+test.each([
+  null,
+  [],
+  {},
+  { health: [], metrics: {} },
+  { health: {}, metrics: [] },
+  { health: {} },
+  { metrics: {} },
+])("rejects an invalid peer document %j", (snapshot) => {
+  expect(() => validatePeerStatusResponse(snapshot)).toThrow(
+    "Peer returned an invalid status document.",
+  );
+});
