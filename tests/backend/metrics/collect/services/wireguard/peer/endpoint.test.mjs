@@ -11,6 +11,7 @@ test.each([
   ["bad_host.example:51820", false],
   ["-bad.example:51820", false],
   ["999.999.999.999:51820", false],
+  ["999.999.999.999.1:51820", false],
   ["[not-ipv6]:51820", false],
 ])("validates peer endpoint %s", (endpoint, valid) => {
   expect(isValidWireGuardPeerEndpoint(endpoint)).toBe(valid);
