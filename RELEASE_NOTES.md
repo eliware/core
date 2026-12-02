@@ -4,8 +4,23 @@
 
 ### Changed
 
-- Update `@eliware/common` and `@eliware/test` to 16.0.0.
-- Send rich embeds through `@eliware/discord-webhook` with rate limit retries.
+- Set the package version to 16.0.0 and update `@eliware/common` and `@eliware/test` to 16.0.0.
+- Send health and deployment notifications through `@eliware/discord-webhook` rich embeds.
+- Restructure CLI, configuration, deployment, metric collection, parsing, and dashboard modules.
+- Keep dashboard assets and status online-only so browsers do not show stale cached router data.
+- Show metric totals in overview tiles and identify the local router's check time.
+- Document rollback behavior for catalog actions and deployment status persistence.
+
+### Fixed
+
+- Preserve deployment results across linked worktrees and prevent older workers from replacing newer status.
+- Log status persistence errors while keeping deployment processing available.
+- Mark VRRP data unavailable when Keepalived cannot refresh its snapshot.
+- Reject peer URLs with other paths or query strings and reject malformed peer status documents.
+- Skip DNS zone subdirectories, keep zone reads in the configured directory, and parse root-zone owners correctly.
+- Reject malformed WireGuard endpoints and empty allowed-IP fields.
+- Reject 6to4 IPv6 addresses in public dashboard URLs.
+- Make deployment lock permission tests pass on Windows and Linux.
 
 ## 15.2.5 — 2026-11-27
 
