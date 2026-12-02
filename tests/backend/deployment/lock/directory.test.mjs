@@ -95,9 +95,10 @@ test("tolerates an existing directory and reports creation errors", () => {
 });
 
 test("creates and validates an explicitly supplied private directory", () => {
-  const fileSystem = createFileSystem();
+  const userId = process.getuid?.() ?? 1000;
+  const fileSystem = createFileSystem(userId);
   const mkdir = jest.spyOn(fileSystem, "mkdirSync");
-  expect(prepareLockDirectory({ directory: "/tmp/custom", fileSystem, userId: 1000 })).toBe(
+  expect(prepareLockDirectory({ directory: "/tmp/custom", fileSystem, userId })).toBe(
     "/tmp/custom",
   );
   expect(mkdir).toHaveBeenCalledWith("/tmp/custom", { mode: 0o700 });
