@@ -17,12 +17,13 @@ export default function createStatusPersistence(paths, fs) {
         temporaryPath = `${paths.statusPath}.${randomUUID()}.tmp`;
         fs.writeFileSync(temporaryPath, JSON.stringify(status), { flag: "wx", mode: 0o600 });
         fs.renameSync(temporaryPath, paths.statusPath);
-      } catch {
+      } catch (error) {
         if (temporaryPath && typeof fs.unlinkSync === "function") {
           try {
             fs.unlinkSync(temporaryPath);
           } catch {}
         }
+        console.error("Core could not save deployment status.", error);
       }
     },
   };

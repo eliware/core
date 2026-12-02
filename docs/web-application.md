@@ -150,7 +150,9 @@ Keep `core.service` and the Git metadata directory writable by the Core account.
 The application preserves untracked files during recovery.
 Git ignored files such as `.env` and `node_modules` also remain on disk during deployment and recovery.
 Set the systemd unit umask to `0022` so router processes can read files that Git pulls.
-The dashboard shows the latest deployment result until the process restarts.
+Core stores the deployment result under `.git` so the dashboard can show it after Core starts again.
+If a status write fails, Core logs the error and keeps the result only in memory.
+If Core stops, it cannot restore a result that it did not save.
 
 The application creates decimal deployment IDs with `@eliware/common` snowflakes.
 Set a unique worker and process pair for every active instance. The application exits when one value is missing or invalid.

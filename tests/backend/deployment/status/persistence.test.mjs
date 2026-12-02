@@ -29,7 +29,7 @@ test("skips writes when Git metadata is unavailable", () => {
   expect(writeFileSync).not.toHaveBeenCalled();
 });
 
-test.each(["writeFileSync", "renameSync"])("ignores a failed atomic status %s", (operation) => {
+test.each(["writeFileSync", "renameSync"])("logs a failed atomic status %s", (operation) => {
   const files = new Map([["status", '{"status":"previous"}']]);
   const fs = {
     existsSync: () => true,
@@ -46,11 +46,20 @@ test.each(["writeFileSync", "renameSync"])("ignores a failed atomic status %s", 
     readFileSync: (path) => files.get(path),
   };
   const persistence = createStatusPersistence({ gitPath: ".git", statusPath: "status" }, fs);
-  expect(() => persistence.save({ status: "new" })).not.toThrow();
-  expect(persistence.load()).toEqual({ status: "previous" });
+  const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    expect(() => persistence.save({ status: "new" })).not.toThrow();
+    expect(persistence.load()).toEqual({ status: "previous" });
+    expect(logError).toHaveBeenCalledWith(
+      "Core could not save deployment status.",
+      expect.any(Error),
+    );
+  } finally {
+    logError.mockRestore();
+  }
 });
 
-test("ignores a failed write when temporary file cleanup is unavailable", () => {
+test("logs a failed write when temporary file cleanup is unavailable", () => {
   const persistence = createStatusPersistence(
     { gitPath: ".git", statusPath: "status" },
     {
@@ -60,5 +69,14 @@ test("ignores a failed write when temporary file cleanup is unavailable", () => 
       },
     },
   );
-  expect(() => persistence.save({ status: "running" })).not.toThrow();
+  const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    expect(() => persistence.save({ status: "running" })).not.toThrow();
+    expect(logError).toHaveBeenCalledWith(
+      "Core could not save deployment status.",
+      expect.any(Error),
+    );
+  } finally {
+    logError.mockRestore();
+  }
 });
