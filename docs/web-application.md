@@ -7,7 +7,7 @@ This guide explains how to configure and operate the Core dashboard and webhook 
 - [Get started](#get-started)
 - [Configuration](#configuration)
 - [Routes](#routes)
-- [Browser app and offline behavior](#browser-app-and-offline-behavior)
+- [Browser app and caching](#browser-app-and-caching)
 - [Deployment behavior](#deployment-behavior)
 - [Health monitoring and notifications](#health-monitoring-and-notifications)
 - [Browser validation](#browser-validation)
@@ -137,9 +137,14 @@ If Git cannot restore the previous commit, the application records that failure 
 
 When `npm ci` changes the installed `@eliware/core` version, Core schedules a systemd worker to stop and start `core.service` after configuration reload succeeds.
 The worker checks `/ready` on the dashboard port and records the result in the Git metadata directory.
-If Core fails its health check, the worker restores the previous commit and dependencies, reloads prior settings, and starts the previous Core version.
+
+If Core fails its health check, the worker restores the previous commit and dependencies.
+It replays affected catalog actions, or runs `npm run reload` when no catalog exists.
+When a catalog has no affected actions, it leaves router services unchanged.
+The worker then starts the previous Core version.
 The dashboard keeps the final result after Core starts again.
 The worker sends the final deployment notification after the health check.
+
 Keep `core.service` and the Git metadata directory writable by the Core account.
 
 The application preserves untracked files during recovery.
@@ -270,7 +275,7 @@ The webhook listener accepts `POST /api/github/webhook` on `WEBHOOK_PORT`.
 The dashboard cannot edit configuration or launch deployments.
 The dashboard has no user authentication. Allow proxy and firewall access from approved clients only.
 
-## Browser app and offline behavior
+## Browser app and caching
 
 The manifest describes the app name, start path, window mode, colors, icons, and preview images.
 The browser worker does not cache dashboard assets or status responses.
@@ -279,7 +284,7 @@ The server marks dashboard assets and API responses as non-cacheable.
 
 The worker removes prior Core caches when it activates.
 The client requests worker updates without using the browser HTTP cache.
-The dashboard requires a network connection to show status.
+The dashboard requires a network connection to load assets and show status.
 
 To check asset updates, deploy an asset change and reload the dashboard.
 Confirm that the browser loads the new page and that `/api/status` returns current data.
@@ -308,8 +313,9 @@ The Lighthouse command writes its report to `artifacts/lighthouse.json`.
 It checks performance, best practices, SEO, and accessibility.
 Puppeteer then checks the manifest, install icons, preview images, worker control, and offline page load.
 
-The PWA audit passes when each browser and offline check passes. Lighthouse writes its own report.
-These browser checks run outside `npm test` and CI.
+The PWA audit checks app shell loading while offline.
+The worker does not cache app assets, so this check fails when the browser has no network connection.
+The audit exits with an error when any check fails. These browser checks run outside `npm test` and CI.
 Stop the server after browser validation.
 
 ## npm publication
@@ -368,5 +374,5 @@ If `/client.js` returns HTTP 404, run `npm run build` and `node bin/copy-web-ass
 Then confirm that `public/client.bundle` exists.
 
 If an API request returns HTTP 400, check its path, query, and JSON body against the schema above.
-If offline loading fails, reload after the worker controls the page and cache the app shell.
+If the network connection fails, reconnect before loading the dashboard or current status.
 If browser checks cannot start Chrome, run `npm run puppeteer` before the checks.
