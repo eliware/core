@@ -217,6 +217,8 @@ Chrony synchronization data comes from `chronyc -n tracking`.
 Firewall rules and packet counters come from `iptables-save -c`.
 WireGuard peer addresses, allowed networks, handshake times, and traffic counters come from `wg show all dump`.
 The collector removes private and preshared keys before it stores or returns peer metrics.
+The status API encodes counters in the range `0` through `Number.MAX_SAFE_INTEGER` as JSON numbers.
+It returns larger valid WireGuard traffic counters as decimal strings so clients can preserve their exact values.
 
 Configure a `dns-zones` metric with the directory that holds authoritative zone files.
 The collector reads zone files directly inside that directory.
