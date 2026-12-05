@@ -1,11 +1,8 @@
 import createApiExampleResponse from "./response.mjs";
-import { apiExampleSchema } from "./schema.mjs";
-import apiExampleResponseSchema from "./response-schema.mjs";
+import registerApiExamplePostRoute from "./route-registration.mjs";
 
 export default function registerApiExampleRoutes(server) {
-  server.post(
-    "/api/examples/:exampleId",
-    { schema: { ...apiExampleSchema, response: apiExampleResponseSchema } },
-    (request, reply) => reply.send(createApiExampleResponse(request)),
+  registerApiExamplePostRoute(server, (request, reply) =>
+    reply.send(createApiExampleResponse(request)),
   );
 }
