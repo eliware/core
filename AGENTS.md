@@ -18,6 +18,7 @@ Use Node.js 26 or later and native ESM for maintained JavaScript modules.
 
 ## Validation
 
+Run `npm test` for aggregate validation.
 Run `npm run lint` to check source code.
 Run `npm run audit` to check dependencies.
 Run `npm run format` to format maintained files.
@@ -30,6 +31,8 @@ Keep credentials, secrets, private data, and runtime state out of Git.
 ## Changes
 
 Update documentation and release notes when user-visible behavior changes.
+Use `.github/workflows/npm.yaml` for package publication.
+Follow the approved release process before publication.
 
 ## Application
 
@@ -38,7 +41,7 @@ Run focused tests first during development.
 Prevent repeated full-suite runs during development.
 Run one test file with `npm test -- tests/path/to/example.test.mjs`.
 Run multiple test files with `npm test -- tests/path/to/first.test.mjs tests/path/to/second.test.mjs`.
-Run the full `npm test` suite for final validation before a commit, milestone, or release.
+Run the full `npm test` suite for final validation before a commit.
 
 ## CLI
 
@@ -48,8 +51,3 @@ Document each command, argument, default, error, and exit code.
 ## Web
 
 Keep route, asset, build, and deployment guidance aligned with maintained code and workflows.
-
-## npm publication
-
-Use `.github/workflows/npm.yaml` for package publication.
-Follow the approved release process before publication.

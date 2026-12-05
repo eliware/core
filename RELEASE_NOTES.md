@@ -1,14 +1,16 @@
 # Release Notes
 
-## 16.0.0 — 2026-12-01
+## 17.0.0 — 2026-12-05
 
 ### Changed
 
-- Set the package version to 16.0.0 and update `@eliware/common` and `@eliware/test` to 16.0.0.
+- Set the package version to 17.0.0 and update `@eliware/common`, `@eliware/discord-webhook`, and `@eliware/test` to 17.0.0.
+- Update Lighthouse to 13.7.0 and Puppeteer to 26.0.0.
 - Send health and deployment notifications through `@eliware/discord-webhook` rich embeds.
 - Restructure CLI, configuration, deployment, metric collection, parsing, and dashboard modules.
 - Keep dashboard assets and status online-only so browsers do not show stale cached router data.
 - Show metric totals in overview tiles and identify the local router's check time.
+- Document valid Git branch names for deployment configuration.
 - Document rollback behavior for catalog actions and deployment status persistence.
 
 ### Fixed

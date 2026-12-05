@@ -15,7 +15,6 @@ Core Networking Manager.
 - [Troubleshooting](#troubleshooting)
 - [Security](#security)
 - [Configuration](#configuration)
-- [Operations](#operations)
 - [Commands](#commands)
 - [Exit codes](#exit-codes)
 - [Routes](#routes)
@@ -53,6 +52,8 @@ Run `core-cli preflight` to validate one router repository.
 Run `core-cli compare <partner-repo>` to validate a router pair.
 Read the [CLI guide](docs/cli-application.md) and [web application guide](docs/web-application.md) for details.
 Read [release notes](RELEASE_NOTES.md) for version history.
+Use the [configuration](docs/router-installation/configuration.md) and [Core application](docs/router-installation/core-service.md) procedures to install managed applications and links.
+Read the [web application guide](docs/web-application.md) for dashboard and deployment operations.
 
 ## Development
 
@@ -80,11 +81,6 @@ Limit dashboard and webhook access with the router firewall or an approved proxy
 
 The web application reads environment values and `.env` from its working directory.
 Read the [configuration guide](docs/web-application.md#configuration) for variable defaults and requirements.
-
-## Operations
-
-Use the [configuration](docs/router-installation/configuration.md) and [Core application](docs/router-installation/core-service.md) procedures to install managed applications and links.
-Read the [web application guide](docs/web-application.md) for dashboard and deployment operations.
 
 ## Commands
 
