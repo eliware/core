@@ -34,3 +34,16 @@ test("handles missing peer endpoints and invalid counters", () => {
     parseWireGuardPeer("wg0", ["key", "secret", "(none)", "(none)", "0", "bad", "0", "0"], 0),
   ).toMatchObject({ endpoint: null, allowedIPs: [], lastHandshakeAt: null, receivedBytes: null });
 });
+
+test("preserves large traffic counters exactly", () => {
+  expect(
+    parseWireGuardPeer(
+      "wg0",
+      ["key", "secret", "(none)", "(none)", "0", "9007199254740992", "18446744073709551615", "off"],
+      0,
+    ),
+  ).toMatchObject({
+    receivedBytes: "9007199254740992",
+    sentBytes: "18446744073709551615",
+  });
+});
