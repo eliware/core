@@ -2,46 +2,13 @@ import createApplicationIntegrations from "./main-integrations.mjs";
 import createReadinessState from "./readiness-state.mjs";
 import registerApplicationShutdown from "./application-shutdown.mjs";
 import createListenerBinding from "./listener-binding.mjs";
+import createStartupConfiguration from "./startup/configuration.mjs";
 
 export default async function startWebApplication(dependencies) {
-  const {
-    tcpEndpoint,
-    dashboardUrl,
-    webhookEndpoint,
-    logLevel,
-    repositoryPath,
-    githubWebhookSecret,
-    discordWebhookUrl,
-    githubBranch,
-    healthUnits,
-    catalog,
-    snowflake,
-    routerName,
-    peerUrl,
-    peerToken,
-    peerPollIntervalMs,
-  } = dependencies.loadConfig();
-  const log = dependencies.createLogger({ level: logLevel });
+  const configuration = createStartupConfiguration(dependencies.loadConfig());
+  const log = dependencies.createLogger({ level: configuration.logLevel });
   const { healthMonitor, metricsMonitor, systemdEventMonitor, deployment, peerMonitor } =
-    createApplicationIntegrations(
-      {
-        repositoryPath,
-        tcpEndpoint,
-        dashboardUrl,
-        githubWebhookSecret,
-        discordWebhookUrl,
-        githubBranch,
-        healthUnits,
-        catalog,
-        snowflake,
-        routerName,
-        peerUrl,
-        peerToken,
-        peerPollIntervalMs,
-      },
-      dependencies,
-      log,
-    );
+    createApplicationIntegrations(configuration.integrations, dependencies, log);
   const readiness = createReadinessState();
   dependencies.registerHandlers({ log });
   const server = dependencies.createServer();
@@ -52,9 +19,7 @@ export default async function startWebApplication(dependencies) {
     buildRoot: dependencies.resolve("dist"),
   });
   dependencies.registerWebhookRoutes(webhookServer, {
-    secret: githubWebhookSecret,
-    branch: githubBranch,
-    enabled: Boolean(repositoryPath && githubWebhookSecret),
+    ...configuration.webhook,
     deployment,
   });
   dependencies.registerStatusRoutes(server, {
@@ -65,7 +30,7 @@ export default async function startWebApplication(dependencies) {
     getPeerSnapshot: peerMonitor.getPeerSnapshot,
     isPeerConfigured: peerMonitor.isConfigured,
     matchesPeerToken: peerMonitor.matchesToken,
-    routerName,
+    routerName: configuration.routerName,
     isReady: readiness.isReady,
   });
   const shutdownHook = registerApplicationShutdown({
@@ -84,9 +49,9 @@ export default async function startWebApplication(dependencies) {
   });
   try {
     openServers.add(server);
-    await server.listen(createListenerBinding(tcpEndpoint));
+    await server.listen(createListenerBinding(configuration.tcpEndpoint));
     openServers.add(webhookServer);
-    await webhookServer.listen(createListenerBinding(webhookEndpoint));
+    await webhookServer.listen(createListenerBinding(configuration.webhookEndpoint));
     healthMonitor.start();
     metricsMonitor.start();
     systemdEventMonitor.start();
@@ -96,7 +61,7 @@ export default async function startWebApplication(dependencies) {
     await shutdownHook();
     throw error;
   }
-  log.info(`Dashboard accepts connections on TCP endpoint ${tcpEndpoint}`);
-  log.info(`Webhook listener accepts connections on TCP endpoint ${webhookEndpoint}`);
+  log.info(`Dashboard accepts connections on TCP endpoint ${configuration.tcpEndpoint}`);
+  log.info(`Webhook listener accepts connections on TCP endpoint ${configuration.webhookEndpoint}`);
   return server;
 }

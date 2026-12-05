@@ -1,0 +1,45 @@
+export default function createStartupConfiguration(configuration) {
+  const {
+    tcpEndpoint,
+    dashboardUrl,
+    webhookEndpoint,
+    logLevel,
+    repositoryPath,
+    githubWebhookSecret,
+    discordWebhookUrl,
+    githubBranch,
+    healthUnits,
+    catalog,
+    snowflake,
+    routerName,
+    peerUrl,
+    peerToken,
+    peerPollIntervalMs,
+  } = configuration;
+  return {
+    tcpEndpoint,
+    webhookEndpoint,
+    logLevel,
+    routerName,
+    integrations: {
+      repositoryPath,
+      tcpEndpoint,
+      dashboardUrl,
+      githubWebhookSecret,
+      discordWebhookUrl,
+      githubBranch,
+      healthUnits,
+      catalog,
+      snowflake,
+      routerName,
+      peerUrl,
+      peerToken,
+      peerPollIntervalMs,
+    },
+    webhook: {
+      secret: githubWebhookSecret,
+      branch: githubBranch,
+      enabled: Boolean(repositoryPath && githubWebhookSecret),
+    },
+  };
+}
