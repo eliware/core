@@ -1,7 +1,7 @@
 import { expect, test } from "@jest/globals";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLogger, registerHandlers, registerSignals } from "@eliware/common";
+import createRuntimeAdapters from "../../../src/backend/runtime/adapters.mjs";
 import registerWebRoutes from "../../../src/backend/http.mjs";
 import loadRuntimeConfig from "../../../src/backend/runtime/config.mjs";
 import { runtimeDependencies } from "../../../src/backend/runtime/wiring.mjs";
@@ -18,11 +18,10 @@ import sendDiscordNotification from "../../../src/backend/discord-notifier.mjs";
 import registerWebhookRoutes from "../../../src/backend/webhook-routes.mjs";
 
 test("assembles the production application dependencies", () => {
+  const adapters = createRuntimeAdapters();
   expect(runtimeDependencies).toEqual({
     loadConfig: loadRuntimeConfig,
-    createLogger,
-    registerHandlers,
-    registerSignals,
+    ...adapters,
     createServer: createWebServer,
     registerWebRoutes,
     createShutdownHook,

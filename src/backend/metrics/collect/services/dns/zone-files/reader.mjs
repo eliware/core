@@ -1,11 +1,6 @@
 import { readFile as nodeReadFile, realpath as nodeRealPath } from "node:fs/promises";
-import { isAbsolute, join, relative, sep } from "node:path";
-
-function assertInsideDirectory(directory, filePath) {
-  const path = relative(directory, filePath);
-  if (path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path))
-    throw new Error("DNS zone file resolves outside its configured directory.");
-}
+import { join } from "node:path";
+import assertDnsZoneFileWithinDirectory from "./path-policy.mjs";
 
 export default async function readSelectedDnsZoneFiles(
   directory,
@@ -16,7 +11,7 @@ export default async function readSelectedDnsZoneFiles(
   const files = [];
   for (const fileName of fileNames) {
     const resolvedFile = await realPath(join(directory, fileName));
-    assertInsideDirectory(resolvedDirectory, resolvedFile);
+    assertDnsZoneFileWithinDirectory(resolvedDirectory, resolvedFile);
     files.push({ fileName, content: await readFile(resolvedFile, "utf8") });
   }
   return files;

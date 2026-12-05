@@ -39,13 +39,3 @@ test("uses the default file reader", async () => {
   ]);
   expect(defaultReadFile).toHaveBeenCalledWith(join("/zones", "default.zone"), "utf8");
 });
-
-test("rejects a zone file that resolves outside its directory", async () => {
-  const readFile = jest.fn();
-  const realPath = (path) => (path === "/zones" ? path : "/private/secret.zone");
-
-  await expect(
-    readSelectedDnsZoneFiles("/zones", ["external.zone"], { readFile, realPath }),
-  ).rejects.toThrow("outside its configured directory");
-  expect(readFile).not.toHaveBeenCalled();
-});

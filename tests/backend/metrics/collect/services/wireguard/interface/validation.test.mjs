@@ -8,8 +8,8 @@ test("accepts a valid interface row", () => {
 });
 
 test.each([
-  ["65536", "off"],
-  ["51820", "0xGG"],
-])("rejects invalid interface port and mark fields", (port, mark) => {
-  expect(isValidWireGuardInterfaceRow("wg0", [key, key, port, mark])).toBe(false);
+  ["wg0", [key, key, "65536", "off"]],
+  ["wg0", [key, key, "51820", "0xGG"]],
+])("rejects an invalid interface row", (name, values) => {
+  expect(isValidWireGuardInterfaceRow(name, values)).toBe(false);
 });

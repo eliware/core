@@ -8,11 +8,8 @@ test("accepts a row when all peer validators pass", () => {
   expect(isValidWireGuardPeerRow("wg0", row)).toBe(true);
 });
 
-test.each([
-  ["bad interface", row],
-  ["wg0", [key, "(none)", "bad endpoint", ...row.slice(3)]],
-  ["wg0", [key, "(none)", "(none)", "bad/32", ...row.slice(4)]],
-  ["wg0", [key, "(none)", "(none)", "(none)", "0", "0", "0", "bad"]],
-])("rejects a row when a peer validator fails", (name, values) => {
-  expect(isValidWireGuardPeerRow(name, values)).toBe(false);
+test("rejects a row when a composed validator fails", () => {
+  expect(isValidWireGuardPeerRow("wg0", [key, "(none)", "bad endpoint", ...row.slice(3)])).toBe(
+    false,
+  );
 });

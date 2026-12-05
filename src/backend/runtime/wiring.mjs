@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLogger, registerHandlers, registerSignals } from "@eliware/common";
+import createRuntimeAdapters from "./adapters.mjs";
 import registerWebRoutes from "../http.mjs";
 import loadRuntimeConfig from "./config.mjs";
 import createWebServer from "../server.mjs";
@@ -16,12 +16,11 @@ import registerWebhookRoutes from "../webhook-routes.mjs";
 import createPeerMonitor from "../peer-monitor.mjs";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const adapters = createRuntimeAdapters();
 
 export const runtimeDependencies = {
   loadConfig: loadRuntimeConfig,
-  createLogger,
-  registerHandlers,
-  registerSignals,
+  ...adapters,
   createServer: createWebServer,
   registerWebRoutes,
   createShutdownHook,
