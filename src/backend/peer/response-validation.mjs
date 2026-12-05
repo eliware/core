@@ -9,7 +9,8 @@ export default function validatePeerStatusResponse(snapshot) {
     !snapshot.health.units.every(isRecord) ||
     !isRecord(snapshot.metrics) ||
     !Array.isArray(snapshot.metrics.components) ||
-    !snapshot.metrics.components.every(isRecord)
+    !snapshot.metrics.components.every(isRecord) ||
+    !isRecord(snapshot.deployment)
   )
     throw new Error("Peer returned an invalid status document.");
   return snapshot;

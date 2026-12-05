@@ -6,6 +6,7 @@ const valid = {
   name: "Router B",
   health: { status: "healthy", units: [] },
   metrics: { components: [] },
+  deployment: { status: "idle", steps: [] },
 };
 
 test("reports the local router and an unconfigured peer without fetching", async () => {
@@ -67,6 +68,7 @@ test("uses the generic peer name when the peer omits its display name", async ()
       json: async () => ({
         health: { status: "healthy", units: [] },
         metrics: { components: [] },
+        deployment: { status: "idle", steps: [] },
       }),
     }),
   });

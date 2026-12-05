@@ -45,7 +45,11 @@ test("requires a configured bearer token and returns only local peer data", asyn
     routerName: "Router A",
     isPeerConfigured: () => true,
     matchesPeerToken: (value) => value === "Bearer shared-secret",
-    getPeerSnapshot: () => ({ health: { status: "healthy" }, metrics: { components: [] } }),
+    getPeerSnapshot: () => ({
+      health: { status: "healthy" },
+      metrics: { components: [] },
+      deployment: { status: "idle", steps: [] },
+    }),
   });
   const denied = await server.inject({ method: "GET", url: "/api/peer/status" });
   expect(denied.statusCode).toBe(401);
@@ -60,6 +64,7 @@ test("requires a configured bearer token and returns only local peer data", asyn
     name: "Router A",
     health: { status: "healthy" },
     metrics: { components: [] },
+    deployment: { status: "idle", steps: [] },
   });
 });
 

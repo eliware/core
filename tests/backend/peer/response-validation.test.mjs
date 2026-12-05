@@ -5,6 +5,7 @@ test("accepts a peer document with health and metrics", () => {
   const snapshot = {
     health: { status: "healthy", checkedAt: null, units: [] },
     metrics: { checkedAt: null, components: [] },
+    deployment: { status: "idle", steps: [] },
   };
 
   expect(validatePeerStatusResponse(snapshot)).toBe(snapshot);
@@ -19,6 +20,7 @@ test.each([
   { health: {}, metrics: [] },
   { health: { status: "healthy", units: [null] }, metrics: { components: [] } },
   { health: { status: "healthy", units: [] }, metrics: { components: [null] } },
+  { health: { status: "healthy", units: [] }, metrics: { components: [] } },
   { health: {} },
   { metrics: {} },
 ])("rejects an invalid peer document %j", (snapshot) => {
