@@ -1,4 +1,4 @@
-import normalizeDnsZoneOwner from "./owner-name.mjs";
+import normalizeDnsZoneOwner from "./owner/name.mjs";
 
 export default function resolveDnsZoneRecordOwner(tokens, sourceLine, currentOwner, origin) {
   const omittedOwner = /^\s/u.test(sourceLine);
