@@ -3,7 +3,7 @@ import collectWireGuard from "../../../../../src/backend/metrics/collect/service
 
 test("collects WireGuard peer status through the command adapter", async () => {
   const run = jest.fn().mockResolvedValue({
-    stdout: `wg0\t${"A".repeat(43)}=\t${"B".repeat(43)}=\t51820\toff\nwg0\t${"C".repeat(43)}=\t(none)\t(none)\t(none)\t0\t0\t0\t0\n`,
+    stdout: `wg0\t${"A".repeat(43)}=\t${"Q".repeat(43)}=\t51820\toff\nwg0\t${"C".repeat(43)}=\t(none)\t(none)\t(none)\t0\t0\t0\t0\n`,
   });
   const result = await collectWireGuard({
     run,

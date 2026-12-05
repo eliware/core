@@ -3,7 +3,7 @@ import isValidWireGuardAllowedIPs from "../../../../../../../../src/backend/metr
 
 test.each([
   ["(none)", true],
-  ["", false],
+  ["", true],
   ["10.0.0.2/32", true],
   ["fd00::2/128", true],
   ["bad/32", false],

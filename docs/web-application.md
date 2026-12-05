@@ -80,10 +80,10 @@ The `LOG_LEVEL` value sets the minimum level for application log messages.
 
 The screenshot and PWA audit commands also read these process environment values:
 
-| Name              | Default                  | Purpose                                     |
-| ----------------- | ------------------------ | ------------------------------------------- |
-| `WEB_URL`         | `http://127.0.0.1:9300/` | Server URL used by browser checks.          |
-| `SCREENSHOT_PATH` | `artifacts/home.png`     | Output file used by the screenshot command. |
+| Name              | Default                  | Purpose                                                   |
+| ----------------- | ------------------------ | --------------------------------------------------------- |
+| `WEB_URL`         | `http://127.0.0.1:9300/` | Server URL used by the screenshot and PWA audit commands. |
+| `SCREENSHOT_PATH` | `artifacts/home.png`     | Output file used by the screenshot command.               |
 
 These values do not configure the web server.
 

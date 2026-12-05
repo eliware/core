@@ -15,6 +15,7 @@ export default function writeHelp(write) {
   write("status     Check configured systemd units.");
   write("reload     Run configured systemd reload or restart actions.");
   write("--repo     Use a router repository path. The default is the current directory.");
+  write("           Relative paths start from the current directory.");
   write("Use --help or --version alone.");
   write("Other invalid arguments log an error and set exit code 2.");
   write("Validation, status, or reload failures set exit code 1.");

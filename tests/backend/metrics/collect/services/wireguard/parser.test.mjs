@@ -11,7 +11,7 @@ test("parses an empty WireGuard snapshot", () => {
 
 test("omits private and preshared keys from parsed results", () => {
   const privateKey = `${"A".repeat(43)}=`;
-  const interfacePublicKey = `${"B".repeat(43)}=`;
+  const interfacePublicKey = `${"Q".repeat(43)}=`;
   const peerPublicKey = `${"C".repeat(43)}=`;
   const presharedKey = `${"D".repeat(43)}=`;
   const result = parseWireGuardDump(
@@ -28,7 +28,7 @@ test("omits private and preshared keys from parsed results", () => {
 
 test("handles peers without handshake or endpoint values", () => {
   const result = parseWireGuardDump(
-    `wg0\t${"C".repeat(43)}=\t(none)\t(none)\t(none)\t0\t0\t0\t0\n`,
+    `wg0\t${"g".repeat(43)}=\t(none)\t(none)\t(none)\t0\t0\t0\t0\n`,
   );
   expect(result.peers[0]).toMatchObject({
     endpoint: null,

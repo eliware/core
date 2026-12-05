@@ -28,6 +28,7 @@ Core Networking Manager.
 
 ## Features
 
+Core validates router configuration, monitors network services, and deploys router changes.
 `core-cli` validates and compares router configuration repositories.
 `core-web` provides a read-only dashboard, health monitoring, metrics, and GitHub deployment hooks.
 

@@ -8,4 +8,5 @@ test("validates interface names and interface keys", () => {
   expect(isValidWireGuardIdentity("bad interface", key, key)).toBe(false);
   expect(isValidWireGuardIdentity("wg0", "bad", key)).toBe(false);
   expect(isValidWireGuardIdentity("wg0", key, "bad")).toBe(false);
+  expect(isValidWireGuardIdentity("wg0", `${"A".repeat(42)}B=`, key)).toBe(false);
 });

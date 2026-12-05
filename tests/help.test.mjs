@@ -20,7 +20,8 @@ test("writes the command usage", () => {
   expect(write).toHaveBeenNthCalledWith(9, "--version  Print the package version.");
   expect(write).toHaveBeenNthCalledWith(10, "No arguments print this help.");
   expect(write).toHaveBeenNthCalledWith(
-    19,
+    20,
     "Validation, status, or reload failures set exit code 1.",
   );
+  expect(write).toHaveBeenCalledWith("           Relative paths start from the current directory.");
 });

@@ -12,5 +12,5 @@ function isAllowedAddress(value) {
 }
 
 export default function isValidWireGuardAllowedIPs(value) {
-  return value === "(none)" || (value.length > 0 && value.split(",").every(isAllowedAddress));
+  return value === "" || value === "(none)" || value.split(",").every(isAllowedAddress);
 }
