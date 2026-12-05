@@ -14,3 +14,9 @@ test("normalizes bracketed host addresses and delegates address policy", () => {
   expect(classifyPublicHost("10.0.0.1")).toBe(false);
   expect(classifyHostPolicy).toHaveBeenNthCalledWith(2, "10.0.0.1");
 });
+
+test("normalizes hostnames before applying host policy", () => {
+  classifyHostPolicy.mockReturnValueOnce(true);
+  expect(classifyPublicHost("Router.Example.COM.")).toBe(true);
+  expect(classifyHostPolicy).toHaveBeenLastCalledWith("router.example.com");
+});
