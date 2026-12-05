@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const defaultReadFile = jest.fn();
 const defaultRealPath = jest.fn();
@@ -38,4 +38,13 @@ test("uses the default file reader", async () => {
     { fileName: "default.zone", content: "contents" },
   ]);
   expect(defaultReadFile).toHaveBeenCalledWith(join("/zones", "default.zone"), "utf8");
+});
+
+test("skips an entry that resolves to the configured directory", async () => {
+  const readFile = jest.fn();
+  const realPath = async (path) => resolve(path);
+  await expect(readSelectedDnsZoneFiles("/zones", [""], { readFile, realPath })).resolves.toEqual(
+    [],
+  );
+  expect(readFile).not.toHaveBeenCalled();
 });

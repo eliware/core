@@ -88,6 +88,8 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 
 | Command                                       | Purpose                                      |
 | --------------------------------------------- | -------------------------------------------- |
+| `core-cli`                                    | Print help.                                  |
+| `core-cli --help`                             | Print help.                                  |
 | `core-cli preflight`                          | Validate one router repository.              |
 | `core-cli compare <partner-repo>`             | Validate a router pair.                      |
 | `core-cli catalog`                            | List catalog components.                     |
