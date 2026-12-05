@@ -1,7 +1,7 @@
-import isValidWireGuardPeerIdentity from "../identity.mjs";
-import isValidWireGuardPeerEndpoint from "../endpoint.mjs";
-import isValidWireGuardAllowedIPs from "../allowed-ips.mjs";
-import areValidWireGuardPeerCounters from "../counters.mjs";
+import isValidWireGuardPeerIdentity from "./validation/identity.mjs";
+import isValidWireGuardPeerEndpoint from "./validation/endpoint.mjs";
+import isValidWireGuardAllowedIPs from "./validation/allowed-ips.mjs";
+import areValidWireGuardPeerCounters from "./validation/counters.mjs";
 
 export default function isValidWireGuardPeerRow(interfaceName, values) {
   return (

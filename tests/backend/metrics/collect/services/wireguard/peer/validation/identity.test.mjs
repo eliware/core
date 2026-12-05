@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import isValidWireGuardPeerIdentity from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/identity.mjs";
+import isValidWireGuardPeerIdentity from "../../../../../../../../src/backend/metrics/collect/services/wireguard/peer/validation/identity.mjs";
 
 const key = `${"C".repeat(43)}=`;
 

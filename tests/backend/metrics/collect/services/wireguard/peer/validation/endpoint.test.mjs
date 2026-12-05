@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import isValidWireGuardPeerEndpoint from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/endpoint.mjs";
+import isValidWireGuardPeerEndpoint from "../../../../../../../../src/backend/metrics/collect/services/wireguard/peer/validation/endpoint.mjs";
 
 test.each([
   ["(none)", true],

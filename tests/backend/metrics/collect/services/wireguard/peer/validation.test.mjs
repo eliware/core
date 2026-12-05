@@ -1,5 +1,5 @@
 import { expect, test } from "@jest/globals";
-import isValidWireGuardPeerRow from "../../../../../../../../src/backend/metrics/collect/services/wireguard/peer/validation/row.mjs";
+import isValidWireGuardPeerRow from "../../../../../../../src/backend/metrics/collect/services/wireguard/peer/validation.mjs";
 
 const key = `${"C".repeat(43)}=`;
 const row = [key, "(none)", "192.0.2.1:51820", "10.0.0.2/32", "0", "100", "200", "25"];

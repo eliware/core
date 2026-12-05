@@ -1,5 +1,6 @@
 import { open, realpath, stat } from "node:fs/promises";
-import assertAssetPathWithinRoot from "./path-policy.mjs";
+import assertAssetFileIdentity from "./file-identity.mjs";
+import resolveAssetPathWithinRoot from "./path-policy.mjs";
 
 export default async function readAsset(
   { assetRoot, assetPath },
@@ -7,22 +8,19 @@ export default async function readAsset(
 ) {
   let handle;
   try {
-    const [realRoot, realAsset] = await Promise.all([
-      resolvePath(assetRoot),
-      resolvePath(assetPath),
-    ]);
-    assertAssetPathWithinRoot(realRoot, realAsset);
+    const { realRoot, realTarget: realAsset } = await resolveAssetPathWithinRoot(
+      assetRoot,
+      assetPath,
+      resolvePath,
+    );
     handle = await openFile(realAsset, "r");
     const openedFile = await handle.stat();
-    const [currentAsset, currentRealAsset, currentPath] = await Promise.all([
-      resolvePath(assetPath),
-      resolvePath(realAsset),
+    const [, , currentPath] = await Promise.all([
+      resolveAssetPathWithinRoot(realRoot, assetPath, resolvePath),
+      resolveAssetPathWithinRoot(realRoot, realAsset, resolvePath),
       statPath(realAsset),
     ]);
-    assertAssetPathWithinRoot(realRoot, currentAsset);
-    assertAssetPathWithinRoot(realRoot, currentRealAsset);
-    if (openedFile.dev !== currentPath.dev || openedFile.ino !== currentPath.ino)
-      throw new Error("asset changed while it was being read");
+    assertAssetFileIdentity(openedFile, currentPath);
     return await handle.readFile();
   } catch (error) {
     if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return null;

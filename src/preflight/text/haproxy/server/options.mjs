@@ -1,3 +1,8 @@
+import validateCountOption from "./options/count.mjs";
+import validateDurationOption from "./options/duration.mjs";
+import validatePortOption from "./options/port.mjs";
+import validateVerifyOption from "./options/verify.mjs";
+
 const flags = new Set([
   "agent-check",
   "backup",
@@ -47,6 +52,12 @@ const valueOptions = new Set([
   "verifyhost",
   "weight",
 ]);
+const validators = [
+  validateCountOption,
+  validateDurationOption,
+  validatePortOption,
+  validateVerifyOption,
+];
 
 export default function isValidServerOptions(options) {
   for (let index = 0; index < options.length; index += 1) {
@@ -54,29 +65,8 @@ export default function isValidServerOptions(options) {
     if (flags.has(option)) continue;
     const argument = options[index + 1];
     if (!valueOptions.has(option) || !argument) return false;
-    if (isCountOption(option) && !/^\d+$/u.test(argument)) return false;
-    if (isDurationOption(option) && !/^\d+(?:ms|s|m|h|d)?$/u.test(argument)) return false;
-    if (
-      isPortOption(option) &&
-      (!/^\d+$/u.test(argument) || Number(argument) < 1 || Number(argument) > 65535)
-    )
-      return false;
-    if (option === "verify" && !["none", "required", "optional"].includes(argument)) return false;
+    if (validators.some((validate) => validate(option, argument) === false)) return false;
     index += 1;
   }
   return true;
-}
-
-function isCountOption(option) {
-  return ["fall", "rise", "weight", "maxconn", "maxqueue", "minconn", "error-limit"].includes(
-    option,
-  );
-}
-
-function isDurationOption(option) {
-  return ["inter", "agent-inter", "slowstart"].includes(option);
-}
-
-function isPortOption(option) {
-  return option === "port" || option === "agent-port";
 }

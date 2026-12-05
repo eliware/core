@@ -1,4 +1,4 @@
-import parseWireGuardNumber from "../number.mjs";
+import parseWireGuardNumber from "../../number.mjs";
 
 export default function areValidWireGuardPeerCounters(values) {
   return (

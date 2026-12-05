@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
-import isValidWireGuardPeerPort from "./port.mjs";
-import parseWireGuardPeerEndpoint from "./endpoint/parser.mjs";
+import isValidWireGuardPeerPort from "../port.mjs";
+import parseWireGuardPeerEndpoint from "../endpoint/parser.mjs";
 
 export default function isValidWireGuardPeerEndpoint(value) {
   if (value === "(none)") return true;
