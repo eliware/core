@@ -1,5 +1,5 @@
 import * as fileSystem from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 export default function getPersistedStatusPaths(repositoryPath, fs = fileSystem) {
   if (!repositoryPath) return undefined;
@@ -8,7 +8,7 @@ export default function getPersistedStatusPaths(repositoryPath, fs = fileSystem)
   try {
     const gitFile = fs.readFileSync(dotGitPath, "utf8");
     const match = gitFile.match(/^gitdir:\s*(.+?)\s*$/u);
-    if (match) gitPath = resolve(repositoryPath, match[1]);
+    if (match) gitPath = resolve(dirname(dotGitPath), match[1]);
   } catch {}
   return { gitPath, statusPath: join(gitPath, "eliware-core-deployment-status.json") };
 }

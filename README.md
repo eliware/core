@@ -112,7 +112,7 @@ The CLI commands return these codes:
 
 ## Routes
 
-The dashboard serves `/`, `/health`, `/ready`, and `/api/status`.
+The dashboard serves `/`, `/health`, `/ready`, `/api/status`, and `/api/peer/status`.
 The webhook listener accepts `POST /api/github/webhook` on its configured port.
 Read the [route guide](docs/web-application.md#routes) for assets and response details.
 

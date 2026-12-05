@@ -14,9 +14,10 @@ test("returns no paths when the repository path is absent", () => {
 });
 
 test("stores status in linked worktree Git metadata", () => {
-  const fs = { readFileSync: () => "gitdir: ../.git/worktrees/router" };
-  const gitPath = resolve("/router", "../.git/worktrees/router");
-  expect(getPersistedStatusPaths("/router", fs)).toEqual({
+  const fs = { readFileSync: () => "gitdir: ../../.git/worktrees/router" };
+  const worktreePath = "/repo/worktrees/router";
+  const gitPath = resolve(worktreePath, "../../.git/worktrees/router");
+  expect(getPersistedStatusPaths(worktreePath, fs)).toEqual({
     gitPath,
     statusPath: join(gitPath, "eliware-core-deployment-status.json"),
   });

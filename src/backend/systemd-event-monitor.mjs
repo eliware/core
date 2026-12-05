@@ -18,10 +18,9 @@ export default function createSystemdEventMonitor({
   const uniqueUnits = [...new Set(units)];
   const transitionJournalLine = createSystemdEventTransitions(uniqueUnits, now);
   const eventDelivery = createSystemdEventDelivery({ onEvent, log });
+  const activeChildren = new Map();
   let child;
   let reader;
-  let childExit = Promise.resolve();
-  let childExited = true;
   let stopped = true;
   let restartTimer;
 
@@ -55,17 +54,21 @@ export default function createSystemdEventMonitor({
     try {
       const active = spawn("journalctl", args, { stdio: ["ignore", "pipe", "pipe"] });
       let resolveExit;
-      childExit = new Promise((resolve) => {
-        resolveExit = resolve;
-      });
-      childExited = false;
+      const run = {
+        exited: false,
+        exit: new Promise((resolve) => {
+          resolveExit = resolve;
+        }),
+      };
+      activeChildren.set(active, run);
       child = active;
       reader = lineReader({ input: active.stdout, crlfDelay: Infinity });
       reader.on("line", handleLine);
       active.on("error", () => scheduleRestart("Systemd event stream is unavailable", active));
       active.on("close", () => {
-        childExited = true;
+        run.exited = true;
         resolveExit();
+        activeChildren.delete(active);
         scheduleRestart("Systemd event stream stopped", active);
       });
     } catch {
@@ -85,25 +88,30 @@ export default function createSystemdEventMonitor({
       if (restartTimer !== undefined) clearTimeoutFn(restartTimer);
       restartTimer = undefined;
       reader?.close();
-      const active = child;
+      const activeRuns = [...activeChildren.entries()];
       child = undefined;
       reader = undefined;
-      if (active) {
-        if (!active.killed) active.kill("SIGTERM");
+      if (activeRuns.length > 0) {
+        for (const [active] of activeRuns) {
+          if (!active.killed) active.kill("SIGTERM");
+        }
         let timeout;
         const timedOut = await Promise.race([
-          childExit.then(() => false),
+          Promise.all(activeRuns.map(([, run]) => run.exit)).then(() => false),
           new Promise((resolve) => {
             timeout = setTimeoutFn(() => resolve(true), shutdownTimeoutMs);
           }),
         ]);
         if (timeout !== undefined) clearTimeoutFn(timeout);
-        if (timedOut && !childExited) {
+        if (timedOut && activeRuns.some(([, run]) => !run.exited)) {
           log.warn("Systemd event stream did not stop after SIGTERM");
-          try {
-            active.kill("SIGKILL");
-          } catch {
-            log.warn("Systemd event stream could not be force-stopped");
+          for (const [active, run] of activeRuns) {
+            if (run.exited) continue;
+            try {
+              active.kill("SIGKILL");
+            } catch {
+              log.warn("Systemd event stream could not be force-stopped");
+            }
           }
         }
       }

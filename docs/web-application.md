@@ -52,8 +52,8 @@ Copy `.env.example` to `.env`, then set values for each router.
 | `CORE_PEER_URL`              | No       | None          | HTTPS URL for the peer's `/api/peer/status` route.                                                                                              |
 | `CORE_PEER_TOKEN`            | No       | None          | Shared bearer token used only by the router services.                                                                                           |
 | `CORE_PEER_POLL_INTERVAL_MS` | No       | `45000`       | Peer polling interval from `5000` through `300000` milliseconds.                                                                                |
-| `SNOWFLAKE_WORKER_ID`        | Yes      | None          | Unique worker value from `0` through `31` for this active application instance.                                                                 |
-| `SNOWFLAKE_PROCESS_ID`       | Yes      | None          | Unique process value from `0` through `31` for this active application instance.                                                                |
+| `SNOWFLAKE_WORKER_ID`        | Yes      | None          | Worker identity value from `0` through `31`.                                                                                                    |
+| `SNOWFLAKE_PROCESS_ID`       | Yes      | None          | Process identity value from `0` through `31`.                                                                                                   |
 
 The server rejects invalid ports and rejects equal dashboard and webhook ports.
 The dashboard and webhook TCP endpoint numbers must not be the same.

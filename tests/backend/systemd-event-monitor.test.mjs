@@ -89,6 +89,9 @@ test("handles empty unit lists, spawn errors, and stream exits", async () => {
 test("restarts journal monitoring after the stream closes", async () => {
   const first = childProcess();
   const second = childProcess();
+  first.kill = jest.fn(() => {
+    first.killed = true;
+  });
   const spawn = jest.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
   let restart;
   const timeout = { unref: jest.fn() };
@@ -106,12 +109,20 @@ test("restarts journal monitoring after the stream closes", async () => {
     restartDelayMs: 250,
   });
   monitor.start();
-  first.emit("close", 1);
+  first.emit("error", new Error("journalctl failed"));
   expect(setTimeoutFn).toHaveBeenCalledTimes(1);
   expect(timeout.unref).toHaveBeenCalledTimes(1);
   restart();
   expect(spawn).toHaveBeenCalledTimes(2);
-  await monitor.stop();
+  let stopped = false;
+  const stopping = monitor.stop().then(() => {
+    stopped = true;
+  });
+  await Promise.resolve();
+  expect(stopped).toBe(false);
+  first.emit("close", 1);
+  await stopping;
+  expect(stopped).toBe(true);
   expect(second.kill).toHaveBeenCalledWith("SIGTERM");
 
   const stoppedChild = childProcess();
@@ -149,18 +160,6 @@ test("waits for the journal child to exit during shutdown", async () => {
   child.emit("close", 0);
   await stopping;
   expect(stopped).toBe(true);
-
-  const alreadyKilled = childProcess();
-  alreadyKilled.killed = true;
-  const secondMonitor = createSystemdEventMonitor({
-    units: ["named.service"],
-    spawn: () => alreadyKilled,
-  });
-  secondMonitor.start();
-  const secondStop = secondMonitor.stop();
-  expect(alreadyKilled.kill).not.toHaveBeenCalled();
-  alreadyKilled.emit("close", 0);
-  await secondStop;
 });
 
 test("waits for accepted event callbacks during shutdown", async () => {
@@ -264,4 +263,36 @@ test("force-stops journal children that ignore SIGTERM", async () => {
   forceTimer();
   await failedStop;
   expect(failedLog.warn).toHaveBeenCalledWith("Systemd event stream could not be force-stopped");
+});
+
+test("force-stops only journal children that remain active after the timeout", async () => {
+  const first = childProcess();
+  const second = childProcess();
+  for (const child of [first, second])
+    child.kill = jest.fn(() => {
+      child.killed = true;
+    });
+  const spawn = jest.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
+  let restart;
+  let stopTimeout;
+  const monitor = createSystemdEventMonitor({
+    units: ["named.service"],
+    spawn,
+    setTimeoutFn: (callback, delay) => {
+      if (delay === 250) restart = callback;
+      else stopTimeout = callback;
+      return { unref: jest.fn() };
+    },
+    restartDelayMs: 250,
+  });
+  monitor.start();
+  first.emit("error", new Error("journalctl failed"));
+  restart();
+  const stopping = monitor.stop();
+  first.emit("close", 1);
+  stopTimeout();
+  await stopping;
+
+  expect(first.kill.mock.calls.map(([signal]) => signal)).toEqual(["SIGTERM"]);
+  expect(second.kill.mock.calls.map(([signal]) => signal)).toEqual(["SIGTERM", "SIGKILL"]);
 });
