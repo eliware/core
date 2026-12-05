@@ -4,7 +4,8 @@ import filterDnsZoneFiles from "../../../../../../../src/backend/metrics/collect
 test("filters directory entries while preserving files", () => {
   const directory = { name: "nested", isDirectory: () => true };
   const file = { name: "zone.db", isDirectory: () => false };
-  expect(filterDnsZoneFiles(["plain.zone", directory, file])).toEqual(["plain.zone", file]);
+  const link = { name: "linked.zone", isDirectory: () => false, isSymbolicLink: () => true };
+  expect(filterDnsZoneFiles(["plain.zone", directory, file, link])).toEqual(["plain.zone", file]);
 });
 
 test("keeps string entries and entries without directory metadata", () => {

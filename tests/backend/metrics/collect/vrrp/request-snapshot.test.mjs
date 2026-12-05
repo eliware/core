@@ -16,8 +16,28 @@ test("verifies and signals the Keepalived process", async () => {
     },
   );
   expect(verifyProcess).toHaveBeenCalledWith({ pidPath: "/pid" });
+  expect(verifyProcess).toHaveBeenCalledTimes(2);
   expect(signalProcess).toHaveBeenCalledWith(1234, 36);
   expect(wait).toHaveBeenCalledWith(50);
+});
+
+test("does not signal a process after the verified PID changes", async () => {
+  const verifyProcess = jest.fn().mockResolvedValueOnce(1234).mockResolvedValueOnce(5678);
+  const signalProcess = jest.fn();
+  const wait = jest.fn();
+  await expect(
+    requestVrrpSnapshot(
+      {},
+      {
+        verifyProcess,
+        run: async () => ({ stdout: "36" }),
+        signalProcess,
+        wait,
+      },
+    ),
+  ).rejects.toThrow("Keepalived process changed before signaling.");
+  expect(signalProcess).not.toHaveBeenCalled();
+  expect(wait).not.toHaveBeenCalled();
 });
 
 test("reports unavailable when Keepalived is not running", async () => {

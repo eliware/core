@@ -20,6 +20,8 @@ export default async function requestVrrpSnapshot(
   const signal = Number(stdout.trim());
   if (!Number.isSafeInteger(signal) || signal <= 0 || signal > maximumSignal)
     throw new Error("Keepalived returned an invalid JSON signal.");
+  if ((await verifyProcess(metric)) !== pid)
+    throw new Error("Keepalived process changed before signaling.");
   await signalProcess(pid, signal);
   await waitForVrrpSnapshot(vrrpDelayMs, wait);
 }

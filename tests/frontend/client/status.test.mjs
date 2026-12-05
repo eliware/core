@@ -1,4 +1,4 @@
-import { expect, test } from "@jest/globals";
+import { expect, jest, test } from "@jest/globals";
 import renderHome from "../../../src/frontend/client.mjs";
 import createClientStatus from "../../../src/frontend/client/status.mjs";
 
@@ -22,6 +22,15 @@ test("marks the stale status as unavailable after a failed request", async () =>
   const status = {};
   const banner = {};
   const stateDot = { dataset: {} };
+  const deployment = Object.fromEntries(
+    [
+      "[data-deployment-state]",
+      "[data-deployment-start]",
+      "[data-deployment-step]",
+      "[data-deployment-result]",
+      "[data-step-list]",
+    ].map((selector) => [selector, { replaceChildren: jest.fn() }]),
+  );
   const document = {
     querySelector: (selector) =>
       ({
@@ -29,6 +38,7 @@ test("marks the stale status as unavailable after a failed request", async () =>
         "[data-health-list]": {},
         "[data-stale-banner]": banner,
         "[data-state-dot]": stateDot,
+        ...deployment,
       })[selector] ?? null,
   };
   renderHome(document, {
@@ -40,6 +50,8 @@ test("marks the stale status as unavailable after a failed request", async () =>
   expect(status.textContent).toContain("unavailable");
   expect(banner.hidden).toBe(false);
   expect(stateDot.dataset.state).toBe("unavailable");
+  for (const target of Object.values(deployment))
+    expect(target.replaceChildren).toHaveBeenCalledTimes(1);
 });
 
 test("reports when documents do not have the dashboard", () => {

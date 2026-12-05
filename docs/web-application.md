@@ -218,7 +218,7 @@ The collector removes private and preshared keys before it stores or returns pee
 
 Configure a `dns-zones` metric with the directory that holds authoritative zone files.
 The collector reads zone files directly inside that directory.
-It skips subdirectories.
+It skips subdirectories and symbolic links.
 The dashboard parses zone origins and resource records into expandable tables.
 The dashboard reports missing or unreadable files, sockets, and commands as unavailable data.
 The Core process needs permission to run `vtysh`, read local status files, and signal Keepalived.
