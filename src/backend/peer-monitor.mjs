@@ -44,9 +44,8 @@ export default function createPeerMonitor({
     if (!peerUrl || !peerToken) return getRouters();
     if (running) return running;
     running = (async () => {
-      let checkedAt = null;
+      const checkedAt = safeNow().toISOString();
       try {
-        checkedAt = now().toISOString();
         const response = await fetcher(peerUrl, {
           method: "GET",
           headers: { authorization: `Bearer ${peerToken}`, accept: "application/json" },
@@ -56,8 +55,8 @@ export default function createPeerMonitor({
         });
         if (!response.ok) throw new Error(`Peer returned HTTP ${response.status}.`);
         const snapshot = await response.json();
-        const successAt = now().toISOString();
-        peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now });
+        const successAt = safeNow().toISOString();
+        peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now: safeNow });
       } catch (error) {
         peer = mapPeerStatus({ previous: peer, checkedAt, error, now: safeNow });
       }

@@ -69,8 +69,8 @@ test.each([
     throw new Error("clock failed");
   },
   () => new Date(Number.NaN),
-])("reports an unavailable peer when the clock is invalid", async (now) => {
-  const fetcher = jest.fn();
+])("fetches peer status when the clock is invalid", async (now) => {
+  const fetcher = jest.fn().mockResolvedValue({ ok: true, json: async () => valid });
   const monitor = createPeerMonitor({
     peerUrl: "https://router-b.example/api/peer/status",
     peerToken: "secret",
@@ -80,9 +80,15 @@ test.each([
   });
 
   await expect(monitor.check()).resolves.toMatchObject({
-    routers: [expect.any(Object), expect.objectContaining({ reachable: false, status: null })],
+    routers: [
+      expect.any(Object),
+      expect.objectContaining({
+        reachable: true,
+        status: expect.objectContaining({ health: valid.health, metrics: valid.metrics }),
+      }),
+    ],
   });
-  expect(fetcher).not.toHaveBeenCalled();
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
 test.each([[{ ok: false, status: 503, json: async () => valid }, "Peer returned HTTP 503."]])(

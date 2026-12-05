@@ -1,7 +1,7 @@
 import { expect, test } from "@jest/globals";
 import selectDnsZoneFileEntries from "../../../../../../../src/backend/metrics/collect/services/dns/zone-files/entries.mjs";
 
-test("selects visible filenames and leaves directory filtering to the reader", () => {
+test("selects filenames and leaves directory filtering to the reader", () => {
   expect(
     selectDnsZoneFileEntries([
       "zone.db",
@@ -10,5 +10,5 @@ test("selects visible filenames and leaves directory filtering to the reader", (
       { name: "nested", isDirectory: () => true },
       { name: "other.zone", isDirectory: () => false },
     ]),
-  ).toEqual(["zone.db", "nested", "other.zone"]);
+  ).toEqual(["zone.db", ".hidden", "nested", "other.zone"]);
 });

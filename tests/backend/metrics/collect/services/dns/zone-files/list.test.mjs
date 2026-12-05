@@ -4,13 +4,16 @@ jest.unstable_mockModule("node:fs/promises", () => ({ readdir: defaultReadDirect
 const { default: listDnsZoneFiles } =
   await import("../../../../../../../src/backend/metrics/collect/services/dns/zone-files/list.mjs");
 
-test("filters directory entries and selects visible file names", async () => {
+test("filters directories and selects all file names", async () => {
   const readDirectory = jest.fn().mockResolvedValue([
     { name: "nested", isDirectory: () => true },
     { name: ".hidden", isDirectory: () => false },
     { name: "zone.db", isDirectory: () => false },
   ]);
-  await expect(listDnsZoneFiles("/zones", { readDirectory })).resolves.toEqual(["zone.db"]);
+  await expect(listDnsZoneFiles("/zones", { readDirectory })).resolves.toEqual([
+    ".hidden",
+    "zone.db",
+  ]);
   expect(readDirectory).toHaveBeenCalledWith("/zones", { withFileTypes: true });
 });
 

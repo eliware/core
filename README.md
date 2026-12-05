@@ -98,6 +98,7 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 Run `core-cli --help` or `core-web --help` for command help.
 Run `core-cli --version` or `core-web --version` for the package version.
 Run each help or version option alone.
+For `status` and `reload`, relative `--repo <path>` values start from the current directory.
 Read the [CLI guide](docs/cli-application.md) for arguments, defaults, and command results.
 
 ## Exit codes
