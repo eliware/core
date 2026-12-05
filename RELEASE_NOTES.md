@@ -2,29 +2,33 @@
 
 ## 17.0.0 — 2026-12-05
 
+### Added
+
+- Add overview cards for metric totals and show each router's latest status check time.
+- Add authenticated peer polling with strict URL and response validation.
+- Preserve WireGuard peer traffic counters as decimal strings when JSON numbers cannot encode them exactly.
+
 ### Changed
 
-- Report a healthy deployment rollback as `recovered`.
-- Return exit code 1 when `core-cli catalog` has no component catalog.
 - Set the package version to 17.0.0 and update `@eliware/common`, `@eliware/discord-webhook`, and `@eliware/test` to 17.0.0.
 - Update Lighthouse to 13.7.0 and Puppeteer to 26.0.0.
 - Send health and deployment notifications through `@eliware/discord-webhook` rich embeds.
-- Restructure CLI, configuration, deployment, metric collection, parsing, and dashboard modules.
+- Report a healthy deployment rollback as `recovered` and return exit code 1 when `core-cli catalog` has no component catalog.
 - Keep dashboard assets and status online-only so browsers do not show stale cached router data.
-- Show metric totals in overview tiles and identify the local router's check time.
-- Document valid Git branch names for deployment configuration.
-- Document rollback behavior for catalog actions and deployment status persistence.
+- Restructure CLI, configuration, deployment, metric collection, parsing, and dashboard modules.
+- Document valid deployment branch names and rollback behavior for catalog actions and deployment status persistence.
 
 ### Fixed
 
 - Preserve deployment results across linked worktrees and prevent older workers from replacing newer status.
 - Log status persistence errors while keeping deployment processing available.
 - Mark VRRP data unavailable when Keepalived cannot refresh its snapshot.
-- Reject peer URLs with other paths or query strings and reject malformed peer status documents.
-- Skip DNS zone subdirectories, keep zone reads in the configured directory, and parse root-zone owners correctly.
-- Reject malformed WireGuard endpoints and empty allowed-IP fields.
-- Reject 6to4 IPv6 addresses in public dashboard URLs.
-- Make deployment lock permission tests pass on Windows and Linux.
+- Skip DNS zone subdirectories, keep zone reads inside the configured directory, and parse root-zone owners correctly.
+- Reject malformed WireGuard endpoints, interface identities, and empty allowed-IP fields.
+- Reject peer URLs with unsupported paths or query strings.
+- Require complete peer status documents and retry failed peer polls on schedule.
+- Reject special IPv6 addresses in public dashboard URLs.
+- Make deployment lock permission checks work on Windows and Linux.
 
 ## 15.2.5 — 2026-11-27
 
