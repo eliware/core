@@ -14,13 +14,16 @@ export default async function restore(payload, steps, { run, checkReady }) {
     steps.push({ name: "restart Core with previous version", status: "passed" });
     await checkReady(payload.port, payload.serviceUnit, run);
     steps.push({ name: "check Core health after rollback", status: "passed" });
-    return "Previous commit and dependencies were restored, and Core passed its health check.";
+    return {
+      recovered: true,
+      message: "Previous commit and dependencies were restored, and Core passed its health check.",
+    };
   } catch (error) {
     steps.push({
       name: "restore Core after failed restart",
       status: "failed",
       detail: String(error.message).slice(0, 300),
     });
-    return `Recovery failed: ${String(error.message).slice(0, 200)}`;
+    return { recovered: false, message: `Recovery failed: ${String(error.message).slice(0, 200)}` };
   }
 }

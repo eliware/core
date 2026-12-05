@@ -140,8 +140,10 @@ When `npm ci` changes the installed `@eliware/core` version, Core schedules a sy
 The worker checks `/ready` on the dashboard port and records the result in the Git metadata directory.
 
 If Core fails its health check, the worker restores the previous commit and dependencies.
+If the previous version passes its health check, the final deployment status is `recovered`.
 It replays affected catalog actions, or runs `npm run reload` when no catalog exists.
 When a catalog has no affected actions, it leaves router services unchanged.
+
 The worker then starts the previous Core version.
 The dashboard keeps the final result after Core starts again.
 The worker sends the final deployment notification after the health check.

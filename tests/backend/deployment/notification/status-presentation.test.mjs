@@ -10,6 +10,15 @@ test("presents successful deployments in green", () => {
   });
 });
 
+test("presents a healthy rollback as recovered", () => {
+  expect(createDeploymentStatusPresentation({ status: "recovered" })).toEqual({
+    succeeded: false,
+    title: "⚠️ Core deployment recovered",
+    color: 0xffcc00,
+    failure: undefined,
+  });
+});
+
 test("presents failures with an escaped failure field", () => {
   expect(
     createDeploymentStatusPresentation({ status: "failed", failedStep: "npm test", error: "bad" }),
@@ -23,4 +32,10 @@ test("presents failures with an escaped failure field", () => {
 
 test("omits failure details when a failure has no step or error", () => {
   expect(createDeploymentStatusPresentation({ status: "failed" }).failure).toBeUndefined();
+});
+
+test("uses a general failure label when a failed step is unknown", () => {
+  expect(
+    createDeploymentStatusPresentation({ status: "failed", error: "unexpected failure" }).failure,
+  ).toEqual({ name: "Failure", value: "Deployment failed.\nunexpected failure" });
 });

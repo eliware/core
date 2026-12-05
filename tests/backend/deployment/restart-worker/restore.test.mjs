@@ -16,9 +16,10 @@ test("restores the previous commit and catalog configuration", async () => {
   const run = jest.fn().mockResolvedValue({ stdout: "" });
   const checkReady = jest.fn().mockResolvedValue(undefined);
   const steps = [];
-  await expect(restore(payload(), steps, { run, checkReady })).resolves.toContain(
-    "Previous commit and dependencies were restored",
-  );
+  await expect(restore(payload(), steps, { run, checkReady })).resolves.toEqual({
+    recovered: true,
+    message: "Previous commit and dependencies were restored, and Core passed its health check.",
+  });
   expect(run.mock.calls.map(([command, args]) => [command, args])).toEqual([
     ["git", ["reset", "--hard", "a".repeat(40)]],
     ["npm", ["ci", "--include=dev"]],
@@ -68,7 +69,7 @@ test("reports recovery failures and records the failed step", async () => {
       run: jest.fn().mockRejectedValue(new Error("reset failed")),
       checkReady: jest.fn(),
     }),
-  ).resolves.toBe("Recovery failed: reset failed");
+  ).resolves.toEqual({ recovered: false, message: "Recovery failed: reset failed" });
   expect(steps).toContainEqual({
     name: "restore Core after failed restart",
     status: "failed",

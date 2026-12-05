@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Report a healthy deployment rollback as `recovered`.
+- Return exit code 1 when `core-cli catalog` has no component catalog.
 - Set the package version to 17.0.0 and update `@eliware/common`, `@eliware/discord-webhook`, and `@eliware/test` to 17.0.0.
 - Update Lighthouse to 13.7.0 and Puppeteer to 26.0.0.
 - Send health and deployment notifications through `@eliware/discord-webhook` rich embeds.

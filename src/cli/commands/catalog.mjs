@@ -8,6 +8,6 @@ export default function runCatalogCommand(cwd, catalogCommand) {
   } catch (error) {
     return { ok: false, lines: [formatCliError("catalog", error)] };
   }
-  if (!catalog) return { ok: true, lines: ["No service catalog is configured."] };
+  if (!catalog) return { ok: false, lines: ["No service catalog is configured."] };
   return { ok: true, lines: catalog.components.map(formatCatalogComponent) };
 }

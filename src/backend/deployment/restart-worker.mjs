@@ -19,7 +19,9 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     status.markSucceeded(new Date().toISOString());
   } catch (error) {
     activeStep = status.markFailed(activeStep, error);
-    payload.status.recovery = await restore(payload, steps, { run, checkReady });
+    const recovery = await restore(payload, steps, { run, checkReady });
+    payload.status.recovery = recovery.message;
+    if (recovery.recovered) payload.status.status = "recovered";
     payload.status.finishedAt = new Date().toISOString();
   }
   status.finish();

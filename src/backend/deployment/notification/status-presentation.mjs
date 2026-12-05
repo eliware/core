@@ -2,8 +2,9 @@ import escapeMarkdown from "./escape.mjs";
 
 export default function createDeploymentStatusPresentation({ status, failedStep, error }) {
   const succeeded = status === "succeeded";
+  const recovered = status === "recovered";
   const failure =
-    !succeeded && (failedStep || error)
+    !succeeded && !recovered && (failedStep || error)
       ? {
           name: "Failure",
           value: [
@@ -17,8 +18,10 @@ export default function createDeploymentStatusPresentation({ status, failedStep,
       : undefined;
   return {
     succeeded,
-    title: `${succeeded ? "✅" : "❌"} Core deployment ${succeeded ? "succeeded" : "failed"}`,
-    color: succeeded ? 0x00ff00 : 0xff0000,
+    title: recovered
+      ? "⚠️ Core deployment recovered"
+      : `${succeeded ? "✅" : "❌"} Core deployment ${succeeded ? "succeeded" : "failed"}`,
+    color: recovered ? 0xffcc00 : succeeded ? 0x00ff00 : 0xff0000,
     failure,
   };
 }

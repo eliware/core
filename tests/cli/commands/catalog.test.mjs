@@ -24,7 +24,7 @@ test("formats configured catalog components", () => {
 
 test("reports missing and invalid catalogs", () => {
   expect(runCatalogCommand("/router", () => null)).toEqual({
-    ok: true,
+    ok: false,
     lines: ["No service catalog is configured."],
   });
   expect(

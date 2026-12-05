@@ -61,8 +61,29 @@ test("rejects private directories outside the home directory without a user ID",
       directory: undefined,
       userId: null,
       userName: "router",
+      platform: "linux",
       homeDirectory: "/home/runner/router",
       tempDirectory: "/shared/temp",
+    }),
+  ).toThrow("private to the application user");
+});
+
+test("rejects a writable default lock directory when user IDs are unavailable", () => {
+  const fileSystem = createFileSystem();
+  fileSystem.lstatSync = jest.fn(() => ({
+    uid: undefined,
+    mode: 0o40770,
+    isDirectory: () => true,
+    isSymbolicLink: () => false,
+  }));
+  expect(() =>
+    prepareLockDirectory({
+      fileSystem,
+      userId: null,
+      userName: "router",
+      platform: "linux",
+      homeDirectory: "/home/runner/router",
+      tempDirectory: "/home/runner/router/temp",
     }),
   ).toThrow("private to the application user");
 });
@@ -142,6 +163,6 @@ test("rejects writable explicit directories when user IDs are unavailable", () =
   }));
 
   expect(() =>
-    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: null }),
+    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: null, platform: "linux" }),
   ).toThrow("private to the application user");
 });

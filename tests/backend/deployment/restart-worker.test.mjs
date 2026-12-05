@@ -80,7 +80,25 @@ test("restores the old package after Core fails its readiness check", async () =
     saveStatus: jest.fn(),
   });
   expect(payload.status).toMatchObject({
-    status: "failed",
+    status: "recovered",
     failedStep: "check Core health after restart",
+    recovery: expect.stringContaining("Core passed its health check"),
+  });
+});
+
+test("keeps the deployment failed when rollback health checks fail", async () => {
+  const payload = setup();
+  const checkReady = jest
+    .fn()
+    .mockRejectedValueOnce(new Error("new version failed"))
+    .mockRejectedValueOnce(new Error("previous version failed"));
+  await runWorker(payload, {
+    run: jest.fn().mockResolvedValue({ stdout: "" }),
+    checkReady,
+    saveStatus: jest.fn(),
+  });
+  expect(payload.status).toMatchObject({
+    status: "failed",
+    recovery: "Recovery failed: previous version failed",
   });
 });

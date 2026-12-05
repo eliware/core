@@ -72,7 +72,7 @@ test("lists catalog components", async () => {
 
 test("reports an absent catalog", async () => {
   const write = jest.fn();
-  await expect(runCli(["catalog"], { write, catalogCommand: () => null })).resolves.toBe(0);
+  await expect(runCli(["catalog"], { write, catalogCommand: () => null })).resolves.toBe(1);
   expect(write).toHaveBeenCalledWith("No service catalog is configured.");
 });
 

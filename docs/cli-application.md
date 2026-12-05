@@ -24,8 +24,10 @@ Run `core-cli preflight` from the root of a router configuration repository.
 Run `core-cli compare ../partner` from each repository.
 The compare command accepts a filesystem path to the partner repository.
 Preflight and compare do not call router-native validators or change router configuration.
+
 Preflight validates `core-catalog.yaml` when the repository contains it.
 The catalog command lists each component and its configuration paths.
+Catalog returns code `1` when the repository does not contain a component catalog.
 
 ## Status and reload operations
 
