@@ -13,14 +13,17 @@ test("accepts a valid service catalog", () => {
   expect(validateServiceCatalog({ version: 1, components: [component] })).toEqual([]);
 });
 
-test("validates metric definitions at the component boundary", () => {
+test("accepts an empty metrics list at the component boundary", () => {
   expect(
     validateServiceCatalog({ version: 1, components: [{ ...component, metrics: [] }] }),
   ).toEqual([]);
+});
+
+test("rejects an unsupported metric at the component boundary", () => {
   expect(
     validateServiceCatalog({
       version: 1,
-      components: [{ ...component, metrics: [{ type: "unknown" }] }],
+      components: [{ ...component, metrics: [{}] }],
     }),
   ).toContain("components[0].metrics must contain supported metric definitions");
 });

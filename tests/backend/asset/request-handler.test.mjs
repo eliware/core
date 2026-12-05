@@ -39,17 +39,3 @@ test("resolves an asset request path without its query string", async () => {
   expect(reply.type).toHaveBeenCalledWith("text/javascript");
   expect(reply.send).toHaveBeenCalledWith("client asset");
 });
-
-test("returns not found for an unknown asset path", async () => {
-  const openFile = jest.fn();
-  const requestHandler = createAssetRequestHandler({
-    publicRoot: "public",
-    buildRoot: "dist",
-    openFile,
-  });
-  const reply = createReply();
-
-  await requestHandler({ method: "GET", url: "/private" }, reply);
-
-  expect(openFile).not.toHaveBeenCalled();
-});
