@@ -28,6 +28,7 @@ Core Networking Manager.
 
 ## Features
 
+Core Networking Manager provides network management and configuration tools for routers.
 Core validates router configuration, monitors network services, and deploys router changes.
 `core-cli` validates and compares router configuration repositories.
 `core-web` provides a read-only dashboard, health monitoring, metrics, and GitHub deployment hooks.
@@ -99,7 +100,10 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 Run `core-cli --help` or `core-web --help` for command help.
 Run `core-cli --version` or `core-web --version` for the package version.
 Run each help or version option alone.
+
 For `status` and `reload`, relative `--repo <path>` values start from the current directory.
+Help and version options exit with code `0` when run alone. Invalid options return code `2`.
+
 Read the [CLI guide](docs/cli-application.md) for arguments, defaults, and command results.
 
 ## Exit codes

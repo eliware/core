@@ -4,7 +4,12 @@ export default function validatePeerStatusResponse(snapshot) {
     typeof snapshot !== "object" ||
     Array.isArray(snapshot) ||
     !isRecord(snapshot.health) ||
-    !isRecord(snapshot.metrics)
+    typeof snapshot.health.status !== "string" ||
+    !Array.isArray(snapshot.health.units) ||
+    !snapshot.health.units.every(isRecord) ||
+    !isRecord(snapshot.metrics) ||
+    !Array.isArray(snapshot.metrics.components) ||
+    !snapshot.metrics.components.every(isRecord)
   )
     throw new Error("Peer returned an invalid status document.");
   return snapshot;

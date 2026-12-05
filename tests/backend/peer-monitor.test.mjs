@@ -2,7 +2,11 @@ import { expect, jest, test } from "@jest/globals";
 import createPeerMonitor from "../../src/backend/peer-monitor.mjs";
 
 const local = { health: { status: "healthy" }, metrics: { components: [] } };
-const valid = { name: "Router B", health: { status: "healthy" }, metrics: { components: [] } };
+const valid = {
+  name: "Router B",
+  health: { status: "healthy", units: [] },
+  metrics: { components: [] },
+};
 
 test("reports the local router and an unconfigured peer without fetching", async () => {
   const fetcher = jest.fn();
@@ -58,7 +62,13 @@ test("uses the generic peer name when the peer omits its display name", async ()
     peerUrl: "https://router-b.example/api/peer/status",
     peerToken: "secret",
     getLocalStatus: () => local,
-    fetcher: async () => ({ ok: true, json: async () => ({ health: {}, metrics: {} }) }),
+    fetcher: async () => ({
+      ok: true,
+      json: async () => ({
+        health: { status: "healthy", units: [] },
+        metrics: { components: [] },
+      }),
+    }),
   });
   await monitor.check();
   expect(monitor.getRouters().routers[1].name).toBe("Peer router");

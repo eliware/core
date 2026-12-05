@@ -8,7 +8,12 @@ const prior = {
 const now = () => new Date("2026-11-26T12:01:00.000Z");
 
 test("maps a valid peer response to a fresh status", () => {
-  const snapshot = { name: "Router C", health: {}, metrics: {}, deployment: {} };
+  const snapshot = {
+    name: "Router C",
+    health: { status: "healthy", checkedAt: null, units: [] },
+    metrics: { checkedAt: null, components: [] },
+    deployment: {},
+  };
   expect(
     mapPeerStatus({
       previous: prior,

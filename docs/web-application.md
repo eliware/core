@@ -204,6 +204,7 @@ VRRP data comes from the Keepalived JSON state dump and includes instance state,
 Core verifies the configured PID belongs to Keepalived before it sends the platform-specific JSON signal.
 It reads the Keepalived parent PID file and its process name from `/proc`.
 Set `path` and `pidPath` in a catalog `vrrp` metric when Keepalived uses non-default files.
+Set Keepalived's `json_file_location` to the same file that the metric uses for `path`.
 
 Read HAProxy counters from its configured Unix socket.
 DHCP lease totals come from a configured ISC DHCP, dnsmasq, or Kea CSV lease file.
