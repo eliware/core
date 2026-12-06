@@ -8,11 +8,16 @@ test.each([
   "! -s -j ACCEPT",
   "-i -j ACCEPT",
   "-i lo -j ACCEPT --bogus value",
-  "-i lo -j ACCEPT -j DROP",
-  "-j UNKNOWN",
 ])("rejects malformed firewall rule options: %s", (rule) => {
   expect(hasFirewallRuleAction(rule)).toBe(false);
 });
+
+test.each(["-j UNKNOWN", "-i lo", "-j ACCEPT -j DROP"])(
+  "rejects unsupported or missing firewall targets: %s",
+  (rule) => {
+    expect(hasFirewallRuleAction(rule)).toBe(false);
+  },
+);
 
 test("accepts quoted comments with known options", () => {
   expect(hasFirewallRuleAction('-m comment --comment "Allow local traffic" -j ACCEPT')).toBe(true);

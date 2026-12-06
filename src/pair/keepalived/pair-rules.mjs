@@ -1,33 +1,23 @@
-import parseVirtualAddresses from "./virtual-addresses.mjs";
+import validateAddresses from "./pair-rules/addresses.mjs";
+import validateInstanceSet from "./pair-rules/instances.mjs";
+import validatePeers from "./pair-rules/peers.mjs";
+import validatePriorities from "./pair-rules/priorities.mjs";
+import validateRoles from "./pair-rules/roles.mjs";
+import validateRouterIds from "./pair-rules/router-ids.mjs";
 
 export default function validateKeepalivedPair(left, right, first, second) {
-  const errors = [];
-  if (first.size !== second.size) errors.push("Keepalived VRRP instance sets must match.");
+  const errors = validateInstanceSet(first, second);
   for (const [name, a] of first) {
-    const addressesA = parseVirtualAddresses(a.body);
-    if (addressesA.invalid.length)
-      errors.push(`Keepalived ${name} has an invalid virtual address.`);
     const b = second.get(name);
+    errors.push(...validateAddresses(name, a, b));
     if (!b) {
       errors.push(`Keepalived partner is missing ${name}.`);
       continue;
     }
-    const addressesB = parseVirtualAddresses(b.body);
-    if (addressesB.invalid.length)
-      errors.push(`Keepalived ${name} has an invalid virtual address.`);
-    if (a.id !== b.id || JSON.stringify(addressesA.valid) !== JSON.stringify(addressesB.valid)) {
-      errors.push(`Keepalived ${name} must use matching VRIDs and virtual addresses.`);
-    }
-    if (a.source !== b.peer || b.source !== a.peer) {
-      errors.push(`Keepalived ${name} peer addresses must be reciprocal.`);
-    }
-    if (!([a.state, b.state].includes("MASTER") && [a.state, b.state].includes("BACKUP"))) {
-      errors.push(`Keepalived ${name} must have one MASTER and one BACKUP.`);
-    }
-    const master = a.state === "MASTER" ? a.priority : b.priority;
-    const backup = a.state === "BACKUP" ? a.priority : b.priority;
-    if (!(master > backup)) errors.push(`Keepalived ${name} MASTER priority must be higher.`);
+    errors.push(...validatePeers(name, a, b));
+    errors.push(...validateRoles(name, a, b));
+    errors.push(...validatePriorities(name, a, b));
   }
-  if (left.routerId === right.routerId) errors.push("Keepalived router IDs must differ.");
+  errors.push(...validateRouterIds(left, right));
   return errors;
 }
