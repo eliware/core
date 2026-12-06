@@ -5,10 +5,13 @@
 ### Changed
 
 - Update the package version to `17.0.1`.
+- Refactor DNS target, firewall, Keepalived pairing, Kea and Keepalived normalization, metric result, and deployment helpers into focused modules.
+- Update the README and web application guide for deployment pull behavior and the default webhook request cache.
 
 ### Fixed
 
-- Use the configured upstream pull during deployment so validation can find release tags.
+- Use `git pull` during deployment so Git fetches release tags from the configured upstream.
+- Parse quoted HAProxy CSV values. Preserve commas inside quoted values and decode escaped quotes.
 
 ## 17.0.0 — 2026-12-05
 
