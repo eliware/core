@@ -1,5 +1,11 @@
 # Release Notes
 
+## 17.0.1 — 2026-12-06
+
+### Changed
+
+- Update the package version to `17.0.1`.
+
 ## 17.0.0 — 2026-12-05
 
 ### Added
