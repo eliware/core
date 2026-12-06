@@ -14,7 +14,7 @@ export default async function prepareDeployment({
   onStart,
 }) {
   state.previousCommit = await validateDeploymentRepository({ run, repositoryPath, branch });
-  await runStep("git pull", "git", ["pull", "--ff-only", "--", "origin", branch]);
+  await runStep("git pull", "git", ["pull"]);
   await verifyCleanWorktree("git pull");
   state.previousCoreVersion = await readVersion(repositoryPath);
   await runStep("npm ci --include=dev", "npm", ["ci", "--include=dev"]);

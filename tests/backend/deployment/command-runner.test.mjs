@@ -44,7 +44,7 @@ test("uses the default command runner and clock in the deployment manager", asyn
     expect(manager.getStatus().startedAt).toBe("2026-11-18T12:00:00.000Z");
     expect(execFile).toHaveBeenCalledWith(
       "git",
-      ["pull", "--ff-only", "--", "origin", "main"],
+      ["pull"],
       expect.objectContaining({ cwd: "/router/core1", windowsHide: true }),
       expect.any(Function),
     );

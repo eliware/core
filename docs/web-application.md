@@ -124,7 +124,7 @@ While a deployment runs, it returns HTTP 409.
 The application records the local commit before `git pull` as its recovery target.
 Check out `CORE_GITHUB_BRANCH` in the configuration repository before starting the application.
 
-It runs `git pull --ff-only -- origin <branch>`, `npm ci --include=dev`, `npm test`, and `npm run preflight` in order.
+It runs `git pull`, `npm ci --include=dev`, `npm test`, and `npm run preflight` in order.
 When the catalog exists, it compares the commit before pull with the commit after pull.
 It applies actions only to components that own changed paths.
 For file moves, Git reports both paths for component matching.

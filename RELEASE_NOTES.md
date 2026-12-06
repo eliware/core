@@ -6,6 +6,10 @@
 
 - Update the package version to `17.0.1`.
 
+### Fixed
+
+- Use the configured upstream pull during deployment so validation can find release tags.
+
 ## 17.0.0 — 2026-12-05
 
 ### Added

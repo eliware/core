@@ -29,6 +29,7 @@ test("validates the update before applying configuration", async () => {
     "npm run preflight",
     "npm run reload",
   ]);
+  expect(runStep.mock.calls[0]).toEqual(["git pull", "git", ["pull"]]);
   expect(state).toMatchObject({
     previousCommit: "a".repeat(40),
     previousCoreVersion: "15.2.3",
