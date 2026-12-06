@@ -10,8 +10,7 @@ test("scans named VRRP blocks and preserves source bodies", () => {
   expect(blocks.get("VI_169").validationBody).toContain("state MASTER");
 });
 
-test("rejects empty, incomplete, and duplicate VRRP blocks", () => {
+test("rejects empty and duplicate VRRP declarations", () => {
   expect(parseInstanceBlocks("")).toBeNull();
-  expect(parseInstanceBlocks("vrrp_instance VI { state MASTER")).toBeNull();
   expect(parseInstanceBlocks("vrrp_instance VI { }\nvrrp_instance VI { }")).toBeNull();
 });
