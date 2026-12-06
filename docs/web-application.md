@@ -116,7 +116,7 @@ It checks that the repository remains clean after Git pull and each npm validati
 If a check finds changes, the sequence stops and recovery restores the previous commit.
 
 The server rejects JSON request bodies larger than 1 MiB.
-It remembers the most recent 1000 GitHub request IDs in memory.
+It remembers the most recent 1000 GitHub request IDs in memory by default.
 An older request ID can run again after the application removes it from that cache.
 On a GitHub retry after a busy response, the server tries deployment admission again.
 While a deployment runs, it returns HTTP 409.
