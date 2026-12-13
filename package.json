@@ -1,16 +1,15 @@
 {
   "name": "@eliware/core",
-  "version": "17.0.1",
+  "version": "19.0.0",
   "type": "module",
-  "description": "Core Networking Manager.",
+  "description": "Router management application that validates configuration, monitors network services, and deploys router changes.",
   "keywords": [
-    "core",
-    "networking",
-    "network-management",
-    "configuration",
+    "configuration-validation",
+    "monitoring-dashboard",
+    "network-configuration",
     "nodejs",
-    "cli",
-    "web"
+    "router-deployment",
+    "router-management"
   ],
   "private": false,
   "publishConfig": {
@@ -52,19 +51,19 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/common": "^17.0.0",
-    "@eliware/discord-webhook": "^17.0.0",
+    "@eliware/common": "^19.0.0",
+    "@eliware/discord-webhook": "^19.0.0",
     "dotenv": "^18.0.9",
-    "fastify": "^5.12.7",
+    "fastify": "^5.12.9",
     "jsonc-parser": "^3.3.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@eliware/test": "^17.0.0",
-    "lighthouse": "^13.7.0",
-    "puppeteer": "^26.0.0",
+    "@eliware/test": "^19.0.0",
+    "lighthouse": "^13.8.0",
+    "puppeteer": "^26.1.0",
     "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1"
+    "webpack-cli": "^7.3.3"
   },
   "jest": {
     "testEnvironment": "node",

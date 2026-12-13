@@ -1,5 +1,14 @@
 # Release Notes
 
+## 19.0.0 — 2026-12-12
+
+### Changed
+
+- Set package metadata and the README description to the approved repository description and keywords.
+- Update `@eliware/common`, `@eliware/discord-webhook`, and `@eliware/test` to 19.0.0.
+- Update Fastify to 5.12.9, Lighthouse to 13.8.0, Puppeteer to 26.1.0, and webpack-cli to 7.3.3.
+- Set the package version and shared directive version to 19.0.0 and 19.0.
+
 ## 17.0.1 — 2026-12-06
 
 ### Changed

@@ -2,7 +2,7 @@
 
 ## @eliware/core [![npm](https://img.shields.io/npm/v/@eliware/core)](https://www.npmjs.com/package/@eliware/core) [![License](https://img.shields.io/github/license/eliware/core)](https://github.com/eliware/core/blob/main/LICENSE) [![CI](https://github.com/eliware/core/actions/workflows/ci.yaml/badge.svg)](https://github.com/eliware/core/actions/workflows/ci.yaml)
 
-Core Networking Manager.
+Router management application that validates configuration, monitors network services, and deploys router changes.
 
 ## Table of Contents
 
