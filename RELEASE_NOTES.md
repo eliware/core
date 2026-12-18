@@ -1,5 +1,12 @@
 # Release Notes
 
+## 20.1.1 — 2026-12-18
+
+### Changed
+
+- Update webpack to 5.114.1.
+- Set the package version to 20.1.1.
+
 ## 20.1.0 — 2026-12-18
 
 ### Changed
