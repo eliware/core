@@ -5,7 +5,8 @@ export default function isPoolWithinSubnet(pool, version, subnet) {
   if (!network) return false;
   let bounds;
   if (pool.includes("-")) {
-    const [start, end] = pool.split("-").map((address) => address.trim());
+    const [start, end, ...extra] = pool.split("-").map((address) => address.trim());
+    if (extra.length > 0) return false;
     if (isIP(start) !== Number(version) || isIP(end) !== Number(version)) return false;
     const first = addressValue(start, version);
     const last = addressValue(end, version);
@@ -19,11 +20,12 @@ export default function isPoolWithinSubnet(pool, version, subnet) {
 }
 
 function networkBounds(cidr, version) {
-  const [address, prefix, extra] = String(cidr ?? "").split("/");
+  const [address, prefix, ...extra] = String(cidr ?? "").split("/");
   const bits = Number(prefix);
   const totalBits = version === "4" ? 32 : 128;
   if (
-    extra ||
+    extra.length > 0 ||
+    !/^\d+$/u.test(prefix ?? "") ||
     isIP(address) !== Number(version) ||
     !Number.isInteger(bits) ||
     bits < 0 ||

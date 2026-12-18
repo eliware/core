@@ -24,7 +24,8 @@ export default function validateKea(file, config) {
     if (!Array.isArray(body["interfaces-config"]?.interfaces))
       errors.push("interfaces-config.interfaces must be an array");
     if (!body["lease-database"]?.type) errors.push("lease-database.type is required");
-    errors.push(...validateSubnets(body[`subnet${version}`] ?? [], version));
+    if (Array.isArray(body[`subnet${version}`]))
+      errors.push(...validateSubnets(body[`subnet${version}`], version));
   }
   if (section === "DhcpDdns") errors.push(...validateDdnsService(body));
   if (section === "Control-agent") errors.push(...validateControlAgentService(body));

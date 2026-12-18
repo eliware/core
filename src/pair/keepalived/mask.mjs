@@ -1,5 +1,5 @@
 export default function maskCommentsAndStrings(text) {
-  const chars = [...text];
+  const chars = text.split("");
   let quote;
   let comment = false;
   let escaped = false;

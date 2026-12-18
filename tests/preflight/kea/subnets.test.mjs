@@ -30,3 +30,19 @@ test("rejects address families and network masks that do not match", () => {
     "subnet4 has an invalid network prefix",
   );
 });
+
+test("rejects empty and nondecimal subnet prefixes", () => {
+  for (const subnet of ["192.0.2.0/", "192.0.2.0/0x18", "192.0.2.0/24/"])
+    expect(validateSubnets([{ id: 1, subnet }], "4")).toContain(
+      "subnet4 has an invalid network prefix",
+    );
+});
+
+test("reports malformed subnet and pool objects", () => {
+  const errors = validateSubnets(
+    [null, [], "bad", { id: 1, subnet: "192.0.2.0/24", pools: [null] }],
+    "4",
+  );
+  expect(errors).toContain("subnet4 must be an object");
+  expect(errors).toContain("subnet4 pool must define a start and end address");
+});

@@ -29,7 +29,8 @@ export default function validateFrr(file, text) {
           `FAIL ${file}:${line}: weight must be within an IPv4 address family and between 0 and 65535.`,
         );
     } else if (type === "network") {
-      if (!/^network\s+\d+(?:\.\d+){3}\/\d+$/u.test(statement.value))
+      const match = statement.value.match(/^network\s+([^/\s]+)\/(\d+)$/u);
+      if (!match || isIP(match[1]) !== 4 || Number(match[2]) > 32)
         errors.push(`FAIL ${file}:${line}: network must use IPv4 CIDR notation.`);
     } else if (type === "unknown") errors.push(`FAIL ${file}:${line}: unknown FRR statement.`);
   }

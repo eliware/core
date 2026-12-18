@@ -37,3 +37,12 @@ test("rejects repeated BGP router sections", () => {
     "router bgp 65001\n bgp router-id 10.0.0.1\n neighbor 10.0.0.2 remote-as 65002\nrouter bgp 65001\n";
   expect(validateFrr("frr.conf", text)).toContain("FAIL frr.conf:4: duplicate BGP router section.");
 });
+
+test("rejects out-of-range BGP network addresses and prefixes", () => {
+  const text =
+    "router bgp 65001\n bgp router-id 10.0.0.1\n neighbor 10.0.0.2 remote-as 65002\n network 999.999.999.999/24\n network 192.0.2.0/99\n";
+  expect(validateFrr("frr.conf", text)).toEqual([
+    "FAIL frr.conf:4: network must use IPv4 CIDR notation.",
+    "FAIL frr.conf:5: network must use IPv4 CIDR notation.",
+  ]);
+});

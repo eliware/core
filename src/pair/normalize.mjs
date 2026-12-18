@@ -6,9 +6,9 @@ import normalizeFirewall from "./normalizers/firewall.mjs";
 import normalizeShell from "./normalizers/shell.mjs";
 import normalizeRepositoryPaths from "./normalizers/repository-path.mjs";
 
-export default function normalizePairFile(path, text, node) {
+export default function normalizePairFile(path, text, node, repositoryName) {
   let normalized = text.replaceAll("\r\n", "\n");
-  normalized = normalizeRepositoryPaths(normalized);
+  normalized = normalizeRepositoryPaths(normalized, repositoryName);
   normalized = normalizeFrr(path, normalized, node);
   normalized = normalizeKea(path, normalized);
   normalized = normalizeKeepalived(path, normalized);

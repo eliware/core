@@ -42,3 +42,9 @@ test("ignores braces inside comments and quoted values", () => {
 
   expect(parseInstances(text).size).toBe(2);
 });
+
+test("preserves instance offsets after Unicode comments", () => {
+  const source = createPairRepo("core1")["etc/keepalived/keepalived.conf"];
+  const instances = parseInstances(`# ${"😀".repeat(100)}\n${source}`);
+  expect(instances.get("VI_169").body).toBe(parseInstances(source).get("VI_169").body);
+});

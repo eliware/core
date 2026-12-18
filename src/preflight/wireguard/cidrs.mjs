@@ -2,11 +2,12 @@ import { isIP } from "node:net";
 
 export default function validateCidrs(key, value, fail) {
   for (const cidr of value.split(",").map((item) => item.trim())) {
-    const [ip, prefix, extra] = cidr.split("/");
+    const [ip, prefix, ...extra] = cidr.split("/");
     const version = isIP(ip);
     const bits = Number(prefix);
     if (
-      extra ||
+      extra.length > 0 ||
+      !/^\d+$/u.test(prefix ?? "") ||
       !version ||
       !Number.isInteger(bits) ||
       bits < 0 ||

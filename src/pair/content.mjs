@@ -6,14 +6,16 @@ export default function comparePairContent(
   partnerFiles,
   localNode,
   partnerNode,
+  localName,
+  partnerName,
 ) {
   const errors = [];
   const variants = [];
   for (const file of paths) {
     const local = localFiles.get(file);
     const partner = partnerFiles.get(file);
-    const normalizedLocal = normalizePairFile(file, local, localNode);
-    const normalizedPartner = normalizePairFile(file, partner, partnerNode);
+    const normalizedLocal = normalizePairFile(file, local, localNode, localName);
+    const normalizedPartner = normalizePairFile(file, partner, partnerNode, partnerName);
     if (normalizedLocal !== normalizedPartner)
       errors.push(`Unexpected configuration difference: ${file}.`);
     else if (local.replaceAll("\r\n", "\n") !== partner.replaceAll("\r\n", "\n"))

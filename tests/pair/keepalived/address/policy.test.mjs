@@ -19,9 +19,14 @@ test.each(["192.0.2.1/24", "192.0.2.0/31", "192.0.2.1/32"])(
   },
 );
 
-test.each(["invalid/24", "192.0.2.1", "192.0.2.1/33", "192.0.2.1/-1"])(
-  "rejects malformed virtual address %s",
-  (address) => {
-    expect(isUsableVirtualAddress(address)).toBe(false);
-  },
-);
+test.each([
+  "invalid/24",
+  "192.0.2.1",
+  "192.0.2.1/33",
+  "192.0.2.1/-1",
+  "192.0.2.1/",
+  "192.0.2.1/24/",
+  "192.0.2.1/0x18",
+])("rejects malformed virtual address %s", (address) => {
+  expect(isUsableVirtualAddress(address)).toBe(false);
+});

@@ -119,11 +119,26 @@ test("reports file inventory and unapproved content differences", () => {
   );
 });
 
+test.each(["other", "router"])("rejects an include that points to %s", (name) => {
+  const state = setup();
+  const partner = state.repositories.get(state.partnerRoot);
+  partner["etc/named.conf"] = partner["etc/named.conf"].replace(
+    "/eliware/core2/",
+    `/eliware/${name}/`,
+  );
+  const result = compareRepositories(state.root, "../core2", state);
+  expect(result.ok).toBe(false);
+  expect(result.lines).toContain("FAIL Unexpected configuration difference: etc/named.conf.");
+});
+
 test("accepts generic pair names and reports unreadable config files", () => {
   const unsupported = setup();
   unsupported.repositories.get(unsupported.partnerRoot)["package.json"] = JSON.stringify({
     name: "@eliware/other",
   });
+  unsupported.repositories.get(unsupported.partnerRoot)["etc/named.conf"] = unsupported.repositories
+    .get(unsupported.partnerRoot)
+    ["etc/named.conf"].replace("/eliware/core2/", "/eliware/other/");
   expect(compareRepositories(unsupported.root, "../core2", unsupported).ok).toBe(true);
 
   const unreadable = setup();

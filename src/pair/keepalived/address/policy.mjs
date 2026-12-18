@@ -1,9 +1,11 @@
 import { isIP } from "node:net";
 
 export default function isUsableVirtualAddress(value) {
-  const [address, prefix] = value.split("/");
+  const [address, prefix, ...extra] = value.split("/");
   const bits = Number(prefix);
   return (
+    extra.length === 0 &&
+    /^\d+$/u.test(prefix ?? "") &&
     isIP(address) === 4 &&
     Number.isInteger(bits) &&
     bits >= 0 &&

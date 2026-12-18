@@ -48,6 +48,8 @@ export default function compareRepositories(
     partnerFiles,
     pair.nodes?.get(names[0]),
     pair.nodes?.get(names[1]),
+    names[0],
+    names[1],
   );
   errors.push(...content.errors);
 
