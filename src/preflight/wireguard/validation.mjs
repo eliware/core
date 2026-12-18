@@ -1,4 +1,6 @@
-import { isIP } from "node:net";
+import validateCidrs from "./cidrs.mjs";
+import validateInterface from "./interface.mjs";
+import validatePeer from "./peer.mjs";
 
 const interfaceKeys = [
   "Address",
@@ -49,39 +51,4 @@ function validateSection(section, fail) {
   }
   if (section.type === "interface") validateInterface(values, fail);
   else validatePeer(values, fail);
-}
-
-function validateInterface(values, fail) {
-  if (!values.has("Address")) fail("Interface Address is required");
-  const port = Number(values.get("ListenPort"));
-  if (!Number.isInteger(port) || port < 1 || port > 65535)
-    fail("Interface ListenPort must be between 1 and 65535");
-}
-
-function validatePeer(values, fail) {
-  if (!validKey(values.get("PublicKey") ?? "")) fail("each Peer needs a valid PublicKey");
-  if (!values.has("AllowedIPs")) fail("each Peer needs AllowedIPs");
-  const keepalive = values.get("PersistentKeepalive");
-  if (keepalive !== undefined && (!/^\d+$/u.test(keepalive) || Number(keepalive) > 65535))
-    fail("PersistentKeepalive must be between 0 and 65535");
-}
-
-function validateCidrs(key, value, fail) {
-  for (const cidr of value.split(",").map((item) => item.trim())) {
-    const [ip, prefix, extra] = cidr.split("/");
-    const version = isIP(ip);
-    const bits = Number(prefix);
-    if (
-      extra ||
-      !version ||
-      !Number.isInteger(bits) ||
-      bits < 0 ||
-      bits > (version === 4 ? 32 : 128)
-    )
-      fail(`${key} contains an invalid network prefix`);
-  }
-}
-
-function validKey(value) {
-  return /^[A-Za-z0-9+/]{43}=$/u.test(value) && Buffer.from(value, "base64").length === 32;
 }
