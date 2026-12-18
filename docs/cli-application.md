@@ -145,6 +145,8 @@ Preflight can create ignored test coverage or log files. It does not reload serv
 Compare checks that both repositories have different package names.
 It compares the file inventory and contents under `etc/`, `var/`, and `scripts/`.
 It permits only documented HA-specific differences and checks that paired values agree or use reciprocal partner values.
+Compare allows each repository to use its own name in paths under `/eliware/`.
+Other repository names must match across both files.
 
 Pair checks include FRR peer addresses, autonomous system numbers, and neighbor sets.
 Compare checks reciprocal rankings for external neighbors with changed weights.
