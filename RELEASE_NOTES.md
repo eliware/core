@@ -7,6 +7,7 @@
 - Update `@eliware/common` and `@eliware/discord-webhook` to `20.1.0`.
 - Update dotenv to `18.0.10` and Fastify to `5.12.10`.
 - Update `@eliware/test` to `20.1.0`, Lighthouse to `13.9.0`, Puppeteer to `26.3.0`, and webpack to `5.114.0`.
+- Scope the glob and minimatch overrides to `@eliware/test`.
 - Set the package version to `20.1.0` and directive version to `20.1`.
 
 ## 19.0.0 — 2026-12-12
