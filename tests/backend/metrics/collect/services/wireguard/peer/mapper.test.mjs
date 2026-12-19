@@ -10,7 +10,7 @@ test("parses peer addresses, handshake time, and traffic counters", () => {
         "secret",
         "198.51.100.2:51820",
         "10.0.0.2/32,fd00::2/128",
-        "60",
+        String(Date.parse("2026-11-26T12:00:00.000Z") / 1000),
         "1024",
         "2048",
         "25",

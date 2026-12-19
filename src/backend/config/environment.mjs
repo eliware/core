@@ -1,3 +1,5 @@
+import resolvePeerToken from "./peer/token.mjs";
+
 export default function loadApplicationEnvironment(environment) {
   return {
     port: environment.PORT,
@@ -13,7 +15,7 @@ export default function loadApplicationEnvironment(environment) {
     processId: environment.SNOWFLAKE_PROCESS_ID,
     routerName: environment.CORE_ROUTER_NAME,
     peerUrl: environment.CORE_PEER_URL,
-    peerToken: environment.CORE_PEER_TOKEN,
+    peerToken: resolvePeerToken(environment),
     peerPollIntervalMs: environment.CORE_PEER_POLL_INTERVAL_MS,
     wireguardPolicy: environment.CORE_WIREGUARD_POLICY,
   };

@@ -54,6 +54,12 @@ Run `bash test-fixtures/wireguard-promotion.sh` from the repository.
 The fixture uses temporary keys and private network namespaces.
 It checks both promotion directions, missing endpoints, stale ports, and blocked traffic.
 
+For the authenticated election test, provide the paths to SOPS and age-keygen.
+Run `bash test-fixtures/wireguard-vrrp.sh` on core-test.
+The test creates private namespaces and disposable credentials.
+It checks failover, failback, address changes, port changes, and peer outages.
+See [Core peer access](peer-access.md) for token installation and recovery.
+
 If the command causes a problem, remove the notification from the local Keepalived configuration.
 Remove the policy from the local Core environment.
 Start Core through the approved deployment process.

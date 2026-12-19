@@ -4,10 +4,14 @@
 
 ### Added
 
+- Install the peer token from an age-encrypted SOPS document.
+
 - Cache authenticated WireGuard endpoints for use after a verified promotion.
 - Add a promotion command and an isolated WireGuard recovery fixture.
 
 ### Fixed
+
+- Interpret WireGuard handshake timestamps as Unix timestamps.
 
 - Restore dependencies after a rejected Core worker launch.
 - Report deferred Core restarts without a false catalog message.

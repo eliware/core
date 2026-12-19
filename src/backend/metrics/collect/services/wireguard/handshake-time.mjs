@@ -1,4 +1,5 @@
-export default function getHandshakeTime(handshakeSeconds, checkedAtMs) {
+export default function getHandshakeTime(handshakeSeconds) {
   if (handshakeSeconds === null || handshakeSeconds === 0) return null;
-  return new Date(checkedAtMs - handshakeSeconds * 1000).toISOString();
+  const timestamp = new Date(handshakeSeconds * 1000);
+  return Number.isFinite(timestamp.getTime()) ? timestamp.toISOString() : null;
 }
