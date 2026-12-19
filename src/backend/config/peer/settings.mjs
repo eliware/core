@@ -1,3 +1,5 @@
+import parseWireguardPolicy from "../../peer/wireguard/policy.mjs";
+
 export default function parsePeerRuntimeSettings(application) {
   const peerUrl = application.peerUrl;
   const peerToken = application.peerToken;
@@ -8,7 +10,10 @@ export default function parsePeerRuntimeSettings(application) {
     throw new TypeError("CORE_PEER_POLL_INTERVAL_MS must be an integer from 5000 through 300000.");
   return {
     routerName: application.routerName || "Core router",
-    peerToken,
+    ...(peerToken ? { peerToken } : {}),
     peerPollIntervalMs: interval,
+    ...(application.wireguardPolicy
+      ? { wireguardPolicy: parseWireguardPolicy(application.wireguardPolicy) }
+      : {}),
   };
 }

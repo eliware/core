@@ -92,6 +92,7 @@ export default async function executeDeployment({
       startedAt,
       previousCommit: deploymentState.previousCommit,
       reloadStarted: deploymentState.reloadStarted,
+      dependenciesAttempted: deploymentState.dependenciesAttempted,
       catalogActions: deploymentState.catalogActions?.filter(
         (action) => !isCoreRestart(action, serviceUnit),
       ),

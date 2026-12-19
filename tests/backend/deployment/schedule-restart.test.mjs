@@ -32,3 +32,36 @@ test("starts a detached systemd worker with restart recovery context", async () 
     status,
   });
 });
+
+test.each([
+  ["ExecMainStartTimestampMonotonic=123\nActiveState=active", "started"],
+  ["LoadState=not-found\nExecMainStartTimestampMonotonic=0", "rejected"],
+  ["ActiveState=failed\nExecMainStartTimestampMonotonic=0", "rejected"],
+  ["", "unknown"],
+])("checks worker ownership after a launch error with %s", async (stdout, outcome) => {
+  const launchError = new Error("launch timed out");
+  const run = jest.fn(async (command) => {
+    if (command === "systemd-run") throw launchError;
+    return { stdout };
+  });
+  const attempt = scheduleCoreRestart({ run, runId: "123", repositoryPath: "/router" });
+  if (outcome === "started") await expect(attempt).resolves.toBeUndefined();
+  else if (outcome === "rejected") await expect(attempt).rejects.toBe(launchError);
+  else await expect(attempt).rejects.toMatchObject({ handoffUnknown: true });
+  expect(run).toHaveBeenCalledTimes(2);
+});
+
+test("accepts a completed worker even after systemd collects its unit", async () => {
+  const run = jest.fn(async (command) => {
+    if (command === "systemd-run") throw new Error("launch timeout");
+    throw Object.assign(new Error("unit missing"), { stdout: "LoadState=not-found\n" });
+  });
+  await expect(
+    scheduleCoreRestart({
+      run,
+      runId: "123",
+      repositoryPath: "/router",
+      readStatus: () => ({ runId: "123", status: "succeeded" }),
+    }),
+  ).resolves.toBeUndefined();
+});

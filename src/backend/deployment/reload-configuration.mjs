@@ -30,7 +30,7 @@ export default async function reloadConfiguration({
     onPlan,
     onReloadStart,
   });
-  if (result.started) return result;
+  if (result.actions.length) return result;
   steps.push({ name: "No catalog components changed", status: "passed" });
   onStart("No catalog components changed", steps);
   return { actions: result.actions, started: false };

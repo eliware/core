@@ -8,3 +8,4 @@
 - [Network access](router-installation/network-access.md)
 - [Core application](router-installation/core-service.md)
 - [Web application guide](web-application.md)
+- [WireGuard endpoint recovery](wireguard-recovery.md)

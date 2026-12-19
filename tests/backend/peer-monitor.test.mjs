@@ -21,6 +21,7 @@ test("reports the local router and an unconfigured peer without fetching", async
     expect.objectContaining({ configured: false, reachable: false, status: null }),
   ]);
   await monitor.check();
+  expect(monitor.getPeerSnapshot()).toBe(local);
   expect(monitor.isConfigured()).toBe(false);
   expect(monitor.matchesToken("Bearer secret")).toBe(false);
   expect(fetcher).not.toHaveBeenCalled();
@@ -29,6 +30,71 @@ test("reports the local router and an unconfigured peer without fetching", async
 test("uses peer monitor defaults when no options are supplied", () => {
   const monitor = createPeerMonitor();
   expect(monitor.matchesToken("Bearer secret")).toBe(false);
+});
+
+test("publishes and caches endpoint observations without changing peer availability", async () => {
+  const now = "2026-01-01T00:00:10Z";
+  const key = "A".repeat(43) + "=";
+  const policy = {
+    interface: "wg0",
+    group: "gateway",
+    peerPublicKey: key,
+    virtualAddress: "192.0.2.10",
+    allowedAddresses: ["192.0.2.20"],
+    maxAgeMs: 30000,
+  };
+  const snapshot = {
+    ...valid,
+    metrics: {
+      components: [
+        {
+          type: "vrrp",
+          status: "healthy",
+          checkedAt: now,
+          values: { instances: [{ name: "gateway", state: "MASTER" }] },
+        },
+        {
+          type: "wireguard-peers",
+          status: "healthy",
+          checkedAt: now,
+          values: {
+            peers: [
+              {
+                interface: "wg0",
+                publicKey: key,
+                endpoint: "192.0.2.20:51820",
+                lastHandshakeAt: now,
+              },
+            ],
+          },
+        },
+      ],
+    },
+  };
+  const cacheObservation = jest.fn().mockResolvedValue(false);
+  const monitor = createPeerMonitor({
+    peerUrl: "https://router.example/api/peer/status",
+    peerToken: "token",
+    wireguardPolicy: policy,
+    getLocalStatus: () => snapshot,
+    now: () => new Date(now),
+    cacheObservation,
+    fetcher: async () => ({ ok: true, json: async () => snapshot }),
+  });
+  expect(monitor.getPeerSnapshot().wireguardObservation).toMatchObject({
+    peerIdentity: key,
+    port: 51820,
+  });
+  await monitor.check();
+  expect(cacheObservation).toHaveBeenCalledTimes(1);
+  cacheObservation.mockRejectedValueOnce(new Error("cache unavailable"));
+  const warning = jest.spyOn(console, "warn").mockImplementation(() => {});
+  await monitor.check();
+  expect(warning).toHaveBeenCalledTimes(1);
+  expect(monitor.getRouters().routers[1].reachable).toBe(true);
+  warning.mockRestore();
+  snapshot.metrics.components[0].values.instances[0].state = "BACKUP";
+  expect(monitor.getPeerSnapshot()).toBe(snapshot);
 });
 
 test("fetches authenticated peer status and reports a fresh snapshot", async () => {

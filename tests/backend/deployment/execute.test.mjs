@@ -1,5 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
 import executeDeployment from "../../../src/backend/deployment/execute.mjs";
+import runRestartWorker from "../../../src/backend/deployment/restart-worker.mjs";
 
 const commit = "a".repeat(40);
 
@@ -103,6 +104,54 @@ test("hands a catalog Core restart to the worker without restarting inline", asy
       }),
     }),
   );
+  const handoff = state.dependencies.scheduleRestart.mock.calls[0][0].status.steps;
+  expect(handoff.filter((step) => step.name === "restart Core service")).toHaveLength(1);
+  expect(handoff.some((step) => step.name === "No catalog components changed")).toBe(false);
+});
+
+test("reports only the deferred restart for a Core-only catalog change", async () => {
+  const run = jest.fn(async (command, args) => {
+    if (command === "git" && args[0] === "branch") return { stdout: "main\n" };
+    if (command === "git" && args[0] === "rev-parse") return { stdout: commit };
+    if (command === "git" && args[0] === "diff") return { stdout: "M\0etc/core.service\0" };
+    return { stdout: "" };
+  });
+  const state = setup({
+    run,
+    readVersion: async () => "20.1.1",
+    loadCatalog: () => ({
+      components: [
+        {
+          action: { operation: "restart", unit: "core.service" },
+          configPaths: ["etc/core.service"],
+        },
+      ],
+    }),
+  });
+  await executeDeployment(state.dependencies);
+  const handoff = state.dependencies.scheduleRestart.mock.calls[0][0].status.steps;
+  expect(handoff.filter((step) => step.name === "restart Core service")).toHaveLength(1);
+  expect(handoff.some((step) => step.name === "No catalog components changed")).toBe(false);
+  expect(run.mock.calls.some(([command]) => command === "systemctl")).toBe(false);
+  const payload = state.dependencies.scheduleRestart.mock.calls[0][0];
+  const notify = jest.fn();
+  await runRestartWorker(payload, {
+    run,
+    checkReady: jest.fn(),
+    saveStatus: jest.fn(),
+    notify,
+  });
+  expect(payload.status.status).toBe("succeeded");
+  expect(payload.status.steps.filter((step) => step.name === "restart Core service")).toEqual([
+    { name: "restart Core service", status: "passed" },
+  ]);
+  expect(payload.status.steps.some((step) => step.name === "No catalog components changed")).toBe(
+    false,
+  );
+  expect(
+    run.mock.calls.filter(([command, args]) => command === "systemctl" && args[0] === "restart"),
+  ).toHaveLength(1);
+  expect(notify).toHaveBeenCalledTimes(1);
 });
 
 test("recovers after a failed reload and reports recovery errors", async () => {

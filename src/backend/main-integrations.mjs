@@ -26,6 +26,7 @@ export default function createApplicationIntegrations(configuration, dependencie
     peerUrl: configuration.peerUrl,
     peerToken: configuration.peerToken,
     pollIntervalMs: configuration.peerPollIntervalMs,
+    wireguardPolicy: configuration.wireguardPolicy,
     getLocalStatus: createLocalStatusSnapshot(healthMonitor, metricsMonitor, deployment),
   });
   const systemdEventMonitor = dependencies.createSystemdEventMonitor({

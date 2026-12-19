@@ -15,5 +15,6 @@ export default function loadApplicationEnvironment(environment) {
     peerUrl: environment.CORE_PEER_URL,
     peerToken: environment.CORE_PEER_TOKEN,
     peerPollIntervalMs: environment.CORE_PEER_POLL_INTERVAL_MS,
+    wireguardPolicy: environment.CORE_WIREGUARD_POLICY,
   };
 }

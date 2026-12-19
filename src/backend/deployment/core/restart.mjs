@@ -25,17 +25,26 @@ export default async function restartCoreAfterUpdate({
   restartStatus.currentStep = "restart Core service";
   restartStatus.steps.push({ name: "restart Core service", status: "running" });
   status.set(restartStatus);
-  await scheduleRestart({
-    run,
-    runId,
-    repositoryPath,
-    previousCommit,
-    catalogActions,
-    status: restartStatus,
-    serviceUnit,
-    port,
-    branch,
-    githubPayload,
-  });
+  try {
+    await scheduleRestart({
+      run,
+      runId,
+      repositoryPath,
+      previousCommit,
+      catalogActions,
+      status: restartStatus,
+      readStatus: () => status.get(),
+      serviceUnit,
+      port,
+      branch,
+      githubPayload,
+    });
+  } catch (error) {
+    if (!error.handoffUnknown) throw error;
+    const current = status.get();
+    if (current.status === "running") {
+      status.set({ ...current, currentStep: "Core worker handoff unknown", error: error.message });
+    }
+  }
   return true;
 }

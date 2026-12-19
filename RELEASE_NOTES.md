@@ -1,8 +1,16 @@
 # Release Notes
 
-## 20.1.1 — 2026-12-18
+## 20.1.1 — 2026-12-19
+
+### Added
+
+- Cache authenticated WireGuard endpoints for use after a verified promotion.
+- Add a promotion command and an isolated WireGuard recovery fixture.
 
 ### Fixed
+
+- Restore dependencies after a rejected Core worker launch.
+- Report deferred Core restarts without a false catalog message.
 
 - Reject new deployments while the detached Core worker is active.
 

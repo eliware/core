@@ -18,6 +18,7 @@ export default async function prepareDeployment({
   await runStep("git pull", "git", ["pull"]);
   await verifyCleanWorktree("git pull");
   state.previousCoreVersion = await readVersion(repositoryPath);
+  state.dependenciesAttempted = true;
   await runStep("npm ci --include=dev", "npm", ["ci", "--include=dev"]);
   await verifyCleanWorktree("npm ci --include=dev");
   await runStep("npm test", "npm", ["test"]);

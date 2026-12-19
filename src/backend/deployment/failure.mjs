@@ -14,6 +14,7 @@ export default async function handleDeploymentFailure({
   startedAt,
   previousCommit,
   reloadStarted,
+  dependenciesAttempted,
   catalogActions,
   steps,
   status,
@@ -30,6 +31,7 @@ export default async function handleDeploymentFailure({
         repositoryPath,
         previousCommit,
         reloadStarted,
+        dependenciesAttempted,
         steps,
         ...(catalogActions !== undefined ? { catalogActions } : {}),
       });

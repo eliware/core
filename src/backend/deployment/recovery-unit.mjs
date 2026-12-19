@@ -6,10 +6,17 @@ export default async function recoverDeployment({
   repositoryPath,
   previousCommit,
   reloadStarted,
+  dependenciesAttempted,
   steps,
   catalogActions,
 }) {
-  const recovery = await restorePreviousCommit({ run, repositoryPath, previousCommit, steps });
+  const recovery = await restorePreviousCommit({
+    run,
+    repositoryPath,
+    previousCommit,
+    steps,
+    dependenciesAttempted,
+  });
   if (reloadStarted && !recovery) {
     return replayPreviousConfiguration({ run, repositoryPath, steps, catalogActions });
   }

@@ -1,11 +1,17 @@
 import bearerMatches from "./peer/token.mjs";
 import mapPeerStatus from "./peer/status-state.mjs";
 import createPeerRouterStatus from "./peer/router-status.mjs";
+import createWireguardCache from "./peer/wireguard/cache.mjs";
+import getWireguardObservation from "./peer/wireguard/advertise.mjs";
+const wireguardCache = createWireguardCache();
 
 export default function createPeerMonitor({
   routerName = "Core router",
   peerUrl,
   peerToken,
+  wireguardPolicy,
+  cacheDirectory = wireguardCache.directory,
+  cacheObservation = wireguardCache.write,
   pollIntervalMs = 45_000,
   getLocalStatus,
   fetcher = fetch,
@@ -57,6 +63,19 @@ export default function createPeerMonitor({
         const snapshot = await response.json();
         const successAt = safeNow().toISOString();
         peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now: safeNow });
+        if (wireguardPolicy) {
+          try {
+            await cacheObservation({
+              snapshot,
+              local: getLocalStatus(),
+              policy: wireguardPolicy,
+              directory: cacheDirectory,
+              now: safeNow().getTime(),
+            });
+          } catch {
+            console.warn("Core could not update the WireGuard endpoint cache.");
+          }
+        }
       } catch (error) {
         peer = mapPeerStatus({ previous: peer, checkedAt, error, now: safeNow });
       }
@@ -81,7 +100,12 @@ export default function createPeerMonitor({
       timer = undefined;
       await running;
     },
-    getPeerSnapshot: getLocalStatus,
+    getPeerSnapshot() {
+      const snapshot = getLocalStatus();
+      if (!wireguardPolicy) return snapshot;
+      const observation = getWireguardObservation(snapshot, wireguardPolicy, safeNow().getTime());
+      return observation ? { ...snapshot, wireguardObservation: observation } : snapshot;
+    },
     isConfigured: () => Boolean(peerUrl && peerToken),
     matchesToken(candidate) {
       return bearerMatches(candidate, peerToken);

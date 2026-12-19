@@ -17,6 +17,20 @@ test("accepts configured router names and polling intervals", () => {
   );
 });
 
+test("accepts an explicit WireGuard policy", () => {
+  const policy = {
+    interface: "wg0",
+    group: "gateway",
+    peerPublicKey: "A".repeat(43) + "=",
+    virtualAddress: "192.0.2.10",
+    allowedAddresses: ["192.0.2.20"],
+    maxAgeMs: 30000,
+  };
+  expect(
+    parsePeerRuntimeSettings({ wireguardPolicy: JSON.stringify(policy) }).wireguardPolicy,
+  ).toEqual(policy);
+});
+
 test.each(["1000", "300001", "1.5", "invalid"])("rejects polling interval %s", (value) => {
   expect(() => parsePeerRuntimeSettings({ peerPollIntervalMs: value })).toThrow(
     "integer from 5000 through 300000",

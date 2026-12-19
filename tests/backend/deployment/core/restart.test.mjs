@@ -51,3 +51,36 @@ test.each([
   ).resolves.toBe(expected);
   expect(scheduleRestart).toHaveBeenCalledTimes(expected ? 1 : 0);
 });
+
+test("leaves an uncertain handoff for the worker or operator to resolve", async () => {
+  const status = createDeploymentStatus({ runId: "123", status: "running", steps: [] });
+  await expect(
+    restartCoreAfterUpdate({
+      previousVersion: "1",
+      readVersion: async () => "2",
+      status,
+      scheduleRestart: async () => {
+        throw Object.assign(new Error("unknown"), { handoffUnknown: true });
+      },
+    }),
+  ).resolves.toBe(true);
+  expect(status.get()).toMatchObject({
+    status: "running",
+    currentStep: "Core worker handoff unknown",
+  });
+});
+
+test("preserves a terminal worker result when the launch response fails", async () => {
+  const status = createDeploymentStatus({ runId: "123", status: "running", steps: [] });
+  await restartCoreAfterUpdate({
+    previousVersion: "1",
+    readVersion: async () => "2",
+    status,
+    scheduleRestart: async ({ readStatus }) => {
+      expect(readStatus().status).toBe("running");
+      status.set({ runId: "123", status: "succeeded", steps: [] });
+      throw Object.assign(new Error("unknown"), { handoffUnknown: true });
+    },
+  });
+  expect(status.get().status).toBe("succeeded");
+});
