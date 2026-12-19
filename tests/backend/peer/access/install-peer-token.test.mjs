@@ -159,6 +159,7 @@ test("installs a descendant and rejects incomplete encrypted documents", () => {
   });
   expect(installPeerToken(defaults.options)).toBe("installed");
   expect(() => installPeerToken({ revision: "bad" })).toThrow("trusted commit");
+  expect(() => installPeerToken({ uid: 0 })).toThrow("trusted commit");
 });
 
 test("rejects callers without a root identity", () => {
