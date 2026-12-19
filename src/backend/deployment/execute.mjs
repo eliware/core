@@ -54,6 +54,7 @@ export default async function executeDeployment({
       repositoryPath,
       previousCommit: deploymentState.previousCommit,
       catalogActions: deploymentState.catalogActions,
+      steps,
       status,
       serviceUnit,
       port: dashboardPort,

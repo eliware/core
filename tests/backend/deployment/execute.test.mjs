@@ -85,7 +85,12 @@ test("hands a catalog Core restart to the worker without restarting inline", asy
   ).toBe(false);
   expect(state.dependencies.scheduleRestart).toHaveBeenCalledTimes(1);
   expect(state.dependencies.scheduleRestart).toHaveBeenCalledWith(
-    expect.objectContaining({ catalogActions: actions }),
+    expect.objectContaining({
+      catalogActions: actions,
+      status: expect.objectContaining({
+        steps: expect.arrayContaining([{ name: "reload rsyslog.service", status: "passed" }]),
+      }),
+    }),
   );
 });
 

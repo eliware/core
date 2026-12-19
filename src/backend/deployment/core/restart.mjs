@@ -10,6 +10,7 @@ export default async function restartCoreAfterUpdate({
   repositoryPath,
   previousCommit,
   catalogActions,
+  steps,
   status,
   serviceUnit,
   port,
@@ -20,6 +21,7 @@ export default async function restartCoreAfterUpdate({
   const unitRestart = catalogActions?.some((action) => isCoreRestart(action, serviceUnit));
   if (!versionChanged && !unitRestart) return false;
   const restartStatus = status.get();
+  if (steps) restartStatus.steps = structuredClone(steps);
   restartStatus.currentStep = "restart Core service";
   restartStatus.steps.push({ name: "restart Core service", status: "running" });
   status.set(restartStatus);

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Preserve completed catalog steps in the Core deployment worker's final result.
 - Use the deployment worker for catalog actions that stop the Core process.
 
 ### Changed
