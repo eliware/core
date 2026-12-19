@@ -20,7 +20,9 @@ Do not commit the age identity or plaintext token.
 
 Get the approved full commit ID through the trusted release process.
 Verify that the router checkout matches that commit.
-Run `node bin/core-install-peer-token.mjs /eliware/core <approved-commit>` from the Core checkout.
+Run `node node_modules/@eliware/core/bin/core-install-peer-token.mjs <router-repository> <approved-commit>` from the router checkout.
+Use the full router repository path and its approved commit ID.
+
 The command reads the encrypted document from the approved Git commit.
 The command writes the token to `/etc/eliware/core/peer-token.json` with mode `0600`.
 The command refuses a revision older than the installed revision.

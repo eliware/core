@@ -51,7 +51,9 @@ Copy `.env.example` to `.env`, then set values for each router.
 | `CORE_ROUTER_NAME`           | No       | `Core router` | Name shown in router pair views.                                                                                                                |
 | `CORE_PEER_URL`              | No       | None          | HTTPS URL for the peer's `/api/peer/status` route.                                                                                              |
 | `CORE_PEER_TOKEN`            | No       | None          | Shared bearer token used only by the router services.                                                                                           |
+| `CORE_PEER_TOKEN_SOURCE`     | No       | None          | Set to `sops` to read the installed private token file. Remove `CORE_PEER_TOKEN` when you use this option.                                      |
 | `CORE_PEER_POLL_INTERVAL_MS` | No       | `45000`       | Peer polling interval from `5000` through `300000` milliseconds.                                                                                |
+| `CORE_WIREGUARD_POLICY`      | No       | None          | JSON policy for authenticated endpoint recovery. See [WireGuard endpoint recovery](wireguard-recovery.md).                                      |
 | `SNOWFLAKE_WORKER_ID`        | Yes      | None          | Worker identity value from `0` through `31`.                                                                                                    |
 | `SNOWFLAKE_PROCESS_ID`       | Yes      | None          | Process identity value from `0` through `31`.                                                                                                   |
 
@@ -65,6 +67,9 @@ Set each router's peer URL to the other router's HTTPS `/api/peer/status` route.
 Use that exact route without a query string.
 The server requires a valid TLS certificate and rejects redirects.
 The peer route returns HTTP 401 without the bearer token.
+
+If you use the SOPS token source, set `CORE_PEER_URL` and `CORE_PEER_TOKEN_SOURCE`.
+See [Core peer access](peer-access.md) for installation and token replacement.
 
 The server keeps the peer token out of browser responses.
 Set `CORE_ROUTER_NAME` to distinguish router names in the dashboard.
@@ -133,10 +138,13 @@ If no catalog exists, it runs `npm run reload` after the validation steps pass.
 
 It stops the sequence at the first failed command.
 If a command fails before reload, the application resets the repository to the previous commit without reloading router processes.
+If the deployment attempted `npm ci`, recovery also restores the previous dependencies.
 If the new reload fails, the application resets the repository and attempts to reload the previous configuration.
 If Git cannot restore the previous commit, the application records that failure and does not reload the current configuration.
 
-When `npm ci` changes the installed `@eliware/core` version, Core schedules a systemd worker to stop and start `core.service` after configuration reload succeeds.
+When `npm ci` changes the installed `@eliware/core` version, Core schedules a systemd worker to replace the `core.service` process.
+The worker also handles catalog actions that replace the Core process.
+Core rejects new deployments while that worker remains active.
 The worker checks `/ready` on the dashboard port and records the result in the Git metadata directory.
 
 If Core fails its health check, the worker restores the previous commit and dependencies.

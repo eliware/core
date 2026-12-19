@@ -1,25 +1,20 @@
 # Release Notes
 
-## 20.1.1 — 2026-12-19
+## 20.1.1 — 2026-12-18
 
 ### Added
 
-- Install the peer token from an age-encrypted SOPS document.
-
-- Cache authenticated WireGuard endpoints for use after a verified promotion.
-- Add a promotion command and an isolated WireGuard recovery fixture.
+- Add a private SOPS token installation option for authenticated router peers.
+- Cache validated WireGuard endpoints on standby routers and provide a promotion command.
+- Document peer token installation, endpoint recovery, and rollback.
 
 ### Fixed
 
-- Interpret WireGuard handshake timestamps as Unix timestamps.
-
-- Restore dependencies after a rejected Core worker launch.
-- Report deferred Core restarts without a false catalog message.
-
-- Reject new deployments while the detached Core worker is active.
-
-- Preserve completed catalog steps in the Core deployment worker's final result.
-- Use the deployment worker for catalog actions that stop the Core process.
+- Interpret WireGuard handshake times as Unix timestamps.
+- Restore previous dependencies when deployment recovery follows an attempted dependency installation.
+- Use the deployment worker for catalog requests to replace the Core process.
+- Preserve completed deployment steps and reject overlapping deployments during worker handoff.
+- Report deferred Core restarts without incorrectly reporting that no catalog components changed.
 
 ### Changed
 

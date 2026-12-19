@@ -13,6 +13,9 @@ Use a unique worker and process pair for each active Core instance.
 Set `CORE_ROUTER_NAME` to a short name for this router.
 Set `CORE_PEER_URL` to the other router's HTTPS `/api/peer/status` route.
 Set the same random `CORE_PEER_TOKEN` on both routers.
+
+For a token stored in an encrypted Git document, follow [Core peer access](../peer-access.md).
+Set `CORE_PEER_TOKEN_SOURCE=sops` and remove `CORE_PEER_TOKEN` when you use that option.
 Optionally set `CORE_PEER_POLL_INTERVAL_MS` from `5000` through `300000`.
 Keep both peer settings unset when this router has no peer.
 
