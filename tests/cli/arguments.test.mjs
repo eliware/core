@@ -14,7 +14,9 @@ test.each([
 
 test.each([
   [["status", "dns"], { type: "status", componentId: "dns", repositoryPath: undefined }],
+  [["status", "--unknown"], { type: "invalid", command: "status" }],
   [["compare"], { type: "unknown", argument: "compare" }],
+  [["compare", ""], { type: "unknown", argument: "compare" }],
   [["preflight", "extra"], { type: "unknown", argument: "preflight" }],
   [["--unknown"], { type: "unknown", argument: "--unknown" }],
   [["--version", "extra"], { type: "unknown", argument: "--version" }],

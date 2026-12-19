@@ -2,7 +2,7 @@ import formatDeploymentDuration from "./notification/duration.mjs";
 import normalizeDeploymentPayload from "./notification/payload.mjs";
 import createDeploymentStatusPresentation from "./notification/status-presentation.mjs";
 import createDeploymentFields from "./notification/fields.mjs";
-import escapeMarkdown from "./notification/escape.mjs";
+import formatDeploymentMessage from "./notification/message.mjs";
 
 export default function createDeploymentDiscordNotification({
   status,
@@ -33,14 +33,9 @@ export default function createDeploymentDiscordNotification({
     elapsed,
   });
 
-  const description = [
-    `Branch: **${escapeMarkdown(targetBranch)}**`,
-    `Commits: **${commits.length}**`,
-  ].join("\n");
-
   return {
     title: presentation.title,
-    message: description,
+    message: formatDeploymentMessage(targetBranch, commits.length),
     color: presentation.color,
     fields,
     url: compareUrl ?? repository?.url,
