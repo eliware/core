@@ -32,7 +32,7 @@ try {
       JSON.stringify({ name: "fixture-core", version }),
     );
     const packed = await npm(["pack", "--pack-destination", root, "--json"], fixture);
-    archives.push(join(root, JSON.parse(packed.stdout)[0].filename));
+    archives.push(join(root, Object.values(JSON.parse(packed.stdout))[0].filename));
   }
   await git(["init", "-b", "main"]);
   await git(["config", "user.email", "fixture@example.com"]);

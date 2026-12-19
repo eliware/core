@@ -19,6 +19,7 @@ work=$(mktemp -d)
 cleanup() {
   ip netns del router-a 2>/dev/null || true
   ip netns del router-b 2>/dev/null || true
+  ip netns del nat 2>/dev/null || true
   ip netns del remote 2>/dev/null || true
   rm -rf -- "$work"
 }
@@ -31,7 +32,7 @@ remote_public=$(wg pubkey < "$work/remote.key")
 ip link set lo up
 ip link add bridge0 type bridge
 ip link set bridge0 up
-for node in router-a router-b remote; do
+for node in router-a router-b nat; do
   ip netns add "$node"
   ip -n "$node" link set lo up
   ip link add "v-$node" type veth peer name eth0 netns "$node"
@@ -39,9 +40,20 @@ for node in router-a router-b remote; do
   ip link set "v-$node" up
   ip -n "$node" link set eth0 up
 done
+ip netns add remote
+ip -n remote link set lo up
+ip -n nat link add eth1 type veth peer name eth0 netns remote
+ip -n nat link set eth1 up
+ip -n remote link set eth0 up
 ip -n router-a address add 192.0.2.11/24 dev eth0
 ip -n router-b address add 192.0.2.12/24 dev eth0
-ip -n remote address add 192.0.2.20/24 dev eth0
+ip -n nat address add 192.0.2.20/24 dev eth0
+ip -n nat address add 10.90.0.1/24 dev eth1
+ip -n remote address add 10.90.0.2/24 dev eth0
+ip -n remote route add default via 10.90.0.1
+ip netns exec nat sysctl -q -w net.ipv4.ip_forward=1
+ip netns exec nat iptables -t nat -A PREROUTING -i eth0 -d 192.0.2.20 -p udp --dport 51820:51821 -j DNAT --to-destination 10.90.0.2
+ip netns exec nat iptables -t nat -A POSTROUTING -s 10.90.0.0/24 -o eth0 -j SNAT --to-source 192.0.2.20
 ip -n remote link add wg0 type wireguard
 ip netns exec remote wg set wg0 private-key "$work/remote.key" listen-port 51820 peer "$router_public" allowed-ips 10.200.0.1/32
 ip -n remote address add 10.200.0.2/32 dev wg0
@@ -50,6 +62,7 @@ ip -n remote route add 10.200.0.1/32 dev wg0
 
 promote() {
   local node=$1 port=$2 mode=$3
+  promotion_started=$(date +%s%N)
   ip -n "$node" address add 192.0.2.10/32 dev eth0
   ip -n "$node" route replace 192.0.2.20/32 dev eth0 src 192.0.2.10
   ip -n "$node" link add wg0 type wireguard
@@ -67,9 +80,17 @@ demote() {
 }
 verify() {
   local node=$1
+  local handshake endpoint elapsed
+  for attempt in {1..150}; do
+    handshake=$(ip netns exec "$node" wg show wg0 latest-handshakes | awk '{print $2}')
+    if [[ $handshake =~ ^[1-9][0-9]*$ ]]; then break; fi
+    sleep 0.1
+  done
+  [[ $handshake =~ ^[1-9][0-9]*$ ]]
+  elapsed=$(( ($(date +%s%N) - promotion_started) / 1000000 ))
+  echo "$node handshake observed after ${elapsed}ms."
   ip netns exec "$node" ping -n -I wg0 -c 3 -W 2 10.200.0.2 > /dev/null
   ip netns exec remote ping -n -I wg0 -c 2 -W 2 10.200.0.1 > /dev/null
-  local handshake endpoint
   handshake=$(ip netns exec "$node" wg show wg0 latest-handshakes | awk '{print $2}')
   endpoint=$(ip netns exec remote wg show wg0 endpoints | awk '{print $2}')
   [[ $handshake =~ ^[1-9][0-9]*$ && $endpoint == 192.0.2.10:51820 ]]
@@ -87,6 +108,14 @@ promote router-a 51820 endpoint
 verify router-a
 echo "Failback verified."
 demote router-a
+
+# Measure passive recovery with only the remote peer configured to initiate.
+ip netns exec remote wg set wg0 peer "$router_public" remove
+ip netns exec remote wg set wg0 peer "$router_public" allowed-ips 10.200.0.1/32 endpoint 192.0.2.10:51820 persistent-keepalive 5
+promote router-b 51820 none
+verify router-b
+echo "Passive recovery verified."
+demote router-b
 
 # Recreate the interface with no endpoint, then with a stale port.
 ip netns exec remote wg set wg0 peer "$router_public" remove
