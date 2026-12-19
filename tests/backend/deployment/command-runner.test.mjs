@@ -9,7 +9,10 @@ const execFile = jest.fn((command, args, options, callback) => {
         : "";
   callback(null, { stdout }, { stderr: "" });
 });
-jest.unstable_mockModule("node:child_process", () => ({ execFile }));
+jest.unstable_mockModule("node:child_process", () => ({
+  execFile,
+  spawnSync: jest.fn(() => ({ status: 3 })),
+}));
 const { default: runDeploymentCommand } =
   await import("../../../src/backend/deployment/command-runner.mjs");
 const { default: createDeploymentManager } = await import("../../../src/backend/deployment.mjs");

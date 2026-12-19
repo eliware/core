@@ -1,7 +1,10 @@
 import { expect, jest, test } from "@jest/globals";
 
 const execFile = jest.fn((command, args, options, callback) => callback(null, { stdout: "{}" }));
-jest.unstable_mockModule("node:child_process", () => ({ execFile }));
+jest.unstable_mockModule("node:child_process", () => ({
+  execFile,
+  spawnSync: jest.fn(() => ({ status: 3 })),
+}));
 const { default: getRouterCommandRunner } =
   await import("../../../../../src/backend/metrics/collect/router/command-runner.mjs");
 

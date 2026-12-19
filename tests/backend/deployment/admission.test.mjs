@@ -82,6 +82,23 @@ test("rejects concurrent work while an admitted operation runs", async () => {
   await Promise.resolve();
 });
 
+test("rejects a new deployment while the detached worker is active", () => {
+  const state = setup({ restartIsActive: () => true });
+  expect(state.admit("push", state.execute)).toEqual({ accepted: false, status: "busy" });
+  expect(state.execute).not.toHaveBeenCalled();
+  expect(state.acquireLock.mock.results[0].value).toHaveBeenCalledTimes(1);
+});
+
+test("fails closed when the worker state cannot be checked", () => {
+  const state = setup({
+    restartIsActive: () => {
+      throw new Error("systemd unavailable");
+    },
+  });
+  expect(state.admit("push", state.execute)).toEqual({ accepted: false, status: "unavailable" });
+  expect(state.execute).not.toHaveBeenCalled();
+});
+
 test("reports asynchronous setup failures", async () => {
   const state = setup();
   state.execute.mockRejectedValueOnce(new Error("setup failed"));

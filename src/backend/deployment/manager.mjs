@@ -4,6 +4,7 @@ import reportSetupFailure from "./setup-failure.mjs";
 import createDeploymentAdmission from "./admission.mjs";
 import createPersistedStatus from "./persisted-status.mjs";
 import executeDeployment from "./execute.mjs";
+import isRestartActive from "./admission/restart-active.mjs";
 
 export default function assembleDeploymentManager({
   repositoryPath,
@@ -32,6 +33,7 @@ export default function assembleDeploymentManager({
     repositoryPath,
     generateRunId,
     acquireLock,
+    restartIsActive: () => isRestartActive(status.get()),
     reportSetupFailure: (error, event, runId, githubPayload) =>
       reportSetupFailure({ error, event, runId, githubPayload, branch, status, notify, now }),
   });

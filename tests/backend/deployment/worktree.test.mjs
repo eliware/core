@@ -1,7 +1,10 @@
 import { expect, jest, test } from "@jest/globals";
 import verifyDeploymentWorktree from "../../../src/backend/deployment/worktree.mjs";
 
-jest.unstable_mockModule("node:child_process", () => ({ execFile: jest.fn() }));
+jest.unstable_mockModule("node:child_process", () => ({
+  execFile: jest.fn(),
+  spawnSync: jest.fn(() => ({ status: 3 })),
+}));
 const createDeploymentManager = (await import("../../../src/backend/deployment.mjs")).default;
 const commit = "a".repeat(40);
 

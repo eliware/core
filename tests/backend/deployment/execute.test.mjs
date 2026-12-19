@@ -56,6 +56,17 @@ test("delegates changed Core versions to the restart scheduler", async () => {
   expect(state.current.status).toBe("running");
 });
 
+test("records a worker launch failure and preserves the original error", async () => {
+  const state = setup({
+    readVersion: jest.fn().mockResolvedValueOnce("20.1.1").mockResolvedValueOnce("20.1.2"),
+    scheduleRestart: jest.fn().mockRejectedValue(new Error("worker launch failed")),
+  });
+  await executeDeployment(state.dependencies);
+  expect(state.current).toMatchObject({ status: "failed", error: "worker launch failed" });
+  expect(state.dependencies.recover).toHaveBeenCalledTimes(1);
+  expect(state.dependencies.notify).toHaveBeenCalledTimes(1);
+});
+
 test("hands a catalog Core restart to the worker without restarting inline", async () => {
   const actions = [
     { operation: "reload", unit: "rsyslog.service" },

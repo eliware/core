@@ -31,3 +31,23 @@ test("schedules restart when npm ci changes the installed Core version", async (
     }),
   );
 });
+
+test.each([
+  ["20.1.1", [{ operation: "restart", unit: "core.service" }], true],
+  ["20.1.2", [{ operation: "restart", unit: "core.service" }], true],
+  ["20.1.1", [{ operation: "reload", unit: "named.service" }], false],
+])("schedules at most once for version %s and catalog %s", async (version, actions, expected) => {
+  const status = createDeploymentStatus({ runId: "123", status: "running", steps: [] });
+  const scheduleRestart = jest.fn().mockResolvedValue(undefined);
+  await expect(
+    restartCoreAfterUpdate({
+      previousVersion: "20.1.1",
+      readVersion: jest.fn().mockResolvedValue(version),
+      catalogActions: actions,
+      serviceUnit: "core.service",
+      status,
+      scheduleRestart,
+    }),
+  ).resolves.toBe(expected);
+  expect(scheduleRestart).toHaveBeenCalledTimes(expected ? 1 : 0);
+});

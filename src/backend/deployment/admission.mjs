@@ -5,6 +5,7 @@ export default function createDeploymentAdmission({
   generateRunId,
   acquireLock,
   reportSetupFailure,
+  restartIsActive = () => false,
 }) {
   const lockLifecycle = createAdmissionLockLifecycle();
   return function admit(event, execute, githubPayload) {
@@ -27,6 +28,17 @@ export default function createDeploymentAdmission({
       };
     }
     const release = lockLifecycle.start(releaseLock);
+    try {
+      if (restartIsActive()) {
+        release();
+        return { accepted: false, status: "busy" };
+      }
+    } catch {
+      try {
+        release();
+      } catch {}
+      return { accepted: false, status: "unavailable" };
+    }
     void execute(event, runId, release, githubPayload)
       .catch(async (error) => {
         try {

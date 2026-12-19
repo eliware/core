@@ -5,7 +5,10 @@ const execFile = jest.fn((command, args, callback) => {
   if (failure) callback(failure);
   else callback(null, `${command} ${args.join(" ")}`, "");
 });
-jest.unstable_mockModule("node:child_process", () => ({ execFile }));
+jest.unstable_mockModule("node:child_process", () => ({
+  execFile,
+  spawnSync: jest.fn(() => ({ status: 3 })),
+}));
 const runSystemCommand = (await import("../../src/cli/system-command.mjs")).default;
 
 test("runs a command and returns its output", async () => {
