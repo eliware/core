@@ -4,6 +4,7 @@ import createDeploymentOperations from "./operations.mjs";
 import prepareDeployment from "./prepare-deployment.mjs";
 import restartCoreAfterUpdate from "./core/restart.mjs";
 import createSafeReleaseDeploymentLock from "./lock/safe-release.mjs";
+import isCoreRestart from "./core/is-restart.mjs";
 
 export default async function executeDeployment({
   event,
@@ -37,6 +38,7 @@ export default async function executeDeployment({
       run,
       readVersion,
       loadCatalog,
+      serviceUnit,
       runStep: operations.step,
       verifyCleanWorktree: operations.verifyCleanWorktree,
       steps,
@@ -89,7 +91,9 @@ export default async function executeDeployment({
       startedAt,
       previousCommit: deploymentState.previousCommit,
       reloadStarted: deploymentState.reloadStarted,
-      catalogActions: deploymentState.catalogActions,
+      catalogActions: deploymentState.catalogActions?.filter(
+        (action) => !isCoreRestart(action, serviceUnit),
+      ),
       steps,
       status,
       releaseLock: releaseLockSafely,

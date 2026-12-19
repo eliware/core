@@ -1,4 +1,5 @@
 import hasCoreVersionChanged from "./version-change.mjs";
+import isCoreRestart from "./is-restart.mjs";
 
 export default async function restartCoreAfterUpdate({
   previousVersion,
@@ -15,7 +16,9 @@ export default async function restartCoreAfterUpdate({
   branch,
   githubPayload,
 }) {
-  if (!(await hasCoreVersionChanged(previousVersion, readVersion, repositoryPath))) return false;
+  const versionChanged = await hasCoreVersionChanged(previousVersion, readVersion, repositoryPath);
+  const unitRestart = catalogActions?.some((action) => isCoreRestart(action, serviceUnit));
+  if (!versionChanged && !unitRestart) return false;
   const restartStatus = status.get();
   restartStatus.currentStep = "restart Core service";
   restartStatus.steps.push({ name: "restart Core service", status: "running" });

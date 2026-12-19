@@ -1,5 +1,6 @@
 import replayConfiguration from "../recovery/replay/configuration.mjs";
 import rollback from "./rollback.mjs";
+import isCoreRestart from "../core/is-restart.mjs";
 
 export default async function restore(payload, steps, { run, checkReady }) {
   try {
@@ -8,7 +9,9 @@ export default async function restore(payload, steps, { run, checkReady }) {
       run,
       repositoryPath: payload.repositoryPath,
       steps,
-      catalogActions: Array.isArray(payload.catalogActions) ? payload.catalogActions : undefined,
+      catalogActions: Array.isArray(payload.catalogActions)
+        ? payload.catalogActions.filter((action) => !isCoreRestart(action, payload.serviceUnit))
+        : undefined,
     });
     await run("systemctl", ["restart", payload.serviceUnit]);
     steps.push({ name: "restart Core with previous version", status: "passed" });

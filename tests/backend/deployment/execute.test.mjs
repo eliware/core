@@ -56,6 +56,39 @@ test("delegates changed Core versions to the restart scheduler", async () => {
   expect(state.current.status).toBe("running");
 });
 
+test("hands a catalog Core restart to the worker without restarting inline", async () => {
+  const actions = [
+    { operation: "reload", unit: "rsyslog.service" },
+    { operation: "restart", unit: "core.service" },
+  ];
+  const run = jest.fn(async (command, args) => {
+    if (command === "git" && args[0] === "branch") return { stdout: "main\n" };
+    if (command === "git" && args[0] === "rev-parse") return { stdout: commit };
+    if (command === "git" && args[0] === "diff")
+      return { stdout: "M\0etc/rsyslog.conf\0M\0etc/core.service\0" };
+    return { stdout: "" };
+  });
+  const state = setup({
+    run,
+    readVersion: jest.fn().mockResolvedValue("20.1.1"),
+    loadCatalog: () => ({
+      components: actions.map((action, index) => ({
+        action,
+        configPaths: [index ? "etc/core.service" : "etc/rsyslog.conf"],
+      })),
+    }),
+  });
+  await executeDeployment(state.dependencies);
+  expect(run).toHaveBeenCalledWith("systemctl", ["reload", "rsyslog.service"], expect.anything());
+  expect(
+    run.mock.calls.some(([command, args]) => command === "systemctl" && args[1] === "core.service"),
+  ).toBe(false);
+  expect(state.dependencies.scheduleRestart).toHaveBeenCalledTimes(1);
+  expect(state.dependencies.scheduleRestart).toHaveBeenCalledWith(
+    expect.objectContaining({ catalogActions: actions }),
+  );
+});
+
 test("recovers after a failed reload and reports recovery errors", async () => {
   const state = setup({
     run: jest.fn(async (command, args) => {

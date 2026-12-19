@@ -62,6 +62,25 @@ test("does not run the legacy reload when a catalog has no changed actions", asy
   expect(run).toHaveBeenCalledWith("systemctl", ["restart", "core.service"]);
 });
 
+test("recovery restarts Core only once when the catalog includes Core", async () => {
+  const run = jest.fn().mockResolvedValue({ stdout: "" });
+  await restore(
+    payload({
+      catalogActions: [
+        { operation: "reload", unit: "named.service" },
+        { operation: "restart", unit: "core.service" },
+      ],
+    }),
+    [],
+    { run, checkReady: jest.fn().mockResolvedValue(undefined) },
+  );
+  expect(
+    run.mock.calls.filter(
+      ([command, args]) => command === "systemctl" && args[1] === "core.service",
+    ),
+  ).toHaveLength(1);
+});
+
 test("reports recovery failures and records the failed step", async () => {
   const steps = [];
   await expect(

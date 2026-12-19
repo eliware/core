@@ -2,6 +2,10 @@
 
 ## 20.1.1 — 2026-12-18
 
+### Fixed
+
+- Use the deployment worker for catalog actions that stop the Core process.
+
 ### Changed
 
 - Update webpack to 5.114.1.

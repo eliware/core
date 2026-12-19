@@ -7,6 +7,7 @@ export default async function prepareDeployment({
   run,
   readVersion,
   loadCatalog,
+  serviceUnit,
   runStep,
   verifyCleanWorktree,
   steps,
@@ -28,6 +29,7 @@ export default async function prepareDeployment({
     repositoryPath,
     run,
     loadCatalog,
+    serviceUnit,
     runStep,
     steps,
     onPlan: (actions) => {
