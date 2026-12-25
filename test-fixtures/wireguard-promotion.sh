@@ -139,6 +139,7 @@ echo "Stale endpoint rejected."
 if [[ -n ${CORE_SOURCE:-} ]]; then
 ip netns exec nat iptables -t nat -R POSTROUTING 1 -s 10.90.0.0/24 -o eth0 -j SNAT --to-source 192.0.2.21
 ip netns exec nat conntrack -F >/dev/null 2>&1
+ip -n router-b route replace 192.0.2.21/32 dev eth0 src 192.0.2.10
 ip netns exec router-b env CORE_SOURCE="$CORE_SOURCE" FIXTURE_PUBLIC="$remote_public" node --input-type=module - <<'NODE'
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
