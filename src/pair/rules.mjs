@@ -31,6 +31,10 @@ export default function validatePair(leftName, rightName, leftFiles, rightFiles)
       right.get("etc/conntrackd/conntrackd.conf"),
       left.get("scripts/frr-connected-prefix.sh"),
       right.get("scripts/frr-connected-prefix.sh"),
+      left.get("scripts/frr-connected-prefix.mjs"),
+      right.get("scripts/frr-connected-prefix.mjs"),
+      left.get("src/frr-connected-prefix.mjs"),
+      right.get("src/frr-connected-prefix.mjs"),
     ),
   );
   return {

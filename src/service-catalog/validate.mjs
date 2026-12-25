@@ -13,8 +13,7 @@ function hasKeys(value, keys) {
 }
 
 function validConfigPath(path) {
-  if (typeof path !== "string" || !path || path.includes("\\") || path.startsWith("/"))
-    return false;
+  if (typeof path !== "string" || !path || path.startsWith("/")) return false;
   const literal = path.endsWith("/**") ? path.slice(0, -3) : path;
   return (
     literal.length > 0 &&

@@ -116,7 +116,7 @@ start_node() {
     CORE_FIXTURE_NODE="$name" CORE_FIXTURE_BOOTSTRAP="$bootstrap" CORE_FIXTURE_ADDRESS="$address" \
     CORE_FIXTURE_PEER="https://$peer:9443/api/peer/status" CORE_FIXTURE_TOKEN="$work/$name/token.json" \
     CORE_FIXTURE_CACHE="$work/$name/cache" \
-    CORE_FIXTURE_POLICY="{\"interface\":\"wg0\",\"group\":\"gateway\",\"peerPublicKey\":\"$CORE_FIXTURE_PUBLIC\",\"virtualAddress\":\"192.0.2.10\",\"allowedAddresses\":[\"192.0.2.20\",\"192.0.2.21\"],\"maxAgeMs\":300000}" \
+    CORE_FIXTURE_POLICY="{\"interface\":\"wg0\",\"group\":\"gateway\",\"peerPublicKey\":\"$CORE_FIXTURE_PUBLIC\",\"virtualAddress\":\"192.0.2.10\",\"endpointMode\":\"dynamic\",\"maxAgeMs\":300000}" \
     unshare --mount --propagation private bash "$CORE_FIXTURE_SOURCE/test-fixtures/wireguard-vrrp-node.sh" > "$work/$name.log" 2>&1 &
   processes[$name]=$!
 }

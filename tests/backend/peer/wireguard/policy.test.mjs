@@ -27,3 +27,22 @@ test("requires an explicit valid endpoint policy", () => {
   ])
     expect(() => parseWireguardPolicy(JSON.stringify({ ...policy, ...patch }))).toThrow();
 });
+
+test("accepts dynamic endpoint policies without an address list", () => {
+  const dynamic = { ...policy, endpointMode: "dynamic" };
+  delete dynamic.allowedAddresses;
+  expect(parseWireguardPolicy(JSON.stringify(dynamic))).toEqual({
+    interface: policy.interface,
+    group: policy.group,
+    peerPublicKey: policy.peerPublicKey,
+    virtualAddress: policy.virtualAddress,
+    endpointMode: "dynamic",
+    maxAgeMs: policy.maxAgeMs,
+  });
+  expect(() =>
+    parseWireguardPolicy(JSON.stringify({ ...dynamic, allowedAddresses: policy.allowedAddresses })),
+  ).toThrow();
+  expect(() =>
+    parseWireguardPolicy(JSON.stringify({ ...policy, endpointMode: "other" })),
+  ).toThrow();
+});

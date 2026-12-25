@@ -1,6 +1,6 @@
 {
   "name": "@eliware/core",
-  "version": "20.1.1",
+  "version": "25.0.0",
   "type": "module",
   "description": "Router management application that validates configuration, monitors network services, and deploys router changes.",
   "keywords": [
@@ -51,19 +51,19 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@eliware/common": "^20.1.0",
-    "@eliware/discord-webhook": "^20.1.0",
+    "@eliware/common": "^25.0.1",
+    "@eliware/discord-webhook": "^25.0.1",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "jsonc-parser": "^3.3.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@eliware/test": "^20.1.0",
-    "lighthouse": "^13.9.0",
+    "@eliware/test": "^25.0.0",
+    "lighthouse": "^13.9.1",
     "puppeteer": "^26.3.0",
-    "webpack": "^5.114.1",
-    "webpack-cli": "^7.3.3"
+    "webpack": "^5.114.3",
+    "webpack-cli": "^7.3.4"
   },
   "jest": {
     "testEnvironment": "node",

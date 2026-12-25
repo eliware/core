@@ -4,13 +4,13 @@ import checkJavaScriptSyntax from "../../src/preflight/javascript-syntax.mjs";
 test("checks JavaScript files and counts successful syntax checks", () => {
   const run = jest.fn().mockReturnValue({ status: 0 });
   expect(
-    checkJavaScriptSyntax("C:/repo", ["scripts/app.mjs", "README.md"], {
+    checkJavaScriptSyntax("/repo", ["scripts/app.mjs", "README.md"], {
       run,
       nodePath: "node-test",
     }),
   ).toEqual({ count: 1, errors: [] });
-  expect(run).toHaveBeenCalledWith("node-test", ["--check", "C:\\repo\\scripts\\app.mjs"], {
-    cwd: "C:/repo",
+  expect(run).toHaveBeenCalledWith("node-test", ["--check", "/repo/scripts/app.mjs"], {
+    cwd: "/repo",
     encoding: "utf8",
   });
 });

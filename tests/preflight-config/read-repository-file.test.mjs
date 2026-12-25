@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import readRepositoryFile from "../../src/preflight-config/read-repository-file.mjs";
 
 test("reads a repository file after checking its real path", () => {
-  const root = resolve("C:/router");
+  const root = resolve("/router");
   const file = resolve(root, "etc/named.conf");
   const readFile = jest.fn(() => "config");
 
@@ -12,8 +12,8 @@ test("reads a repository file after checking its real path", () => {
 });
 
 test("resolves files relative to a symlinked repository root", () => {
-  const root = resolve("C:/router-link");
-  const resolvedRoot = resolve("C:/repositories/router");
+  const root = resolve("/router-link");
+  const resolvedRoot = resolve("/repositories/router");
   const file = resolve(root, "etc/named.conf");
   const readFile = jest.fn(() => "config");
   const realPath = (path) => {
@@ -31,9 +31,9 @@ test("uses the real filesystem reader by default", () => {
 });
 
 test("rejects a symlink target outside the repository", () => {
-  const root = resolve("C:/router");
+  const root = resolve("/router");
   const readFile = jest.fn();
-  const realPath = (path) => (path === root ? root : resolve("C:/private/secret"));
+  const realPath = (path) => (path === root ? root : resolve("/private/secret"));
 
   expect(() => readRepositoryFile(root, "etc/named.conf", readFile, realPath)).toThrow(
     "outside the configuration repository",
@@ -42,8 +42,8 @@ test("rejects a symlink target outside the repository", () => {
 });
 
 test("rejects a missing file below a symlink outside the repository", () => {
-  const root = resolve("C:/router");
-  const outside = resolve("C:/private");
+  const root = resolve("/router");
+  const outside = resolve("/private");
   const readFile = jest.fn();
   const realPath = (path) => {
     if (path === root) return root;
@@ -58,13 +58,13 @@ test("rejects a missing file below a symlink outside the repository", () => {
 });
 
 test("rejects lexical traversal outside the repository", () => {
-  expect(() => readRepositoryFile("C:/router", "../private/secret", jest.fn())).toThrow(
+  expect(() => readRepositoryFile("/router", "../private/secret", jest.fn())).toThrow(
     "outside the configuration repository",
   );
 });
 
 test("uses an injected reader when a file is missing from disk", () => {
-  const root = resolve("C:/virtual-router");
+  const root = resolve("/virtual-router");
   const readFile = jest.fn(() => "virtual config");
   const realPath = (path) => {
     if (path === root) return root;
@@ -76,7 +76,7 @@ test("uses an injected reader when a file is missing from disk", () => {
 });
 
 test("propagates other real path errors", () => {
-  const root = resolve("C:/router");
+  const root = resolve("/router");
   const realPath = (path) => {
     if (path === root) return root;
     throw Object.assign(new Error("access denied"), { code: "EACCES" });
@@ -92,7 +92,7 @@ test("propagates errors while resolving the repository root", () => {
     throw Object.assign(new Error("access denied"), { code: "EACCES" });
   };
 
-  expect(() => readRepositoryFile("C:/router", "etc/named.conf", jest.fn(), realPath)).toThrow(
+  expect(() => readRepositoryFile("/router", "etc/named.conf", jest.fn(), realPath)).toThrow(
     "access denied",
   );
 });

@@ -7,12 +7,10 @@ export default function prepareLockDirectory(options = {}) {
   const userId = options.userId === null ? undefined : (options.userId ?? process.getuid?.());
   const userName = options.userName ?? userInfo().username;
   const temporaryDirectory = options.tempDirectory ?? tmpdir();
-  const platform = options.platform ?? process.platform;
   const directory =
     options.directory ??
     join(temporaryDirectory, `eliware-core-locks-${userId ?? safePathSegment(userName)}`);
   ensurePrivateDirectory(directory, fileSystem, userId, {
-    platform,
     homeDirectory: options.homeDirectory ?? homedir(),
     temporaryDirectory,
     enforceHome: !options.directory,
@@ -24,7 +22,7 @@ function ensurePrivateDirectory(
   directory,
   fileSystem,
   userId,
-  { homeDirectory, temporaryDirectory, enforceHome, platform },
+  { homeDirectory, temporaryDirectory, enforceHome },
 ) {
   try {
     fileSystem.mkdirSync(directory, { mode: 0o700 });
@@ -37,7 +35,7 @@ function ensurePrivateDirectory(
   if (userId !== undefined && (info.uid !== userId || (info.mode & 0o077) !== 0))
     throw new Error("Deployment lock directory must be private to the application user.");
   if (userId === undefined) {
-    if (platform !== "win32" && (info.mode & 0o022) !== 0)
+    if ((info.mode & 0o022) !== 0)
       throw new Error("Deployment lock directory must be private to the application user.");
     const relativeTemporaryDirectory = relative(
       resolve(homeDirectory),

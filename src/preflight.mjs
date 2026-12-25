@@ -18,7 +18,6 @@ export default async function preflight(
     readFile = readFileSync,
     run = spawnSync,
     nodePath = process.execPath,
-    platform = process.platform,
     configValidator,
   } = {},
 ) {
@@ -53,7 +52,7 @@ export default async function preflight(
 
   errors.push(...checkPackageMetadata(packageJson, inventory.files, root, readFile));
 
-  const format = checkRepositoryFormatting(root, { run, platform });
+  const format = checkRepositoryFormatting(root, { run });
   if (!format.ok) errors.push("FAIL repository formatting check.");
   else lines.push("PASS repository formatting");
 

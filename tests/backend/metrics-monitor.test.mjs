@@ -203,7 +203,11 @@ test("collects built-in router views without a catalog and skips duplicate timer
     return 1;
   });
   const clearIntervalFn = jest.fn();
-  const monitor = createMetricsMonitor({ setIntervalFn, clearIntervalFn });
+  const monitor = createMetricsMonitor({
+    setIntervalFn,
+    clearIntervalFn,
+    collect: jest.fn().mockResolvedValue({ totals: {} }),
+  });
   expect(monitor.getStatus().components.map(({ type }) => type)).toEqual([
     "interfaces",
     "routes",
@@ -226,8 +230,8 @@ test("collects built-in router views without a catalog and skips duplicate timer
   expect(monitor.getStatus().components).toHaveLength(8);
 });
 
-test("uses default monitor settings", async () => {
+test("uses default monitor settings without running host collectors", () => {
   const monitor = createMetricsMonitor();
-  await expect(monitor.check()).resolves.toMatchObject({ checkedAt: expect.any(String) });
   expect(monitor.getStatus().components).toHaveLength(8);
+  expect(monitor.getStatus().checkedAt).toBeNull();
 });

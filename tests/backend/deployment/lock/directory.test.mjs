@@ -11,7 +11,7 @@ jest.unstable_mockModule("node:os", () => ({
 const { default: prepareLockDirectory } =
   await import("../../../../src/backend/deployment/lock/directory.mjs");
 
-test("uses default options and platform paths", () => {
+test("uses default options and paths", () => {
   const userScope = process.getuid?.() ?? "router-user";
   expect(prepareLockDirectory().replaceAll("\\", "/")).toBe(
     `/home/runner/router/temp/eliware-core-locks-${userScope}`,
@@ -32,7 +32,7 @@ test("creates a private per-user directory when no directory is supplied", () =>
   expect(fileSystem.directories.has(directory)).toBe(true);
 });
 
-test("uses a sanitized user name when the platform has no user ID", () => {
+test("uses a sanitized user name when user IDs are unavailable", () => {
   const directory = prepareLockDirectory({
     fileSystem: createFileSystem(),
     userId: null,
@@ -61,7 +61,6 @@ test("rejects private directories outside the home directory without a user ID",
       directory: undefined,
       userId: null,
       userName: "router",
-      platform: "linux",
       homeDirectory: "/home/runner/router",
       tempDirectory: "/shared/temp",
     }),
@@ -81,7 +80,6 @@ test("rejects a writable default lock directory when user IDs are unavailable", 
       fileSystem,
       userId: null,
       userName: "router",
-      platform: "linux",
       homeDirectory: "/home/runner/router",
       tempDirectory: "/home/runner/router/temp",
     }),
@@ -163,6 +161,6 @@ test("rejects writable explicit directories when user IDs are unavailable", () =
   }));
 
   expect(() =>
-    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: null, platform: "linux" }),
+    prepareLockDirectory({ directory: "/tmp/shared", fileSystem, userId: null }),
   ).toThrow("private to the application user");
 });

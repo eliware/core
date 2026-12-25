@@ -1,5 +1,25 @@
 # Release Notes
 
+## 25.0.0 — 2026-12-25
+
+### Added
+
+- Support dynamic WireGuard endpoint recovery without a fixed public address allowlist.
+- Validate Node.js FRR connected-prefix helpers alongside existing Bash helpers.
+
+### Changed
+
+- Use notification-only Knit push and version-tag workflows without SSH deployments.
+- Remove Windows-only preflight, path, lock-directory, command-runner, and test support because Core supports Enterprise Linux.
+- Keep monitor timer tests offline so aggregate checks do not invoke host collectors.
+- Update Eliware packages to 25.0.x and declared dependencies to their latest compatible versions.
+- Set the package and directive versions to 25.0.0 and 25.0.
+
+### Fixed
+
+- Report missing FRR helpers, invalid router IDs, and conflicting connected-prefix addresses separately.
+- Preserve fixed WireGuard address checks while accepting current authenticated observations in dynamic mode.
+
 ## 20.1.1 — 2026-12-18
 
 ### Added

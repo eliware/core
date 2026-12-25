@@ -6,12 +6,12 @@ const { default: listRepositoryFiles } = await import("../src/repo-files.mjs");
 test("lists tracked and untracked repository files", () => {
   const run = jest.fn().mockReturnValue({ status: 0, stdout: "etc\\core.conf\0README.md\0" });
 
-  expect(listRepositoryFiles("C:/repo", { run })).toEqual({
+  expect(listRepositoryFiles("/repo", { run })).toEqual({
     files: ["README.md", "etc/core.conf"],
   });
   expect(run).toHaveBeenCalledWith(
     "git",
-    ["-C", "C:/repo", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    ["-C", "/repo", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
     expect.objectContaining({ encoding: "utf8" }),
   );
 });

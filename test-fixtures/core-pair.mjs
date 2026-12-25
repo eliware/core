@@ -53,6 +53,10 @@ export default function createPairRepo(name) {
     "etc/keepalived/keepalived.conf": keepalived,
     "etc/conntrackd/conntrackd.conf": `IPv4_address ${localIp}\nIPv4_Destination_Address ${peerIp}\n`,
     "scripts/frr-connected-prefix.sh": `address="${localIp}/24"\n`,
+    "scripts/frr-connected-prefix.mjs":
+      'import main from "../src/frr-connected-prefix.mjs";\nimport system from "../src/system.mjs";\nprocess.exitCode = main(process.argv.slice(2), system());\n',
+    "src/frr-connected-prefix.mjs":
+      'export default function prefix(args, host) {\nconst id = host.fs.readFileSync(new URL("../etc/frr/frr.conf", import.meta.url), "utf8").match(/^\\s*bgp router-id (10\\.0\\.0\\.[12])$/mu)?.[1];\nconst address = id + "/24";\nfor (const action of ["del", "add"]) host.run("ip", ["address", action, address, "dev", "enX0"]);\n}\n',
     "etc/named.conf": `include "/eliware/${name}/etc/named.rfc1912.zones";\n`,
     "etc/named.rfc1912.zones": 'zone "example.test" { type master; };\n',
   };

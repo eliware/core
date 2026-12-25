@@ -37,7 +37,8 @@ test.each([
   [{ version: 1, components: [component, component] }, "id must be unique"],
   [{ version: 1, components: [{ ...component, name: " " }] }, "name must be"],
   [{ version: 1, components: [{ ...component, configPaths: ["../secret"] }] }, "configPaths"],
-  [{ version: 1, components: [{ ...component, configPaths: ["C:\\router"] }] }, "configPaths"],
+  [{ version: 1, components: [{ ...component, configPaths: ["../router"] }] }, "configPaths"],
+  [{ version: 1, components: [{ ...component, configPaths: ["/router"] }] }, "configPaths"],
   [{ version: 1, components: [{ ...component, configPaths: ["etc/*/named"] }] }, "configPaths"],
   [{ version: 1, components: [{ ...component, health: { type: "command" } }] }, "health must"],
   [

@@ -7,12 +7,13 @@ const { default: checkShellSyntax } = await import("../../src/preflight/shell-sy
 test("checks shell files and counts successful Bash syntax checks", () => {
   const run = jest.fn().mockReturnValue({ status: 0 });
   const readFile = jest.fn().mockReturnValue("#!/usr/bin/env bash\ntrue\n");
-  expect(checkShellSyntax("C:/repo", ["scripts/check.sh", "README.md"], { run, readFile })).toEqual(
-    { count: 1, errors: [] },
-  );
-  expect(readFile).toHaveBeenCalledWith("C:\\repo\\scripts\\check.sh", "utf8");
+  expect(checkShellSyntax("/repo", ["scripts/check.sh", "README.md"], { run, readFile })).toEqual({
+    count: 1,
+    errors: [],
+  });
+  expect(readFile).toHaveBeenCalledWith("/repo/scripts/check.sh", "utf8");
   expect(run).toHaveBeenCalledWith("bash", ["-n"], {
-    cwd: "C:/repo",
+    cwd: "/repo",
     encoding: "utf8",
     input: "#!/usr/bin/env bash\ntrue\n",
   });

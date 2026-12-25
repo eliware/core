@@ -4,7 +4,7 @@ import createPairRepo from "../test-fixtures/core-pair.mjs";
 import compareRepositories from "../src/compare.mjs";
 
 function setup() {
-  const root = resolve("C:/router/core1");
+  const root = resolve("/router/core1");
   const partnerRoot = resolve(root, "../core2");
   const repositories = new Map([
     [root, createPairRepo("core1")],
@@ -30,7 +30,7 @@ test("compares the whole pair and reports expected HA differences", () => {
   const result = compareRepositories(state.root, "../core2", state);
 
   expect(result.ok).toBe(true);
-  expect(result.lines).toContain("PASS matching configuration inventory (7 files)");
+  expect(result.lines).toContain("PASS matching configuration inventory (8 files)");
   expect(result.lines).toContain("PASS reciprocal FRR, Kea, Keepalived, and conntrackd settings");
   expect(result.lines).toContain("PASS expected HA differences (6 files)");
 });

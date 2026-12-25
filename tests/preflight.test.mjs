@@ -11,7 +11,7 @@ jest.unstable_mockModule("node:child_process", () => ({ spawnSync: defaultRun })
 const { default: preflight } = await import("../src/preflight.mjs");
 
 function setup(overrides = {}) {
-  const root = "C:/router";
+  const root = "/router";
   const packageJson = { name: "@eliware/core1", version: "15.2.0" };
   const contents = new Map([
     ["package.json", JSON.stringify(packageJson)],
@@ -67,7 +67,6 @@ function setup(overrides = {}) {
       readFile,
       run,
       nodePath: "node-test",
-      platform: "linux",
       configValidator,
       ...overrides,
     },
@@ -92,7 +91,7 @@ test("checks formatting, parsable files, scripts, and configuration with Node.js
     encoding: "utf8",
     maxBuffer: 4 * 1024 * 1024,
   });
-  expect(state.root).toBe("C:/router");
+  expect(state.root).toBe("/router");
 });
 
 test("includes service catalog validation in the complete preflight run", async () => {
@@ -116,22 +115,6 @@ test("includes service catalog validation in the complete preflight run", async 
 
   expect(result.ok).toBe(true);
   expect(result.lines).toContain("PASS service catalog, entries: 1");
-});
-
-test("runs identical configuration checks on Windows", async () => {
-  const state = setup({ platform: "win32" });
-  state.run.mockReturnValue({ error: { code: "ENOENT" } });
-  state.run.mockImplementation((command) =>
-    command === "cmd.exe" || command === "node-test" || command === "bash"
-      ? { status: 0 }
-      : { error: { code: "ENOENT" } },
-  );
-
-  const result = await preflight(state.root, state.options);
-
-  expect(result.ok).toBe(true);
-  expect(result.lines).toContain("PASS Node.js configuration checks (5 files)");
-  expect(result.lines.some((line) => line.startsWith("SKIP"))).toBe(false);
 });
 
 test("reports parse, lock, formatting, script, and domain validation failures", async () => {
@@ -220,7 +203,7 @@ test("reports missing repository files and read failures", async () => {
   expect(badLockResult.lines).toContain("FAIL package-lock.json is not valid JSON.");
 });
 
-test("uses the default repository, file, process, and platform helpers", async () => {
+test("uses the default repository, file, and process helpers", async () => {
   const packageJson = { name: "@eliware/core1", version: "15.2.0" };
   const lock = {
     name: packageJson.name,
@@ -233,9 +216,9 @@ test("uses the default repository, file, process, and platform helpers", async (
   );
   defaultRun.mockReturnValue({ status: 0, stdout: "" });
 
-  const result = await preflight("C:/router");
+  const result = await preflight("/router");
 
-  expect(defaultCollect).toHaveBeenCalledWith("C:/router");
+  expect(defaultCollect).toHaveBeenCalledWith("/router");
   expect(defaultRun).toHaveBeenCalled();
   expect(result.ok).toBe(false);
   defaultCollect.mockReset();

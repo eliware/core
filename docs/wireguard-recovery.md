@@ -34,6 +34,28 @@ The address list limits which learned destinations Core accepts.
 The maximum age applies to the observation and its authenticated handshake.
 Core rejects older observations and conflicting roles.
 
+Set `endpointMode` to `dynamic` to learn a changing public address and port.
+Omit `allowedAddresses` in dynamic mode.
+Keep `allowedAddresses` for a fixed policy.
+Existing policies without `endpointMode` keep fixed address checks.
+
+Core requires a current authenticated observation from the configured peer and failover group.
+Core checks the address, port, role, observation order, handshake age, and virtual address ownership.
+Core keeps native WireGuard roaming available when the cached observation is missing or stale.
+
+Use this policy shape for dynamic endpoint updates.
+
+```json
+{
+  "interface": "wg0",
+  "group": "gateway",
+  "peerPublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "virtualAddress": "192.0.2.10",
+  "endpointMode": "dynamic",
+  "maxAgeMs": 300000
+}
+```
+
 ## Install the promotion command
 
 Create `/var/lib/eliware-core/wireguard` with mode `0700`.

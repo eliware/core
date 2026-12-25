@@ -2,7 +2,7 @@ import { expect, test } from "@jest/globals";
 import validateConfigFiles from "../src/preflight-config.mjs";
 
 function setup() {
-  const root = "C:/router";
+  const root = "/router";
   const contents = new Map([
     [
       "etc/kea/kea-dhcp4.conf",

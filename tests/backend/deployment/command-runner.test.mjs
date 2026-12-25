@@ -17,14 +17,14 @@ const { default: runDeploymentCommand } =
   await import("../../../src/backend/deployment/command-runner.mjs");
 const { default: createDeploymentManager } = await import("../../../src/backend/deployment.mjs");
 
-test("hides the command window and returns the command output", async () => {
+test("returns command output", async () => {
   await expect(runDeploymentCommand("git", ["status"], { cwd: "/router" })).resolves.toMatchObject({
     stdout: "",
   });
   expect(execFile).toHaveBeenCalledWith(
     "git",
     ["status"],
-    { cwd: "/router", windowsHide: true },
+    { cwd: "/router" },
     expect.any(Function),
   );
 });
@@ -48,7 +48,7 @@ test("uses the default command runner and clock in the deployment manager", asyn
     expect(execFile).toHaveBeenCalledWith(
       "git",
       ["pull"],
-      expect.objectContaining({ cwd: "/router/core1", windowsHide: true }),
+      expect.objectContaining({ cwd: "/router/core1" }),
       expect.any(Function),
     );
   } finally {

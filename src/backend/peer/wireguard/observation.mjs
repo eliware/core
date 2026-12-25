@@ -15,8 +15,8 @@ export default function validateWireGuardObservation(
     role !== "MASTER" ||
     typeof address !== "string" ||
     !isIP(address) ||
-    !Array.isArray(allowedAddresses) ||
-    !allowedAddresses.includes(address) ||
+    (Array.isArray(allowedAddresses) && !allowedAddresses.includes(address)) ||
+    (!Array.isArray(allowedAddresses) && allowedAddresses !== undefined) ||
     !Number.isInteger(port) ||
     port < 1 ||
     port > 65535
