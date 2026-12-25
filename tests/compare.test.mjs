@@ -30,7 +30,7 @@ test("compares the whole pair and reports expected HA differences", () => {
   const result = compareRepositories(state.root, "../core2", state);
 
   expect(result.ok).toBe(true);
-  expect(result.lines).toContain("PASS matching configuration inventory (8 files)");
+  expect(result.lines).toContain("PASS matching configuration inventory (9 files)");
   expect(result.lines).toContain("PASS reciprocal FRR, Kea, Keepalived, and conntrackd settings");
   expect(result.lines).toContain("PASS expected HA differences (6 files)");
 });

@@ -10,7 +10,9 @@ export default function loadRepository(root, allFiles, readFile) {
   }
   const name = packageJson.name?.split("/").at(-1);
   if (!name) return { error: "package.json has no repository name." };
-  const paths = allFiles.filter((file) => /^(etc|var|scripts)\//u.test(file));
+  const paths = allFiles.filter(
+    (file) => /^(etc|var|scripts)\//u.test(file) || file === "src/frr-connected-prefix.mjs",
+  );
   try {
     return {
       name,
