@@ -27,7 +27,10 @@ test("accepts a fresh observation and drops unrelated fields", () => {
 
 test("accepts a fresh valid address in dynamic mode", () => {
   const { allowedAddresses: _allowedAddresses, ...dynamicPolicy } = policy;
-  expect(validateWireGuardObservation(observation, dynamicPolicy)).toEqual(observation);
+  const dynamicObservation = { ...observation, address: "203.0.113.55", port: 54321 };
+  expect(validateWireGuardObservation(dynamicObservation, dynamicPolicy)).toEqual(
+    dynamicObservation,
+  );
 });
 
 test.each(

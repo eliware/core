@@ -48,11 +48,13 @@ ip -n remote link set eth0 up
 ip -n router-a address add 192.0.2.11/24 dev eth0
 ip -n router-b address add 192.0.2.12/24 dev eth0
 ip -n nat address add 192.0.2.20/24 dev eth0
+ip -n nat address add 192.0.2.21/24 dev eth0
 ip -n nat address add 10.90.0.1/24 dev eth1
 ip -n remote address add 10.90.0.2/24 dev eth0
 ip -n remote route add default via 10.90.0.1
 ip netns exec nat sysctl -q -w net.ipv4.ip_forward=1
 ip netns exec nat iptables -t nat -A PREROUTING -i eth0 -d 192.0.2.20 -p udp --dport 51820:51821 -j DNAT --to-destination 10.90.0.2
+ip netns exec nat iptables -t nat -A PREROUTING -i eth0 -d 192.0.2.21 -p udp --dport 51820:51821 -j DNAT --to-destination 10.90.0.2
 ip netns exec nat iptables -t nat -A POSTROUTING -s 10.90.0.0/24 -o eth0 -j SNAT --to-source 192.0.2.20
 ip -n remote link add wg0 type wireguard
 ip netns exec remote wg set wg0 private-key "$work/remote.key" listen-port 51820 peer "$router_public" allowed-ips 10.200.0.1/32
@@ -135,7 +137,8 @@ if ip netns exec router-b ping -n -I wg0 -c 1 -W 1 10.200.0.2 > /dev/null 2>&1; 
 fi
 echo "Stale endpoint rejected."
 if [[ -n ${CORE_SOURCE:-} ]]; then
-  ip netns exec router-b env CORE_SOURCE="$CORE_SOURCE" FIXTURE_PUBLIC="$remote_public" node --input-type=module - <<'NODE'
+ip netns exec nat iptables -t nat -R POSTROUTING 1 -s 10.90.0.0/24 -o eth0 -j SNAT --to-source 192.0.2.21
+ip netns exec router-b env CORE_SOURCE="$CORE_SOURCE" FIXTURE_PUBLIC="$remote_public" node --input-type=module - <<'NODE'
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
@@ -148,11 +151,11 @@ const { default: createCache } = await import(pathToFileURL(process.env.CORE_SOU
 const key = process.env.FIXTURE_PUBLIC;
 const timestamp = new Date().toISOString();
 const policy = { interface: "wg0", group: "gateway", peerPublicKey: key,
-  virtualAddress: "192.0.2.10", allowedAddresses: ["192.0.2.20"], maxAgeMs: 300000 };
+  virtualAddress: "192.0.2.10", endpointMode: "dynamic", maxAgeMs: 300000 };
 const cache = createCache();
 const directory = await mkdtemp(join(tmpdir(), "core-wireguard-"));
 try {
-  const observation = { address: "192.0.2.20", port: 51821, peerIdentity: key,
+  const observation = { address: "192.0.2.21", port: 51821, peerIdentity: key,
     group: "gateway", role: "MASTER", observedAt: timestamp, handshakeAt: timestamp };
   const local = { metrics: { components: [{ type: "vrrp", status: "healthy", checkedAt: timestamp,
     values: { instances: [{ name: "gateway", state: "BACKUP" }] } }] } };
