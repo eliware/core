@@ -1,6 +1,6 @@
 # Release Notes
 
-## 25.0.0 — 2026-12-25
+## 27.0.0 — 2026-12-31
 
 ### Added
 
@@ -9,16 +9,17 @@
 
 ### Changed
 
-- Use notification-only Knit push and version-tag workflows without SSH deployments.
 - Remove Windows-only preflight, path, lock-directory, command-runner, and test support because Core supports Enterprise Linux.
 - Keep monitor timer tests offline so aggregate checks do not invoke host collectors.
-- Update Eliware packages to 25.0.x and declared dependencies to their latest compatible versions.
-- Set the package and directive versions to 25.0.0 and 25.0.
+- Use notification-only Knit push and version-tag workflows without SSH deployments.
+- Update eliware packages and declared dependencies to current releases.
+- Set the package and directive versions to 27.0.0 and 27.0.
 
 ### Fixed
 
 - Report missing FRR helpers, invalid router IDs, and conflicting connected-prefix addresses separately.
 - Preserve fixed WireGuard address checks while accepting current authenticated observations in dynamic mode.
+- Preserve the VIP source and initialize NAT state in dynamic endpoint fixtures.
 
 ## 20.1.1 — 2026-12-18
 

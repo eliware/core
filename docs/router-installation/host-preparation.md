@@ -16,7 +16,7 @@ Install Certbot when HAProxy uses certificates managed by ACME.
 Run `sudo dnf install -y certbot` when an approved enabled repository provides the package.
 Use the approved package source when DNF cannot find Certbot.
 
-Install the Node.js 26 runtime from the Eliware repository:
+Install the Node.js 26 runtime from the eliware repository:
 
 ```sh
 sudo curl -fsSLo /etc/yum.repos.d/nodejs26.repo https://nodejs.eliware.org/nodejs26.repo
