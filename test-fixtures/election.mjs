@@ -7,6 +7,9 @@ import command from "../src/cli/system-command.mjs";
 
 const [id, name, root] = process.argv.slice(2);
 const s = site();
+const state = "/run/ha" + id + ".json";
+if (existsSync(state))
+  s.records.set("/etc/eliware/core/ha-state.json", runtime.readFileSync(state, "utf8"));
 const machineId = id.repeat(32);
 const source = "192.0.2." + id;
 const approval = {

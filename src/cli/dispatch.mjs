@@ -1,3 +1,4 @@
+import ha from "../ha/command.mjs";
 import election from "../election/check.mjs";
 import routing from "../routing/command.mjs";
 import transition from "../transition/command.mjs";
@@ -30,6 +31,7 @@ export default async function runCli(
     systemCommand = runSystemCommand,
   },
 ) {
+  if (args[0] === "ha") return ha(args.slice(1), { write, run: systemCommand });
   if (args[0] === "election") return election(args.slice(1), { write, run: systemCommand });
   if (args[0] === "routing") return routing(args.slice(1), { write });
   if (args[0] === "transition") return transition(args.slice(1), { write });

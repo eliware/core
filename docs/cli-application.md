@@ -37,6 +37,10 @@ Preflight validates `core-catalog.yaml` when the repository contains it.
 The catalog command lists each component and its configuration paths.
 Catalog returns code `1` when the repository does not contain a component catalog.
 
+## Router maintenance
+
+Use [Router maintenance and switchover](maintenance.md) for `core-cli ha` commands.
+
 ## Election readiness
 
 Use [VRRP readiness and failback](elections.md) for `core-cli election <group>`.

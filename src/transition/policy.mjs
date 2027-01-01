@@ -85,6 +85,10 @@ export default function policy(io, name, host = hostname().split(".")[0]) {
         peer: manifest.peer,
       };
   }
+  if (name === null) {
+    requireValid(names.size > 0);
+    return { router, peer, groups, interfaces: manifest.interfaces, services: manifest.services };
+  }
   requireValid(selected);
   return selected;
 }

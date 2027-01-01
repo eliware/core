@@ -73,6 +73,10 @@ test("qualifies before address ownership without a tunnel handshake or peer sess
   expect(s.run.mock.calls.flat().join(" ")).not.toMatch(
     /dashboard|curl|metric|handshake|conntrack/u,
   );
+  const path = "/etc/eliware/core/ha-state.json";
+  s.records.set(path, JSON.stringify({ version: 1, phase: "held", history: [] }));
+  expect(await s.call()).toBe(1);
+  s.records.delete(path);
   s.forward = "0";
   expect(await s.call()).toBe(1);
   s.forward = "1";

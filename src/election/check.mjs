@@ -1,3 +1,4 @@
+import journal from "../ha/journal.mjs";
 import stable from "./stable.mjs";
 import { uptime } from "node:os";
 import * as fs from "node:fs";
@@ -111,6 +112,7 @@ export default async function election(
     }
     const signature = JSON.stringify([group, source, stableSeconds, authorization]);
     if (!stable(runtime, tracker, stableSeconds, signature, Math.floor(clock() * 1000))) return 1;
+    if (journal(io).phase === "held") return 1;
     return 0;
   } catch {
     if (uid === 0) runtime.rmSync("/run/core-election-" + tracker + ".json", { force: true });

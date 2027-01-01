@@ -12,6 +12,9 @@ directives:
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
       - Keep Keepalived in control of elections.
+      - Provide local `core-cli ha` commands without a peer API.
+      - Verify peer readiness and all groups before a planned switchover.
+      - Preserve maintenance intent across restarts and verify forwarding before shutdown.
       - Use `core-cli election <group>` to check local readiness before promotion.
       - Require stable local prerequisites without requiring address ownership or a peer API.
       - Keep dashboard, notification and metrics checks outside elections.

@@ -116,6 +116,41 @@ wait_owner 1 192.0.2.9
 wait_owner 2 198.51.100.10
 sleep 3
 normal
+if [[ ${3:-} == maintenance ]]; then
+  ha(){ node test-fixtures/maintenance.mjs "$@"; }
+  sleep 2
+  ha status
+  ha check
+  touch /run/offline
+  ha maintenance enter && exit 1
+  rm /run/offline
+  normal
+  node test-fixtures/maintenance.mjs switchover >/run/transfer &
+  request=$!
+  for i in {1..100};do
+    if grep -q '"phase":"held"' /run/ha1.json; then break;fi
+    sleep .05
+  done
+  grep -q '"phase":"held"' /run/ha1.json
+  kill -KILL "$request"
+  wait "$request" || [[ $? == 137 ]]
+  wait_owner 2 192.0.2.9
+  wait_owner 2 198.51.100.9
+  repair 1
+  ha verify | grep '"safeToStop":true'
+  ha maintenance enter | grep '"safeToStop":true'
+  touch /run/broken
+  ha maintenance exit && exit 1
+  rm /run/broken
+  sleep 5
+  ha maintenance exit
+  wait_owner 1 192.0.2.9
+  normal
+  ha history | grep -q '"released"'
+  trap - EXIT
+  echo "Maintenance recovery passed."
+  exit 0
+fi
 initial=$(events)
 echo "Startup changes $initial"
 [[ $initial == 3 ]]

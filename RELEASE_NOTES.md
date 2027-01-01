@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add local maintenance commands with holds across restarts and verified switchover for all groups.
+
 - Check local VRRP readiness for each group before automatic or manual failback.
 
 - Check routing and return traffic before permitting tunnel advertisements.
