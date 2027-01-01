@@ -9,3 +9,12 @@ test.each([
   await expect(dispatchCliCommand(args, { version: "9.0.0", write })).resolves.toBe(0);
   expect(write).toHaveBeenCalledWith(expected);
 });
+test("does not echo invalid access arguments", async () => {
+  const write = jest.fn();
+  for (const args of [
+    ["access", "synthetic-secret"],
+    ["enroll", "synthetic-secret"],
+  ])
+    expect(await dispatchCliCommand(args, { write })).toBe(2);
+  expect(JSON.stringify(write.mock.calls)).not.toContain("synthetic-secret");
+});

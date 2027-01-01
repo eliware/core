@@ -2,7 +2,7 @@ import { expect, jest, test } from "@jest/globals";
 import { fixture } from "../../../test-fixtures/manifest.mjs";
 const host = fixture();
 jest.unstable_mockModule("node:fs", () => ({ ...host.fs, existsSync: () => false }));
-jest.unstable_mockModule("node:os", () => host.os);
+jest.unstable_mockModule("node:os", () => ({ ...jest.requireActual("node:os"), ...host.os }));
 const { default: cli } = await import("../../../src/cli.mjs");
 const { default: prepare } = await import("../../../src/backend/deployment/prepare-deployment.mjs");
 

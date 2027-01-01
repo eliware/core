@@ -1,3 +1,5 @@
+import enroll from "../access/enroll.mjs";
+import access from "../access/command.mjs";
 import parseArguments from "./arguments.mjs";
 import createCliOutput from "./output.mjs";
 import writeHelp from "../help.mjs";
@@ -23,6 +25,8 @@ export default async function runCli(
     systemCommand = runSystemCommand,
   },
 ) {
+  if (args[0] === "enroll") return enroll(args.slice(1), { cwd, write });
+  if (args[0] === "access") return access(args.slice(1), { cwd, write });
   const output = createCliOutput(write);
   const parsed = parseArguments(args);
   if (parsed.type === "help") {

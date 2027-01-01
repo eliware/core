@@ -88,6 +88,8 @@ test.each([
       buildRoot: "/app/dist",
     });
     expect(deps.values.registerStatusRoutes).toHaveBeenCalledWith(deps.server, {
+      repositoryPath: undefined,
+      webhookSecret: undefined,
       getHealthStatus: deps.healthMonitor.getStatus,
       getMetricsStatus: deps.metricsMonitor.getStatus,
       getDeploymentStatus: deps.deployment.getStatus,

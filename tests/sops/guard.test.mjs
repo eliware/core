@@ -20,3 +20,7 @@ test("checks encrypted documents and rejects identities and plaintext", () => {
   ])
     expect(() => guard(file, value)).toThrow();
 });
+test("blocks CLI tokens and local verifier files", () => {
+  expect(() => guard("notes", "cli.router-a." + "a".repeat(43))).toThrow();
+  expect(() => guard("cli-access.json", "{}")).toThrow();
+});

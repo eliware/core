@@ -1,4 +1,5 @@
 const destinations = new Map([
+  ["cli-access", "/etc/eliware/core/cli-access.json"],
   ["environment", "/etc/eliware/core/router.env"],
   ["wg-private", "/etc/wireguard/wg0.key"],
   ["wg-public", "/etc/wireguard/wg0-public.key"],

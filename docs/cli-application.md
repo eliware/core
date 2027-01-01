@@ -1,5 +1,7 @@
 # CLI guide
 
+See [CLI access](cli-access.md) for enrollment and remote permission checks.
+
 This guide explains how to validate one router repository and compare a high availability pair.
 
 ## Requirements

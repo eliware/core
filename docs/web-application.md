@@ -297,6 +297,8 @@ They do not change the runtime server configuration.
 
 ## Routes
 
+See [CLI access](cli-access.md) for `POST /api/cli/access` and the private verifier file.
+
 The server serves the app page, built browser files, public assets, and status routes.
 
 | Method | Path                               | Result                                                                                    |

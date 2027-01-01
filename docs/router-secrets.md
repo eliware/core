@@ -52,6 +52,7 @@ Core writes regular files as root with mode `0600`.
 The Kea password uses mode `0640` and the group of `/etc/kea`.
 
 - `environment` selects `/etc/eliware/core/router.env`.
+- `cli-access` selects `/etc/eliware/core/cli-access.json`.
 - `wg-private`, `wg-public` and `wg-psk` select `wg0.key`, `wg0-public.key` and `wg0.psk` under `/etc/wireguard`.
 - `kea-password` selects `/etc/kea/kea-api-password`.
 - Under `/root/.ssh`, `authorized-keys` selects `authorized_keys`.

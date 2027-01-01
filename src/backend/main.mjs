@@ -23,6 +23,8 @@ export default async function startWebApplication(dependencies) {
     deployment,
   });
   dependencies.registerStatusRoutes(server, {
+    repositoryPath: configuration.integrations.repositoryPath,
+    webhookSecret: configuration.webhook.secret,
     getHealthStatus: healthMonitor.getStatus,
     getMetricsStatus: metricsMonitor.getStatus,
     getDeploymentStatus: deployment.getStatus,

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Enroll a workstation and check CLI permissions against a trusted HTTPS address and an exact router revision.
+
 - Encrypt local files with SOPS and age. Install approved updates for Core, SSH, Kea and WireGuard from Git.
 
 - Validate versioned router manifests offline and inspect local differences before installation or signed deployment.
