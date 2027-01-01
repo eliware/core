@@ -4,6 +4,8 @@
 
 ### Added
 
+- Use `core-cli transition` for local Keepalived events and group recovery without the web application or peer API.
+
 - Check WAN DHCP ownership and manage the fixed reservation without reloading LAN DHCP.
 
 - Check the WAN default route and repair approved differences without changing healthy routes or tunnels.

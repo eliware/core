@@ -37,6 +37,10 @@ Preflight validates `core-catalog.yaml` when the repository contains it.
 The catalog command lists each component and its configuration paths.
 Catalog returns code `1` when the repository does not contain a component catalog.
 
+## Local transitions
+
+Use [Local transitions](transitions.md) for Keepalived events and recovery.
+
 ## DHCP and default routing
 
 Use [DHCP address changes](dhcp.md) for local WAN reservation checks and unit changes.
