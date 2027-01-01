@@ -12,6 +12,9 @@ directives:
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
       - Keep Keepalived in control of elections.
+      - Check BGP, BFD and forwarding with `core-cli routing check`.
+      - Limit `core-cli routing reconcile` to the exact tunnel prefix and approved neighbors.
+      - Require stable forwarding before Core permits a tunnel advertisement.
       - Check WireGuard first and preserve the cache after an incomplete commit.
       - Report replication counters separately from client session checks.
       - Use `core-cli transition` without the web application or peer API.

@@ -1,3 +1,4 @@
+import routing from "../routing/command.mjs";
 import transition from "../transition/command.mjs";
 import dhcp from "../dhcp/command.mjs";
 import route from "../wan/route.mjs";
@@ -28,6 +29,7 @@ export default async function runCli(
     systemCommand = runSystemCommand,
   },
 ) {
+  if (args[0] === "routing") return routing(args.slice(1), { write });
   if (args[0] === "transition") return transition(args.slice(1), { write });
   if (args[0] === "dhcp") return dhcp(args.slice(1), { run: systemCommand, write });
   if (args[0] === "route") return route(args.slice(1), { run: systemCommand, write });

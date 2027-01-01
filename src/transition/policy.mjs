@@ -75,7 +75,15 @@ export default function policy(io, name, host = hostname().split(".")[0]) {
       );
       edge = true;
     }
-    if (name === id) selected = { bindings, route, wan: manifest.interfaces.wan };
+    if (name === id)
+      selected = {
+        bindings,
+        route,
+        wan: manifest.interfaces.wan,
+        lan: manifest.interfaces.lan,
+        frr: manifest.services.includes("frr.service"),
+        peer: manifest.peer,
+      };
   }
   requireValid(selected);
   return selected;
