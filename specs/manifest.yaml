@@ -1,0 +1,14 @@
+version: "27.0"
+description: Router manifest and adoption requirements.
+directives:
+  - id: E-9300.4
+    dos:
+      - Share one parser and planner across local inspection, bootstrap and signed deployments.
+      - Validate version 1 offline and convert version 0 in memory.
+      - Require platform, host, peer, roles, packages, files, units and secret references.
+      - Reject unknown fields, unsafe paths, duplicate resources and conflicting ownership.
+      - Report missing, changed, unmanaged and obsolete resources in stable order.
+      - Require approval before adoption or removal.
+    donts:
+      - Do not include credentials, file contents, runtime state or network addresses in proposals.
+      - Do not change the host during inspection.

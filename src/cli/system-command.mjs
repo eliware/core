@@ -3,6 +3,6 @@ import { promisify } from "node:util";
 
 const execFile = promisify(nodeExecFile);
 
-export default function runSystemCommand(command, args) {
-  return execFile(command, args);
+export default function runSystemCommand(command, args, ...options) {
+  return execFile(command, args, ...options);
 }

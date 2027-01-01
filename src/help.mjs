@@ -1,6 +1,8 @@
 export default function writeHelp(write) {
   write("Usage: core-cli [--help|--version]");
   write("       core-cli preflight");
+  write("       core-cli manifest <validate|plan|adopt>");
+  write("       core-cli bootstrap plan");
   write("       core-cli catalog");
   write("       core-cli compare <partner repo>");
   write("       core-cli status [component] [--repo <path>]");
@@ -10,6 +12,10 @@ export default function writeHelp(write) {
   write("--version  Print the package version.");
   write("No arguments print this help.");
   write("preflight  Check this router repository.");
+  write("manifest   Validate offline, plan local changes or propose adoption in this directory.");
+  write(
+    "bootstrap plan  Print the same local plan before installation. Neither command writes files.",
+  );
   write("catalog    List configured router components.");
   write("compare    Check this repository against its HA partner.");
   write("status     Check configured systemd units.");

@@ -1,3 +1,4 @@
+import manifestCommand from "../commands/manifest.mjs";
 import formatCliError from "../error-output.mjs";
 import runCatalogCommand from "../commands/catalog.mjs";
 import runPreflightCommand from "../commands/preflight.mjs";
@@ -16,6 +17,7 @@ export default async function dispatchCliCommand(parsed, options) {
     reloadCommand,
     compareCommand,
   } = options;
+  if (parsed.type === "manifest") return manifestCommand(parsed.mode, options);
   if (parsed.type === "preflight")
     return runPreflightCommand(cwd, { preflightCommand: options.preflightCommand, output });
   if (parsed.type === "catalog")

@@ -9,16 +9,22 @@ Install Bash when the repository contains shell scripts. Preflight runs `bash -n
 
 ## Commands
 
-| Command                                       | Purpose                                 |
-| --------------------------------------------- | --------------------------------------- |
-| `core-cli`                                    | Print help.                             |
-| `core-cli --help`                             | Print help.                             |
-| `core-cli --version`                          | Print the package version.              |
-| `core-cli preflight`                          | Validate the current router repository. |
-| `core-cli catalog`                            | List configured router components.      |
-| `core-cli compare <partner repo>`             | Validate two partner repositories.      |
-| `core-cli status [component] [--repo <path>]` | Check catalog health units.             |
-| `core-cli reload [component] [--repo <path>]` | Run catalog reload actions.             |
+| Command                                       | Purpose                                   |
+| --------------------------------------------- | ----------------------------------------- |
+| `core-cli`                                    | Print help.                               |
+| `core-cli --help`                             | Print help.                               |
+| `core-cli --version`                          | Print the package version.                |
+| `core-cli preflight`                          | Validate the current router repository.   |
+| `core-cli manifest validate`                  | Validate the manifest offline.            |
+| `core-cli manifest plan`                      | Compare the local host with the manifest. |
+| `core-cli manifest adopt`                     | Propose local changes.                    |
+| `core-cli bootstrap plan`                     | Inspect the host before installation.     |
+| `core-cli catalog`                            | List configured router components.        |
+| `core-cli compare <partner repo>`             | Validate two partner repositories.        |
+| `core-cli status [component] [--repo <path>]` | Check catalog health units.               |
+| `core-cli reload [component] [--repo <path>]` | Run catalog reload actions.               |
+
+Read the [router manifest guide](router-manifest.md) for syntax, defaults, errors and recovery.
 
 Run `core-cli preflight` from the root of a router configuration repository.
 Run `core-cli compare ../partner` from each repository.

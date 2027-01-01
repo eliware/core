@@ -4,6 +4,8 @@
 
 ### Added
 
+- Validate versioned router manifests offline and inspect local differences before installation or signed deployment.
+- Propose adoption and removal without exposing file contents or changing the host.
 - Support dynamic WireGuard endpoint recovery without a fixed public address allowlist.
 - Validate Node.js FRR connected-prefix helpers alongside existing Bash helpers.
 

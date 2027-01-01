@@ -50,6 +50,7 @@ Follow the [router installation overview](docs/router-installation.md) to set up
 
 ## Usage
 
+Read the [router manifest guide](docs/router-manifest.md) for local plans and adoption.
 Run `core-cli preflight` to validate one router repository.
 Run `core-cli compare <partner-repo>` to validate a router pair.
 Read the [CLI guide](docs/cli-application.md) and [web application guide](docs/web-application.md) for details.
@@ -91,6 +92,10 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 | `core-cli --help`                             | Print help.                                  |
 | `core-cli preflight`                          | Validate one router repository.              |
 | `core-cli compare <partner-repo>`             | Validate a router pair.                      |
+| `core-cli manifest validate`                  | Validate the manifest offline.               |
+| `core-cli manifest plan`                      | Compare the local host with the manifest.    |
+| `core-cli manifest adopt`                     | Propose local changes.                       |
+| `core-cli bootstrap plan`                     | Inspect the host before installation.        |
 | `core-cli catalog`                            | List catalog components.                     |
 | `core-cli status [component] [--repo <path>]` | Check component health units.                |
 | `core-cli reload [component] [--repo <path>]` | Run component reload actions.                |

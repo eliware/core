@@ -1,3 +1,4 @@
+import router from "../../manifest/router.mjs";
 import validateDeploymentRepository from "./validate-repository.mjs";
 import reloadConfiguration from "./reload-configuration.mjs";
 
@@ -17,6 +18,15 @@ export default async function prepareDeployment({
   state.previousCommit = await validateDeploymentRepository({ run, repositoryPath, branch });
   await runStep("git pull", "git", ["pull"]);
   await verifyCleanWorktree("git pull");
+  const review = await router(repositoryPath, "deployment", run).catch(() => {
+    throw new Error("Router manifest validation or inspection failed.");
+  });
+  if (review)
+    steps.push({
+      name: "inspect router manifest",
+      status: "passed",
+      detail: review.changes.length + " differences require review.",
+    });
   state.previousCoreVersion = await readVersion(repositoryPath);
   state.dependenciesAttempted = true;
   await runStep("npm ci --include=dev", "npm", ["ci", "--include=dev"]);
