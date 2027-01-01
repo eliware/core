@@ -342,7 +342,11 @@ The public npm package includes the CLI and web application.
 Its tarball contains `bin/`, `src/`, `public/`, `docs/`, `specs/`, and the package documentation.
 The tarball does not include tests, `node_modules/`, generated `dist/` files, or the lockfile.
 It ships `public/client.bundle` and `public/service-worker.bundle` as browser assets.
-The `prepack` script rebuilds and copies these bundles before `npm pack` or `npm publish`.
+The publication workflow uses the bundles from the tagged commit.
+
+`npm test` runs `npm run build`.
+Run `node bin/copy-web-assets.mjs` before packaging.
+Commit the updated bundles with the source changes.
 
 The npm workflow validates tagged releases and publishes the package with provenance.
 Use a numeric `MAJOR.MINOR.PATCH` version and a matching `vMAJOR.MINOR.PATCH` release tag.

@@ -14,6 +14,7 @@
 - Use notification-only Knit push and version-tag workflows without SSH deployments.
 - Update eliware packages and declared dependencies to current releases.
 - Set the package and directive versions to 27.0.0 and 27.0.
+- Use the committed browser bundles for npm packages without a `prepack` script.
 
 ### Fixed
 

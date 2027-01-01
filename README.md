@@ -128,8 +128,11 @@ Read the [route guide](docs/web-application.md#routes) for assets and response d
 Keep browser source files in `src/frontend/` and served assets in `public/`.
 The build creates `dist/client.js` and `dist/service-worker.js` as local build artifacts.
 The npm package excludes `dist/` and ships browser bundles from `public/`.
-The `prepack` script rebuilds those bundles before `npm pack` or `npm publish`.
-Run `node bin/copy-web-assets.mjs` after a manual build to refresh local assets.
+Both `npm pack` and `npm publish` use the committed bundles.
+
+`npm test` runs `npm run build`.
+Run `node bin/copy-web-assets.mjs` to refresh both bundles.
+Commit both updated bundles with the source changes.
 
 ## Development server
 
