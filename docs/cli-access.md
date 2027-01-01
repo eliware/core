@@ -21,14 +21,14 @@ Expose only `POST /api/cli/access` for the permission check through the trusted 
 Omit authorization headers and request bodies from proxy logs.
 Keep peer and webhook credentials separate.
 
-## Enroll on Windows
+## Enroll on Enterprise Linux
 
 Verify the router name and address through a trusted channel outside Git.
-Use the full checkout path in PowerShell.
+Use the full checkout path in the shell.
 Run the installed CLI from a trusted location.
 
-```powershell
-Set-Location C:\Routers\router-a
+```sh
+cd /eliware/router-a
 core-cli enroll router-a https://router-a.example
 ```
 
@@ -38,8 +38,7 @@ The arguments must match the metadata exactly.
 Core creates a random token and stores the address, checkout path and token together.
 Core refuses to replace an existing file.
 
-Windows uses the Data Protection API through Windows PowerShell for the current user.
-Other systems use mode `0700` for the directory and `0600` for the file.
+Core uses mode `0700` for the directory and `0600` for the file.
 Keep `~/.eliware/router-a.json` outside Git.
 Do not supply tokens as command arguments or environment variables.
 Do not enable HTTP debug logs.
@@ -83,9 +82,9 @@ Use a separate token for each router.
 
 ## Verify access
 
-```powershell
+```sh
 core-cli access
-core-cli access maintenance --repo C:\Routers\router-a
+core-cli access maintenance --repo /eliware/router-a
 ```
 
 The default scope is `read`.

@@ -17,7 +17,6 @@ export default function target(root, { io = fs, run = execFileSync } = {}) {
       maxBuffer: 65536,
       env: {
         PATH: process.env.PATH,
-        SystemRoot: process.env.SystemRoot,
         GIT_CONFIG_NOSYSTEM: "1",
         GIT_CONFIG_GLOBAL: devNull,
       },
