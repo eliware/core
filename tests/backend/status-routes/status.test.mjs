@@ -118,3 +118,17 @@ test("keeps successful peer polls silent and limits denied requests", async () =
     stop();
   }
 });
+
+test("fails closed without an authorization provider", async () => {
+  server = Fastify({ logger: false });
+  registerStatusApiRoutes(server);
+  expect(
+    (await server.inject({ url: "/api/status", headers: { "x-core-router": "core1" } })).statusCode,
+  ).toBe(403);
+});
+test("returns an empty component list without a catalog", async () => {
+  server = Fastify({ logger: false });
+  registerStatusApiRoutes(server, { verifyStatus: () => ({ code: 200, body: { ok: true } }) });
+  const result = await server.inject({ url: "/api/status", headers: { "x-core-router": "core1" } });
+  expect(result.json().catalog).toEqual([]);
+});

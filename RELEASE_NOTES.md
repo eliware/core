@@ -15,6 +15,8 @@
 
 ### Changed
 
+- Read the dashboard with `core-cli status`. Use `--json` for scripts and `--local` for systemd checks.
+
 - Omit peer checks that pass from system logs and limit repeated warnings.
 - Match failures and recovery across services with operation IDs. Omit sensitive details from alerts.
 

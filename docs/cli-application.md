@@ -11,20 +11,20 @@ Install Bash when the repository contains shell scripts. Preflight runs `bash -n
 
 ## Commands
 
-| Command                                       | Purpose                                   |
-| --------------------------------------------- | ----------------------------------------- |
-| `core-cli`                                    | Print help.                               |
-| `core-cli --help`                             | Print help.                               |
-| `core-cli --version`                          | Print the package version.                |
-| `core-cli preflight`                          | Validate the current router repository.   |
-| `core-cli manifest validate`                  | Validate the manifest offline.            |
-| `core-cli manifest plan`                      | Compare the local host with the manifest. |
-| `core-cli manifest adopt`                     | Propose local changes.                    |
-| `core-cli bootstrap plan`                     | Inspect the host before installation.     |
-| `core-cli catalog`                            | List configured router components.        |
-| `core-cli compare <partner repo>`             | Validate two partner repositories.        |
-| `core-cli status [component] [--repo <path>]` | Check catalog health units.               |
-| `core-cli reload [component] [--repo <path>]` | Run catalog reload actions.               |
+| Command                                                          | Purpose                                   |
+| ---------------------------------------------------------------- | ----------------------------------------- |
+| `core-cli`                                                       | Print help.                               |
+| `core-cli --help`                                                | Print help.                               |
+| `core-cli --version`                                             | Print the package version.                |
+| `core-cli preflight`                                             | Validate the current router repository.   |
+| `core-cli manifest validate`                                     | Validate the manifest offline.            |
+| `core-cli manifest plan`                                         | Compare the local host with the manifest. |
+| `core-cli manifest adopt`                                        | Propose local changes.                    |
+| `core-cli bootstrap plan`                                        | Inspect the host before installation.     |
+| `core-cli catalog`                                               | List configured router components.        |
+| `core-cli compare <partner repo>`                                | Validate two partner repositories.        |
+| `core-cli status [component] [--repo <path>] [--json] [--local]` | Read the dashboard or check local units.  |
+| `core-cli reload [component] [--repo <path>]`                    | Run catalog reload actions.               |
 
 Read the [router manifest guide](router-manifest.md) for syntax, defaults, errors and recovery.
 
@@ -39,17 +39,18 @@ Catalog returns code `1` when the repository does not contain a component catalo
 
 ## Status and reload operations
 
-Run `core-cli status` from a router repository to check every catalog health unit.
-Add a component ID to check only that component.
-Use `--repo <path>` to select a router repository. Relative paths start from the current directory.
-The default repository path is the current directory.
+Use [dashboard queries](dashboard-cli.md) for live status and JSON examples.
+Use `core-cli status --local` on the router to check systemd without network access.
+Add a component ID to select one unit.
+Use `--repo <path>` to select a router repository.
+Relative paths start from the current directory.
 
-Status runs `systemctl is-active --quiet` for each distinct selected health unit.
-It prints one healthy or unhealthy result for every selected component.
-Status returns code `0` when every selected unit is active.
-Status returns code `1` when the catalog is missing or any unit is not active.
-Status returns code `2` when the command syntax is invalid or the component ID is unknown.
+Local status runs `systemctl is-active --quiet` for each distinct unit.
+It returns code `0` for active units and code `1` for missing catalogs or units that are not active.
+It returns code `2` for invalid arguments or an unknown component.
+With `--json`, local status returns `ok`, `local` and an array of text `lines`.
 
+Reload always runs locally.
 Run `core-cli reload` to run each distinct catalog action.
 Add a component ID to run only that component's action.
 Reload runs the configured `systemd` operation, which must be `reload` or `restart`.

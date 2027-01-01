@@ -285,6 +285,10 @@ Verify peer status and journal entries before you change the other router.
 
 ## Status endpoints
 
+For [dashboard queries](dashboard-cli.md), preserve the `Authorization`, `X-Core-Router` and `X-Core-Revision` headers.
+The CLI uses the read permission on `GET /api/status`.
+Keep the existing dashboard access rules at the proxy.
+
 `/health` reports process liveness and `/ready` reports listener readiness.
 `/api/status` reports monitored unit health, the latest metric snapshot, the latest deployment result, and the optional router pair snapshot.
 The endpoint sends `Cache-Control: no-store` so proxies and browsers do not keep status data.

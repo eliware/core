@@ -5,7 +5,7 @@ export default function writeHelp(write) {
   write("       core-cli bootstrap plan");
   write("       core-cli catalog");
   write("       core-cli compare <partner repo>");
-  write("       core-cli status [component] [--repo <path>]");
+  write("       core-cli status [component] [--repo <path>] [--json] [--local]");
   write("       core-cli reload [component] [--repo <path>]");
   write("Validate, inspect, and operate configured router components.");
   write("--help     Print this help.");
@@ -18,7 +18,7 @@ export default function writeHelp(write) {
   );
   write("catalog    List configured router components.");
   write("compare    Check this repository against its HA partner.");
-  write("status     Check configured systemd units.");
+  write("status     Read the dashboard. Use --local for systemd or --json for structured output.");
   write("reload     Run configured systemd reload or restart actions.");
   write("--repo     Use a router repository path. The default is the current directory.");
   write("           Relative paths start from the current directory.");

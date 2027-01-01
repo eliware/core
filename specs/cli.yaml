@@ -12,7 +12,11 @@ directives:
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
       - Provide `core-cli catalog` to list configured router components.
-      - Provide `core-cli status [component] [--repo <path>]` to check catalog health units.
+      - Provide `core-cli status [component] [--repo <path>] [--json] [--local]`.
+      - Select the trusted router from the current commit for remote status.
+      - Require read access and verify the target and revision for each dashboard query.
+      - Print one JSON document with `--json` and text by default.
+      - Use systemd only with `status --local` or a local reload.
       - Provide `core-cli reload [component] [--repo <path>]` to run catalog actions.
       - Use the current directory as the default repository path for status and reload.
       - Use relative `--repo` paths from the current directory.

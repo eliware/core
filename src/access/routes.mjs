@@ -18,20 +18,17 @@ export default function registerAccess(
     check = enforcing,
   },
 ) {
-  server.post("/api/cli/access", async (request, reply) => {
-    reply.header("Cache-Control", "no-store");
+  function verify(request, input, path) {
     let caller = "anonymous";
     let operation = "access";
     const finish = (code, result, data = {}) => {
       audit(caller, operation, host, result);
-      return reply
-        .code(code)
-        .send(code === 200 ? { ok: true, ...data } : { ok: false, error: result });
+      return { code, body: code === 200 ? { ok: true, ...data } : { ok: false, error: result } };
     };
     try {
-      const { scope, router, revision, ...extra } = request.body;
+      const { scope, router, revision, ...extra } = input;
       if (
-        request.url !== "/api/cli/access" ||
+        request.url !== path ||
         Object.keys(extra).length ||
         !validScope(scope) ||
         router !== host ||
@@ -56,5 +53,19 @@ export default function registerAccess(
     } catch {
       return finish(403, "denied");
     }
+  }
+  server.post("/api/cli/access", async (request, reply) => {
+    const result = verify(request, request.body, "/api/cli/access");
+    return reply.header("Cache-Control", "no-store").code(result.code).send(result.body);
   });
+  return (request) =>
+    verify(
+      request,
+      {
+        scope: "read",
+        router: request.headers["x-core-router"],
+        revision: request.headers["x-core-revision"],
+      },
+      "/api/status",
+    );
 }

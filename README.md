@@ -86,22 +86,22 @@ Read the [configuration guide](docs/web-application.md#configuration) for variab
 
 ## Commands
 
-| Command                                       | Purpose                                      |
-| --------------------------------------------- | -------------------------------------------- |
-| `core-cli`                                    | Print help.                                  |
-| `core-cli --help`                             | Print help.                                  |
-| `core-cli preflight`                          | Validate one router repository.              |
-| `core-cli compare <partner-repo>`             | Validate a router pair.                      |
-| `core-cli manifest validate`                  | Validate the manifest offline.               |
-| `core-cli manifest plan`                      | Compare the local host with the manifest.    |
-| `core-cli manifest adopt`                     | Propose local changes.                       |
-| `core-cli bootstrap plan`                     | Inspect the host before installation.        |
-| `core-cli catalog`                            | List catalog components.                     |
-| `core-cli status [component] [--repo <path>]` | Check component health units.                |
-| `core-cli reload [component] [--repo <path>]` | Run component reload actions.                |
-| `core-web`                                    | Start the dashboard and webhook application. |
-| `core-web --help`                             | Print web application help.                  |
-| `core-web --version`                          | Print the package version.                   |
+| Command                                                          | Purpose                                      |
+| ---------------------------------------------------------------- | -------------------------------------------- |
+| `core-cli`                                                       | Print help.                                  |
+| `core-cli --help`                                                | Print help.                                  |
+| `core-cli preflight`                                             | Validate one router repository.              |
+| `core-cli compare <partner-repo>`                                | Validate a router pair.                      |
+| `core-cli manifest validate`                                     | Validate the manifest offline.               |
+| `core-cli manifest plan`                                         | Compare the local host with the manifest.    |
+| `core-cli manifest adopt`                                        | Propose local changes.                       |
+| `core-cli bootstrap plan`                                        | Inspect the host before installation.        |
+| `core-cli catalog`                                               | List catalog components.                     |
+| `core-cli status [component] [--repo <path>] [--json] [--local]` | Read the dashboard or check local units.     |
+| `core-cli reload [component] [--repo <path>]`                    | Run component reload actions.                |
+| `core-web`                                                       | Start the dashboard and webhook application. |
+| `core-web --help`                                                | Print web application help.                  |
+| `core-web --version`                                             | Print the package version.                   |
 
 Run `core-cli --help` or `core-web --help` for command help.
 Run `core-cli --version` or `core-web --version` for the package version.

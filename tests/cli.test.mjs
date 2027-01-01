@@ -78,7 +78,7 @@ test("reports an absent catalog", async () => {
 
 test("returns the usage code for an unknown component", async () => {
   await expect(
-    runCli(["status", "dns"], {
+    runCli(["status", "--local", "dns"], {
       write: jest.fn(),
       catalogCommand: () => ({ components: [] }),
       statusCommand: jest.fn().mockResolvedValue({
@@ -92,7 +92,7 @@ test("returns the usage code for an unknown component", async () => {
 
 test("returns success for a valid status command", async () => {
   await expect(
-    runCli(["status", "dns"], {
+    runCli(["status", "--local", "dns"], {
       write: jest.fn(),
       catalogCommand: () => ({ components: [] }),
       statusCommand: jest
@@ -132,4 +132,29 @@ test("reports a malformed catalog in the catalog command", async () => {
     }),
   ).resolves.toBe(1);
   expect(write).toHaveBeenCalledWith("Catalog error: Invalid core-catalog.yaml");
+});
+test("requires explicit local status and keeps JSON errors separate", async () => {
+  const write = jest.fn();
+  const systemCommand = jest.fn();
+  const options = {
+    cwd: "/no-such-router",
+    write,
+    systemCommand,
+    catalogCommand: () => ({
+      components: [{ id: "dns", name: "DNS", health: { unit: "dns.service" } }],
+    }),
+  };
+  for (const [args, code] of [
+    [["--json"], 1],
+    [["--json", "--json"], 2],
+    [["--repo", "--json"], 2],
+    [["--local", "--json"], 0],
+  ]) {
+    write.mockClear();
+    expect(await runCli(["status", ...args], options)).toBe(code);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(write.mock.calls[0][0]).ok).toBe(code === 0);
+  }
+  expect(systemCommand).toHaveBeenCalledTimes(1);
+  expect(systemCommand.mock.calls[0][0]).toBe("systemctl");
 });

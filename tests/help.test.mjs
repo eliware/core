@@ -12,7 +12,10 @@ test("writes the command usage", () => {
   expect(write).toHaveBeenNthCalledWith(4, "       core-cli bootstrap plan");
   expect(write).toHaveBeenNthCalledWith(5, "       core-cli catalog");
   expect(write).toHaveBeenNthCalledWith(6, "       core-cli compare <partner repo>");
-  expect(write).toHaveBeenNthCalledWith(7, "       core-cli status [component] [--repo <path>]");
+  expect(write).toHaveBeenNthCalledWith(
+    7,
+    "       core-cli status [component] [--repo <path>] [--json] [--local]",
+  );
   expect(write).toHaveBeenNthCalledWith(8, "       core-cli reload [component] [--repo <path>]");
   expect(write).toHaveBeenNthCalledWith(
     9,

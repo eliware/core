@@ -90,6 +90,7 @@ test.each([
     expect(deps.values.registerStatusRoutes).toHaveBeenCalledWith(deps.server, {
       repositoryPath: undefined,
       webhookSecret: undefined,
+      catalog: undefined,
       getHealthStatus: deps.healthMonitor.getStatus,
       getMetricsStatus: deps.metricsMonitor.getStatus,
       getDeploymentStatus: deps.deployment.getStatus,

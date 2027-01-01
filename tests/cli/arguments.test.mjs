@@ -23,3 +23,12 @@ test.each([
 ])("classifies arguments %j", (args, expected) => {
   expect(parseArguments(args)).toEqual(expected);
 });
+test("keeps remote options separate from local reload", () => {
+  expect(parseArguments(["status", "haproxy", "--repo", "../core1", "--json"])).toEqual({
+    type: "status",
+    componentId: "haproxy",
+    repositoryPath: "../core1",
+    json: true,
+  });
+  expect(parseArguments(["reload", "--json"])).toEqual({ type: "invalid", command: "reload" });
+});

@@ -17,7 +17,7 @@ Use the short host name and the HTTPS address without a path or slash.
 Set `CORE_REPO_PATH` to `/eliware/router-a` on this example router.
 Use a real directory without links.
 Keep SELinux in enforcing mode.
-Expose only `POST /api/cli/access` for the permission check through the trusted HTTPS proxy.
+Allow `POST /api/cli/access` and `GET /api/status` through the trusted HTTPS proxy.
 Omit authorization headers and request bodies from proxy logs.
 Keep peer and webhook credentials separate.
 
