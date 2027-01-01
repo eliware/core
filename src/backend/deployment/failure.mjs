@@ -40,8 +40,9 @@ export default async function handleDeploymentFailure({
       recoveryError = failure;
     }
   }
-  status.set(
-    createFailureStatus({
+  status.set({
+    revision: githubPayload?.after,
+    ...createFailureStatus({
       error,
       event,
       runId,
@@ -52,7 +53,7 @@ export default async function handleDeploymentFailure({
       steps,
       now,
     }),
-  );
+  });
   releaseLock();
   await notifyDeployment({ status, notify, branch, githubPayload });
 }

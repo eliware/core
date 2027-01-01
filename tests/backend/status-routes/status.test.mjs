@@ -132,3 +132,27 @@ test("returns an empty component list without a catalog", async () => {
   const result = await server.inject({ url: "/api/status", headers: { "x-core-router": "core1" } });
   expect(result.json().catalog).toEqual([]);
 });
+
+test("shares local evidence through both read routes", async () => {
+  server = Fastify({ logger: false });
+  const availability = { drift: { state: "current" } };
+  registerStatusApiRoutes(server, {
+    report: async (data) => ({ ...data, availability }),
+    getRouterStatus: () => ({
+      routers: [{ local: true, status: { deployment: { status: "stale" } } }],
+    }),
+    getPeerSnapshot: () => ({}),
+    isPeerConfigured: () => true,
+    matchesPeerToken: () => true,
+  });
+  const result = (await server.inject("/api/status")).json();
+  expect(result.drift).toEqual(availability.drift);
+  expect(result.deployment.status).toBe("stale");
+  expect((await server.inject("/api/peer/status")).json().availability).toEqual(availability);
+});
+
+test("accepts a repository before peer setup", async () => {
+  server = Fastify({ logger: false });
+  registerStatusApiRoutes(server, { repositoryPath: "/lab" });
+  expect((await server.inject("/api/status")).statusCode).toBe(200);
+});

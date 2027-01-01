@@ -77,3 +77,16 @@ test.each([
     }),
   ).toMatchObject({ reachable: false, status: null, dataAgeMs: null });
 });
+
+test("preserves availability reports from unnamed peers", () => {
+  const availability = { maintenance: "held" };
+  const row = mapPeerStatus({
+    snapshot: {
+      health: { status: "healthy", units: [] },
+      metrics: { components: [] },
+      deployment: {},
+      availability,
+    },
+  });
+  expect(row.status.availability).toEqual(availability);
+});

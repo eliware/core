@@ -32,6 +32,7 @@ export default function mapPeerStatus({ previous, snapshot, checkedAt, successAt
     lastSuccessAt: successAt,
     dataAgeMs: 0,
     status: {
+      availability: snapshot.availability,
       health: snapshot.health,
       metrics: snapshot.metrics,
       deployment: snapshot.deployment,

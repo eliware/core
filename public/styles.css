@@ -796,6 +796,26 @@ body {
 .router-card .badge {
   margin-left: auto;
 }
+.transition-history {
+  max-height: 18rem;
+  overflow: auto;
+  padding-right: 0.5rem;
+}
+.transition-history p:nth-child(3n + 1) {
+  border-top: 1px solid #ffffff18;
+  padding-top: 0.5rem;
+  color: #e1ecff;
+}
+.router-card strong.service-detail {
+  color: #8ecbff;
+  font-size: 12px;
+}
+.router-card .service-detail {
+  color: #a9bbcf;
+  overflow-wrap: anywhere;
+  display: block;
+  margin-top: 10px;
+}
 .router-card p {
   margin: 8px 0 0;
   line-height: 1.5;
@@ -908,25 +928,31 @@ body {
   border-color: #ffffff18;
   background: #ffffff05;
 }
+.badge.state-reachable,
 .badge.state-healthy {
   border-color: #48d3a566;
   color: #70dfb9;
 }
+.badge.state-degraded,
 .badge.state-unhealthy {
   border-color: #ff777766;
   color: #ff9e9e;
 }
+.badge.state-stale,
 .badge.state-unavailable,
 .badge.state-unconfigured {
   border-color: #e1b85e66;
   color: #eac979;
 }
+.state-reachable,
 .state-healthy {
   background-color: #48d3a5;
 }
+.state-degraded,
 .state-unhealthy {
   background-color: #ff7777;
 }
+.state-stale,
 .state-unavailable,
 .state-unconfigured {
   background-color: #e0b85f;

@@ -2,27 +2,9 @@ import { createHash } from "node:crypto";
 import { uptime } from "node:os";
 import route from "../wan/route.mjs";
 import routing from "../routing/command.mjs";
-import checkPath from "../sops/path.mjs";
+import fresh from "./fresh.mjs";
 import journal from "./journal.mjs";
 
-function fresh(io, id, pid, clock) {
-  try {
-    const path = "/run/core-election-" + id + "." + pid + ".json";
-    checkPath(io, path, true);
-    const { signature, since, last } = JSON.parse(io.readFileSync(path, "utf8"));
-    const seconds = JSON.parse(signature)[2];
-    const age = clock() * 1000 - last;
-    return (
-      Number.isInteger(seconds) &&
-      seconds > 0 &&
-      age >= 0 &&
-      age <= 5000 &&
-      last - since >= seconds * 1000
-    );
-  } catch {
-    return false;
-  }
-}
 export default async function status(
   config,
   { io, run, clock = uptime, wan = route, tunnel = routing },

@@ -32,7 +32,15 @@ export default async function executeDeployment({
   const operations = createDeploymentOperations({ repositoryPath, run, steps, status });
   try {
     startedAt = now().toISOString();
-    status.set({ runId, event, status: "running", startedAt, finishedAt: null, steps });
+    status.set({
+      runId,
+      event,
+      revision: githubPayload?.after,
+      status: "running",
+      startedAt,
+      finishedAt: null,
+      steps,
+    });
     await prepareDeployment({
       revision: githubPayload?.after,
       repositoryPath,

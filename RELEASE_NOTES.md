@@ -4,6 +4,8 @@
 
 ### Added
 
+- Show router readiness, revision differences and recent transitions in the dashboard and CLI. Keep local history across restarts.
+
 - Deploy signed webhook updates independently on each router. Use `systemctl reload-or-restart` once for each affected unit.
 - Use the external Core worker for unit and dependency changes. Skip unit actions for catalog-only edits.
 

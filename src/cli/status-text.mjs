@@ -45,6 +45,8 @@ export default function statusText(result) {
       routers?.routers.map(({ status, ...peer }) => (peer.local ? peer : { ...peer, status })) ??
         null,
     );
+    const evidence = routers?.routers.find((row) => row.local)?.status?.availability;
+    if (evidence) section("High availability evidence", evidence);
     section("Deployment", deployment);
     if (drift) section("Drift", drift);
   }

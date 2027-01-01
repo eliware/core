@@ -81,6 +81,7 @@ Each external command has a five-second limit.
 
 Core records the caller, group, cause, operation, result, time and `transitionId` as JSON.
 Inspect `/run/core-transition-<group>.json` for the latest state.
+See [router availability](availability.md) for private history and recovery times.
 A reboot removes the local record and maintenance flag.
 Keep Keepalived in maintenance across a reboot if necessary.
 

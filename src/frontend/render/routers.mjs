@@ -1,3 +1,4 @@
+import renderAvailability from "./availability.mjs";
 import formatHighAvailability from "../client/ha-state.mjs";
 import formatTime from "../time-format.mjs";
 
@@ -25,7 +26,11 @@ export default function renderRouters(document, routers) {
     const header = document.createElement("div");
     header.className = "router-card-heading";
     const status = router.reachable
-      ? "healthy"
+      ? router.dataAgeMs > 2 * (routers.refreshIntervalMs ?? 45000)
+        ? "stale"
+        : router.status?.health?.status === "unhealthy"
+          ? "degraded"
+          : "reachable"
       : router.configured
         ? "unavailable"
         : "unconfigured";
@@ -55,6 +60,8 @@ export default function renderRouters(document, routers) {
       const metrics = router.status.metrics?.components ?? [];
       counts.textContent = `${units.length} managed services · ${metrics.length} metric sources`;
       card.append(counts);
+      if (router.reachable && status !== "stale")
+        renderAvailability(document, card, router.status.availability);
     } else if (router.configured && !router.reachable) {
       const unavailable = document.createElement("p");
       unavailable.className = "service-detail";

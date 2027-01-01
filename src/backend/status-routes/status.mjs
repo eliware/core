@@ -1,8 +1,11 @@
+import createReport from "../availability/report.mjs";
 import createWarning from "../warning.mjs";
 import audit from "../audit.mjs";
 export default function registerStatusApiRoutes(
   server,
   {
+    repositoryPath,
+    report = repositoryPath && createReport(repositoryPath),
     getHealthStatus = () => ({ status: "unconfigured", checkedAt: null, units: [] }),
     getMetricsStatus = () => ({ checkedAt: null, components: [] }),
     getDeploymentStatus = () => ({ status: "idle", steps: [] }),
@@ -33,13 +36,16 @@ export default function registerStatusApiRoutes(
       };
     }
     const routers = getRouterStatus();
+    const local = routers?.routers.find((row) => row.local);
+    if (local && report) local.status = await report(local.status);
     return reply
       .header("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
       .send({
         ...identity,
         health: getHealthStatus(),
         metrics: getMetricsStatus(),
-        deployment: getDeploymentStatus(),
+        deployment: local?.status?.deployment ?? getDeploymentStatus(),
+        drift: local?.status?.availability?.drift,
         ...(routers ? { routers } : {}),
       });
   });
@@ -49,6 +55,7 @@ export default function registerStatusApiRoutes(
       denied("denied");
       return reply.code(401).send({ error: "Unauthorized" });
     }
-    return reply.send({ name: routerName, ...getPeerSnapshot() });
+    const snapshot = getPeerSnapshot();
+    return reply.send({ name: routerName, ...(report ? await report(snapshot) : snapshot) });
   });
 }

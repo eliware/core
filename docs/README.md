@@ -3,6 +3,7 @@
 - [CLI guide](cli-application.md)
 - [CLI access](cli-access.md)
 - [Dashboard queries](dashboard-cli.md)
+- [Router availability and recent events](availability.md)
 - [Router manifest](router-manifest.md)
 - [Router installation overview](router-installation.md)
 - [Host setup](router-installation/host-preparation.md)

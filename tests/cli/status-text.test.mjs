@@ -21,3 +21,9 @@ test("prints dashboard sections and removes terminal controls", () => {
     text(snapshot({ ...data, health: null, drift: null, routers: null })).join("\n"),
   ).toContain("unavailable");
 });
+
+test("includes local transition evidence in router output", () => {
+  const data = fixture();
+  data.routers.routers[0].status.availability = { recent: [{ transitionId: "event-1" }] };
+  expect(text(snapshot(data)).join("\n")).toContain("event-1");
+});

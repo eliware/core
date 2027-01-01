@@ -306,6 +306,7 @@ Keep the existing dashboard access rules at the proxy.
 
 `/health` reports process liveness and `/ready` reports listener readiness.
 `/api/status` reports monitored unit health, the latest metric snapshot, the latest deployment result, and the optional router pair snapshot.
+The router cards show [availability and recent events](availability.md).
 The endpoint sends `Cache-Control: no-store` so proxies and browsers do not keep status data.
 `/api/peer/status` returns this router's status for an authenticated peer request.
 

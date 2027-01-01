@@ -1,3 +1,4 @@
+import saveHistory from "./history.mjs";
 import * as fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -38,7 +39,10 @@ export default async function transition(
     return 2;
   }
   const id = randomUUID();
-  const record = (operation, result) =>
+  const steps = [];
+  const record = (operation, result) => {
+    const timestamp = now();
+    if (operation !== "replication") steps.push({ operation, result, timestamp });
     write(
       JSON.stringify({
         caller: "uid-" + uid,
@@ -47,9 +51,10 @@ export default async function transition(
         target: name,
         cause,
         result,
-        timestamp: now(),
+        timestamp,
       }),
     );
+  };
   try {
     if (uid !== 0) throw new Error();
     check("transition");
@@ -89,24 +94,40 @@ export default async function transition(
         record("event", "ignored");
         return 0;
       }
-      return await coordinate({
-        io,
-        command,
-        group,
-        record,
-        prior,
-        cause,
-        event,
-        stamp,
-        id,
-        base,
-        path,
-        now,
-        wan,
-        repair: lockedRepair,
-        check,
-        uid,
-      });
+      const startedAt = now();
+      let outcome = 1;
+      try {
+        outcome = await coordinate({
+          io,
+          command,
+          group,
+          record,
+          prior,
+          cause,
+          event,
+          stamp,
+          id,
+          base,
+          path,
+          now,
+          wan,
+          repair: lockedRepair,
+          check,
+          uid,
+        });
+        return outcome;
+      } finally {
+        const entry = {
+          transitionId: id,
+          cause,
+          stamp,
+          startedAt,
+          finishedAt: now(),
+          outcome,
+          steps,
+        };
+        if (!saveHistory(io, name, entry)) record("history", "failed");
+      }
     } finally {
       io.closeSync(fd);
     }

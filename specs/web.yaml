@@ -52,6 +52,9 @@ directives:
       - Show metric values as labeled fields and tables.
       - Expand DNS zones into formatted resource record tables.
       - Show each router's VRRP role and peer reachability in the overview.
+      - Show group readiness, maintenance, replication age and recent events on router cards.
+      - Distinguish local script results from external measurements.
+      - Report revision differences and secret availability without secret values.
       - Label each metric group with its source and latest check time.
       - Show firewall rule counters and WireGuard peer status without secret keys.
       - Show a network map that names each configured router.

@@ -124,3 +124,18 @@ test("uses default refresh timing and renders router check status", () => {
     "No peer status received",
   );
 });
+
+test("marks old replies stale and displays degraded status and events", () => {
+  const document = dashboard();
+  const status = {
+    health: { status: "unhealthy" },
+    availability: { groups: [], recent: [], dhcp: { units: [] }, endpoints: [], drift: {} },
+  };
+  const row = { reachable: true, status };
+  renderRouters(document, { routers: [row, { ...row, dataAgeMs: 100000 }] });
+  const cards = document.elements["[data-router-cards]"].children;
+  expect(cards[0].children[0].children[2].textContent).toBe("degraded");
+  expect(cards[1].children[0].children[2].textContent).toBe("stale");
+});
+
+test("allows pages without router cards", () => renderRouters({ querySelector: () => null }));

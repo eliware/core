@@ -7,6 +7,8 @@ fi
 cd "$(dirname "$0")/.."
 umask 077
 mount -t tmpfs -o mode=0755 tmpfs /run
+mount -t tmpfs -o mode=0700 tmpfs /etc/eliware
+mkdir /etc/eliware/core
 sysctl -qw net.ipv4.ip_forward=1
 for n in 0 1; do
   ip netns add "node$n"
@@ -106,3 +108,17 @@ withdrawn
 run stop
 grep -q fault /run/core-transition-edge.json
 echo "Transition recovery passed."
+node --input-type=module <<'JS'
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import events from "./src/backend/availability/events.mjs";
+const file="/etc/eliware/core/events-edge.json";
+assert.equal(fs.statSync(file).mode & 0o777,0o600);
+const history=JSON.parse(fs.readFileSync(file,"utf8"));
+const recent=events("edge",history,[],Date.now());
+assert.ok(recent.some(item=>item.result==="failed"));
+assert.ok(recent.some(item=>item.cause==="recover" && item.result==="completed"));
+assert.equal(recent.at(-1).cause,"stop");
+assert.equal(recent.at(-1).connectivity,"unknown");
+console.log("Verified private transition history across processes.");
+JS

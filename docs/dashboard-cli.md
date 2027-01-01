@@ -24,7 +24,7 @@ core-cli status --local
 - `core-cli status` shows overall health and each unit.
 - The same command shows component metrics, high availability roles and peer state.
 - The deployment section shows the latest result, steps and recovery details.
-- The `drift` field shows differences when the API supplies them.
+- The `drift` field compares revisions. See [router availability](availability.md) for recent events and recovery times.
 - `core-cli status haproxy` selects the catalog ID, its unit and its metrics.
 
 The default output uses text.

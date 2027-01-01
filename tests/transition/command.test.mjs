@@ -100,3 +100,11 @@ test("continues after an independent failure", async () => {
   s.save();
   expect(await s.call("recover", undefined, "second")).toBe(0);
 });
+
+test("ignores late notifications and reports unavailable history without blocking a transition", async () => {
+  const s = setup();
+  expect(await s.call("master", -31000)).toBe(0);
+  s.records.set("/etc/eliware/core/events-edge.json", "invalid");
+  expect(await s.call("master", 0)).toBe(0);
+  expect(s.events.at(-1)).toMatchObject({ operation: "history", result: "failed" });
+});
