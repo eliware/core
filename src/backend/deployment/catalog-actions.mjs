@@ -1,3 +1,4 @@
+import reloadUnits from "./catalog/reload-units.mjs";
 import runDeploymentStep from "./step.mjs";
 
 export default async function runCatalogActions({
@@ -8,7 +9,11 @@ export default async function runCatalogActions({
   onStart,
   prefix = "",
 }) {
-  for (const { operation, unit } of actions) {
+  for (const { operation, unit, units } of actions) {
+    if (operation === "daemon-reload") {
+      await reloadUnits({ units, repositoryPath, run, steps, onStart, prefix });
+      continue;
+    }
     const name = `${prefix}${operation} ${unit}`;
     await runDeploymentStep({
       name,

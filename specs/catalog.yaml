@@ -27,6 +27,10 @@ directives:
       - List configured components with `core-cli catalog`.
       - Monitor catalog health units on the dashboard when a catalog exists.
       - Reload only catalog components with changed configuration paths during deployment.
+      - Reload systemd once before component actions for `.service` or `.timer` changes.
+      - Include unit drop-ins and verify active timer schedules and pending runs.
+      - Keep explicit `restart` actions separate from the systemd reload.
+      - Reload systemd after restoring previous unit files.
       - Include both paths when mapping committed file moves to catalog components.
       - Run all component actions when the catalog file changes.
       - Use `npm run reload` when a router repository has no catalog.

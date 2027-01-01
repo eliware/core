@@ -246,7 +246,15 @@ Give the Core process permission to read the system journal.
 If the event stream is unavailable, the five-minute health checks continue.
 
 The deployment uses catalog path mappings to select changed components.
-It runs each selected component's systemd `reload` or `restart` action.
+Core selects actions from changes to component configuration.
+For changes to `.service` files, `.timer` files or their drop-ins under `etc/systemd/system/`, Core runs `systemctl daemon-reload` once before component actions.
+Core checks the loaded paths and `NeedDaemonReload`.
+For active timers, Core reports the schedule and pending activation time.
+
+A unit change alone does not trigger an FRR reload.
+Core runs an explicit catalog `restart` for the matching unit as a separate step.
+After a reload or verification failure, Core restores the previous checkout and reloads systemd during recovery.
+The host must link the managed unit files to the router checkout.
 Preflight fails when a file under `etc/`, `var/`, or `scripts/` has no component mapping.
 If no catalog exists, it runs `npm run reload` for compatibility.
 

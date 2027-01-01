@@ -1,6 +1,6 @@
 # Release Notes
 
-## 27.0.0 — 2026-12-31
+## 27.0.0 — 2027-01-01
 
 ### Added
 
@@ -18,6 +18,9 @@
 
 ### Fixed
 
+- Reload systemd once for unit changes before component actions and after rollback.
+- Verify unit definitions and active timer schedules. Report `restart` actions separately.
+- Skip FRR reloads when only unit files change.
 - Report missing FRR helpers, invalid router IDs, and conflicting connected-prefix addresses separately.
 - Preserve fixed WireGuard address checks while accepting current authenticated observations in dynamic mode.
 - Preserve the VIP source and initialize NAT state in dynamic endpoint fixtures.
