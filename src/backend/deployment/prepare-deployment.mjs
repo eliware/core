@@ -1,3 +1,4 @@
+import deploySecrets from "../../sops/deploy.mjs";
 import approvedRevision from "./approved-revision.mjs";
 import router from "../../manifest/router.mjs";
 import validateDeploymentRepository from "./validate-repository.mjs";
@@ -42,6 +43,7 @@ export default async function prepareDeployment({
   await verifyCleanWorktree("npm test");
   await runStep("npm run preflight", "npm", ["run", "preflight"]);
   await verifyCleanWorktree("npm run preflight");
+  state.environmentChanged = deploySecrets(repositoryPath, target);
   await reloadConfiguration({
     previousCommit: state.previousCommit,
     repositoryPath,

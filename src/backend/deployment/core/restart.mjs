@@ -3,6 +3,7 @@ import isCoreRestart from "./is-restart.mjs";
 
 export default async function restartCoreAfterUpdate({
   previousVersion,
+  environmentChanged,
   readVersion,
   scheduleRestart,
   run,
@@ -19,7 +20,7 @@ export default async function restartCoreAfterUpdate({
 }) {
   const versionChanged = await hasCoreVersionChanged(previousVersion, readVersion, repositoryPath);
   const unitRestart = catalogActions?.some((action) => isCoreRestart(action, serviceUnit));
-  if (!versionChanged && !unitRestart) return false;
+  if (!versionChanged && !unitRestart && !environmentChanged) return false;
   const restartStatus = status.get();
   if (steps) restartStatus.steps = structuredClone(steps);
   restartStatus.currentStep = "restart Core service";

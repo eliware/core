@@ -4,6 +4,8 @@
 
 ### Added
 
+- Encrypt local files with SOPS and age. Install approved updates for Core, SSH, Kea and WireGuard from Git.
+
 - Validate versioned router manifests offline and inspect local differences before installation or signed deployment.
 - Propose adoption and removal without exposing file contents or changing the host.
 - Support dynamic WireGuard endpoint recovery without a fixed public address allowlist.

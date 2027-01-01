@@ -1,3 +1,4 @@
+import guard from "./sops/guard.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -29,6 +30,20 @@ export default async function preflight(
   let packageJson;
   const supported = [];
   for (const file of inventory.files) {
+    if (
+      file.startsWith("secrets/") ||
+      file.endsWith(".sops.json") ||
+      /(?:^|\/)(?:\.env|\.ssh|id_rsa|id_ed25519|identity\.txt|kea-api-password)|\.(?:age|key|psk)$/u.test(
+        file,
+      )
+    ) {
+      try {
+        guard(file, readFile(resolve(root, file), "utf8"));
+      } catch {
+        errors.push("FAIL invalid credential file.");
+      }
+      continue;
+    }
     if (!isParseableConfig(file)) continue;
     try {
       const contents = readFile(resolve(root, file), "utf8");

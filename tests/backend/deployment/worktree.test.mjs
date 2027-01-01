@@ -2,6 +2,7 @@ import { expect, jest, test } from "@jest/globals";
 import verifyDeploymentWorktree from "../../../src/backend/deployment/worktree.mjs";
 
 jest.unstable_mockModule("node:child_process", () => ({
+  execFileSync: jest.fn(),
   execFile: jest.fn(),
   spawnSync: jest.fn(() => ({ status: 3 })),
 }));

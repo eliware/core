@@ -225,3 +225,11 @@ test("uses the default repository, file, and process helpers", async () => {
   defaultRead.mockReset();
   defaultRun.mockReset();
 });
+test("rejects plaintext without showing the value", async () => {
+  const state = setup();
+  state.files.push("secrets/router.sops.json");
+  state.contents.set("secrets/router.sops.json", "synthetic");
+  const result = await preflight(state.root, state.options);
+  expect(result.ok).toBe(false);
+  expect(result.lines.join()).not.toContain("synthetic");
+});

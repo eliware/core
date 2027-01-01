@@ -9,3 +9,17 @@ test("loads environment values without dotenv output", () => {
 
   expect(config).toHaveBeenCalledWith({ quiet: true });
 });
+test("prefers the private environment and stops on read errors", () => {
+  config.mockReturnValueOnce({}).mockReturnValueOnce({ error: new Error() });
+  loadEnvironment(() => true);
+  expect(config).toHaveBeenCalledWith({ quiet: true, path: "/etc/eliware/core/router.env" });
+  expect(() => loadEnvironment(() => true)).toThrow("managed environment");
+});
+test("does not restore local credentials after migration", () => {
+  expect(() =>
+    loadEnvironment(
+      (path) => path.endsWith(".json"),
+      () => '{"environment":true}',
+    ),
+  ).toThrow("missing");
+});

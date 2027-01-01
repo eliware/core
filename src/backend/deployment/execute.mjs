@@ -49,6 +49,7 @@ export default async function executeDeployment({
     });
     const restartScheduled = await restartCoreAfterUpdate({
       previousVersion: deploymentState.previousCoreVersion,
+      environmentChanged: deploymentState.environmentChanged,
       readVersion,
       scheduleRestart,
       run,
