@@ -11,6 +11,9 @@ directives:
       - Run `preflight` without accessing a partner repository.
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
+      - Check the WAN default route with `core-cli route check`.
+      - Limit `core-cli route repair` to explicit local policy and the active WAN profile.
+      - Keep healthy routes and unrelated routes unchanged.
       - Provide `core-cli catalog` to list configured router components.
       - Provide `core-cli status [component] [--repo <path>] [--json] [--local]`.
       - Select the trusted router from the current commit for remote status.

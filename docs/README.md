@@ -10,6 +10,7 @@
 - [Router secrets](router-secrets.md)
 - [Configuration links](router-installation/configuration.md)
 - [Network access](router-installation/network-access.md)
+- [WAN default route](wan-route.md)
 - [Core application](router-installation/core-service.md)
 - [Web application guide](web-application.md)
 - [WireGuard endpoint recovery](wireguard-recovery.md)

@@ -37,6 +37,10 @@ Preflight validates `core-catalog.yaml` when the repository contains it.
 The catalog command lists each component and its configuration paths.
 Catalog returns code `1` when the repository does not contain a component catalog.
 
+## Default routing
+
+Use [WAN default route](wan-route.md) for `core-cli route check` and `core-cli route repair`.
+
 ## Status and reload operations
 
 Use [dashboard queries](dashboard-cli.md) for live status and JSON examples.

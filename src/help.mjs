@@ -25,6 +25,8 @@ export default function writeHelp(write) {
   write("Use --help or --version alone.");
   write("Other invalid arguments log an error and set exit code 2.");
   write("Validation, status, or reload failures set exit code 1.");
+  write("       core-cli route <check|repair>");
+  write("route      Check the WAN default route or repair approved differences locally.");
   write("       core-cli enroll <router> <HTTPS origin>");
   write("enroll     Create a local credential and print its verifier as JSON.");
   write("       core-cli access [read|deploy|maintenance|recovery] [--repo <path>]");

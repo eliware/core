@@ -1,3 +1,4 @@
+import route from "../wan/route.mjs";
 import enroll from "../access/enroll.mjs";
 import access from "../access/command.mjs";
 import parseArguments from "./arguments.mjs";
@@ -25,6 +26,7 @@ export default async function runCli(
     systemCommand = runSystemCommand,
   },
 ) {
+  if (args[0] === "route") return route(args.slice(1), { run: systemCommand, write });
   if (args[0] === "enroll") return enroll(args.slice(1), { cwd, write });
   if (args[0] === "access") return access(args.slice(1), { cwd, write });
   const output = createCliOutput(write);
