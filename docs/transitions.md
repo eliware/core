@@ -52,6 +52,8 @@ Include `wg-quick@wg0.service` and `conntrackd.service` in the manifest.
 Install the [WAN policy](wan-route.md) for groups with WAN addresses.
 Keep [DHCP notifications](dhcp.md) separate.
 
+See [Connection tracking](replication.md) for commit checks and recovery.
+
 ## Commands
 
 Supply the group name and one operation.

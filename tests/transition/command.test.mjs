@@ -79,13 +79,22 @@ test("continues after an independent failure", async () => {
   const s = setup();
   const run = s.options.exec;
   s.options.exec = (file, ...args) => {
-    if (file.endsWith("conntrackd")) throw new Error();
+    if (file.endsWith("conntrackd")) {
+      expect(s.events.at(-1)).toMatchObject({ operation: "tunnel", result: "verified" });
+      throw new Error("timeout");
+    }
     return run(file, ...args);
   };
   expect(await s.call("recover")).toBe(1);
   expect(s.events).toContainEqual(
     expect.objectContaining({ operation: "tunnel", result: "verified" }),
   );
+  expect(s.state().replication).toEqual({ ready: false, transfer: "incomplete" });
+  expect(s.state().retry).toBe(true);
+  expect(s.events.findIndex((e) => e.operation === "tunnel")).toBeLessThan(
+    s.events.findIndex((e) => e.operation === "conntrack"),
+  );
+  expect(s.calls.some((args) => args.includes("wg-quick@wg0.service"))).toBe(true);
   s.policy.groups[1].members = [["lan", "192.0.2.9"]];
   s.policy.groups.shift();
   s.save();

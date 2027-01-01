@@ -4,6 +4,8 @@
 
 ### Added
 
+- Check WireGuard before connection tracking and report incomplete transfers and replication measurements.
+
 - Use `core-cli transition` for local Keepalived events and group recovery without the web application or peer API.
 
 - Check WAN DHCP ownership and manage the fixed reservation without reloading LAN DHCP.

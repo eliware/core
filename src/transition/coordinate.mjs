@@ -1,3 +1,4 @@
+import replicate from "./replicate.mjs";
 import edge from "./edge.mjs";
 export default async function coordinate({
   io,
@@ -57,6 +58,7 @@ export default async function coordinate({
   if (active && !owns()) throw new Error();
   const changed = prior.active !== active || prior.pending || prior.retry;
   let retry = false;
+  let replication = prior.replication;
   let failed = observed === "partial";
   const save = (state, pending) => {
     const data = {
@@ -68,6 +70,7 @@ export default async function coordinate({
       pending,
       active,
       retry,
+      replication,
       cause,
       timestamp: now(),
     };
@@ -87,12 +90,30 @@ export default async function coordinate({
       record(action, "verified");
     } catch {
       failed = true;
-      if (action === "conntrack") retry = true;
+      if (action === "conntrack") retry = replication.transfer === "incomplete";
       record(action, "failed");
     }
   };
   save(active ? "promoting" : "demoting", true);
-  if (group.route) edge(group.route, active, changed, { command, step, owns });
+  const apply = (promote, transfer) => {
+    edge(group.route, promote, { command, step, owns });
+    const previous = replication;
+    replication = { ready: false };
+    step("conntrack", () =>
+      replicate({
+        active: promote,
+        changed: transfer,
+        io,
+        command,
+        owns,
+        now,
+        previous,
+        metrics: replication,
+      }),
+    );
+  };
+
+  if (group.route) apply(active, changed);
   if (active && group.bindings.some(([device]) => device === group.wan)) {
     try {
       const config = wan(io);
@@ -114,8 +135,9 @@ export default async function coordinate({
   if (!active && observe() !== observed) failed = true;
   if (active && !owns()) {
     failed = true;
-    if (group.route) edge(group.route, false, true, { command, step, owns });
+    if (group.route) apply(false, true);
   }
+  if (group.route) record("replication", replication);
   save(failed ? "degraded" : target, false);
   return failed ? 1 : 0;
 }

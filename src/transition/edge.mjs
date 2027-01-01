@@ -1,4 +1,4 @@
-export default function edge(prefix, active, changed, { command, step, owns }) {
+export default function edge(prefix, active, { command, step, owns }) {
   const ip = (...args) => command("/usr/sbin/ip", ...args);
   const system = (...args) => command("/usr/bin/systemctl", ...args);
   const tunnel = "wg-quick@wg0.service";
@@ -25,20 +25,12 @@ export default function edge(prefix, active, changed, { command, step, owns }) {
     if (routed()) ip("-4", "route", "del", prefix, "dev", "wg0");
     if (link() || routed()) throw new Error();
   };
-  const track = () => {
-    system("is-active", "conntrackd.service");
-    for (const flag of active ? ["-c", "-f", "-R", "-B"] : ["-t", "-n"]) {
-      if (active && !owns()) throw new Error();
-      command("/usr/sbin/conntrackd", "-C", "/etc/conntrackd/conntrackd.conf", flag);
-    }
-    command("/usr/sbin/conntrackd", "-s");
-  };
   if (!active) {
     step("withdraw", lower);
-    if (changed) step("conntrack", track);
+
     return;
   }
-  if (changed) step("conntrack", track);
+
   step("tunnel", () => {
     if (!owns()) throw new Error();
     const up = link();

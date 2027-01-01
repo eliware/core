@@ -42,19 +42,23 @@ run() {
   node --input-type=module - "$@" <<'JS'
 import {execFileSync} from "node:child_process";
 import transition from "./src/transition/command.mjs";
+import fs from "node:fs";
+import replication from "./test-fixtures/replication.mjs";
 import site from "./test-fixtures/transition.mjs";
 import policy from "./src/transition/policy.mjs";
+const replica=replication(fs);
+replica.io.openSync=(file,...args)=>file==="/var/log/conntrackd.log"?fs.openSync("/dev/null","r"):fs.openSync(file,...args);
 const [cause,mode]=process.argv.slice(2);
 const args=["edge",cause];
 if(cause!=="recover")args.push(String(Date.now()));
 process.exitCode=await transition(args,{
- write:console.log,
+ io:replica.io,write:console.log,
  load:()=>policy(site().fs,"edge","lab-a"),
  wan:()=>({device:"eth1"}),
  repair:async()=>0,
  exec:(file,params,options)=>{
    if(file.endsWith("/systemctl"))return "active";
-   if(file.endsWith("/conntrackd"))return "";
+   if(file.endsWith("/conntrackd"))return replica.run(params);
    if(mode==="deny"&&params[2]==="add"){
      return execFileSync("/usr/bin/setpriv",["--bounding-set=-net_admin",file,...params],options);
    }

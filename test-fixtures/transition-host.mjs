@@ -1,13 +1,15 @@
+import replication from "./replication.mjs";
 import { expect, jest } from "@jest/globals";
 import transition from "../src/transition/command.mjs";
 import site from "./transition.mjs";
 import load from "../src/transition/policy.mjs";
 export default function setup() {
   const s = site();
+  const replica = replication(s.fs);
   const events = [],
     calls = [];
   const options = {
-    io: s.fs,
+    io: replica.io,
     uid: 0,
     now: () => 1700000000000,
     check: jest.fn(),
@@ -15,6 +17,7 @@ export default function setup() {
     load: (io, name) => load(io, name, "lab-a"),
     exec: (file, args, params) => {
       calls.push(args);
+      if (file.endsWith("conntrackd")) return replica.run(args);
       expect(params.timeout).toBe(5000);
       if (args[1] === "address")
         return JSON.stringify([

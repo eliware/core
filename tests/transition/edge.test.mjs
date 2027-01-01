@@ -38,7 +38,7 @@ function apply(settings = {}) {
       failed.push(key);
     }
   };
-  edge(prefix, settings.active ?? true, settings.changed ?? true, {
+  edge(prefix, settings.active ?? true, {
     command,
     step,
     owns: () => ++checks !== settings.loss,
@@ -49,11 +49,6 @@ test("verifies the link even if systemd reports an active unit", () => {
   expect(apply()).toMatchObject({ up: true, route: true, failed: [] });
   expect(apply({ auto: true }).calls).not.toContain("link set dev wg0 up");
   expect(apply({ up: true, route: true, changed: false }).failed).toEqual([]);
-  expect(apply({ failure: "conntrackd.service" })).toMatchObject({
-    up: true,
-    route: true,
-    failed: ["conntrack"],
-  });
   expect(apply({ failure: "wg-quick@wg0.service", up: true })).toMatchObject({
     up: true,
     failed: ["tunnel"],
@@ -73,9 +68,9 @@ test("withdraws the scoped route and handles missing links", () => {
 });
 test("rejects a conflict and reverses an incomplete promotion", () => {
   for (const settings of [
-    { loss: 5 },
-    { loss: 6 },
-    { loss: 7 },
+    { loss: 1 },
+    { loss: 2 },
+    { loss: 3 },
     { missing: true },
     { stuck: true },
     { conflict: true },
@@ -83,5 +78,4 @@ test("rejects a conflict and reverses an incomplete promotion", () => {
   ]) {
     expect(apply(settings)).toMatchObject({ up: false, route: false, failed: ["tunnel"] });
   }
-  expect(apply({ loss: 1 }).failed).toContain("conntrack");
 });

@@ -12,6 +12,8 @@ directives:
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
       - Keep Keepalived in control of elections.
+      - Check WireGuard first and preserve the cache after an incomplete commit.
+      - Report replication counters separately from client session checks.
       - Use `core-cli transition` without the web application or peer API.
       - Validate each group against the manifest and local policy before changes.
       - Limit each operation and verify local results for each group.

@@ -10,6 +10,7 @@
 - [Router secrets](router-secrets.md)
 - [Configuration links](router-installation/configuration.md)
 - [Network access](router-installation/network-access.md)
+- [Connection tracking](replication.md)
 - [Local transitions](transitions.md)
 - [DHCP address changes](dhcp.md)
 - [WAN default route](wan-route.md)
