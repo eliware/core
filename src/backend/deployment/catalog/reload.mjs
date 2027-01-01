@@ -13,7 +13,13 @@ export default async function reloadCatalogConfiguration({
   onPlan,
   onReloadStart,
 }) {
-  const actions = await planCatalogActions({ catalog, repositoryPath, previousCommit, run });
+  const actions = await planCatalogActions({
+    serviceUnit,
+    catalog,
+    repositoryPath,
+    previousCommit,
+    run,
+  });
   onPlan(actions);
   if (!actions.length) return { actions, started: false };
   onReloadStart();

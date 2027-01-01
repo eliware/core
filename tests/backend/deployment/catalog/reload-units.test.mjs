@@ -58,7 +58,7 @@ test("loads a service and its drop-in once before routing changes", async () => 
   expect(options.steps.map((s) => s.name)).toEqual([
     "daemon-reload",
     "verify route.service",
-    "reload frr.service",
+    "reload-or-restart frr.service",
   ]);
   expect(options.steps[1].detail).toContain("restart");
 });

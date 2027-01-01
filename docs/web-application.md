@@ -140,7 +140,18 @@ It runs `npm ci --include=dev`, `npm test`, and `npm run preflight` in order.
 When the catalog exists, it compares the previous commit with the approved revision.
 It applies actions only to components that own changed paths.
 For file moves, Git reports both paths for component matching.
-If the catalog file changes, it runs every component action.
+A catalog edit alone selects no units.
+
+Each router handles its signed webhook independently under a local lock.
+Each router can deploy without peer access or maintenance mode.
+If both routers start Keepalived again at the same time, forwarding can stop briefly.
+
+For configuration changes, Core calls `systemctl reload-or-restart` once for each affected unit.
+Systemd reloads the unit if possible. If the unit has no reload support, systemd stops and starts it.
+A failed reload triggers recovery.
+Zone changes select `named.service` once for all zones.
+
+Manual CLI actions follow the catalog operation.
 If no catalog exists, it runs `npm run reload` after the validation steps pass.
 
 It stops the sequence at the first failed command.
@@ -150,7 +161,11 @@ If the new reload fails, the application resets the repository and attempts to r
 If Git cannot restore the previous commit, the application records that failure and does not reload the current configuration.
 
 When `npm ci` changes the installed `@eliware/core` version, Core schedules a systemd worker to replace the `core.service` process.
-The worker also handles catalog actions that replace the Core process.
+The same worker handles Core unit files, drop-ins, cataloged executables and environment changes.
+Core also checks Git changes to npm lockfiles and tracked dependencies.
+It compares `node_modules/.package-lock.json` before and after installation to find dependency changes at the same Core version.
+Core keeps routing units active during these changes.
+
 Core rejects new deployments while that worker remains active.
 The worker checks `/ready` on the dashboard port and records the result in the Git metadata directory.
 

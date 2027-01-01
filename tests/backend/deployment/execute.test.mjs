@@ -91,16 +91,22 @@ test("hands a catalog Core restart to the worker without restarting inline", asy
     }),
   });
   await executeDeployment(state.dependencies);
-  expect(run).toHaveBeenCalledWith("systemctl", ["reload", "rsyslog.service"], expect.anything());
+  expect(run).toHaveBeenCalledWith(
+    "systemctl",
+    ["reload-or-restart", "rsyslog.service"],
+    expect.anything(),
+  );
   expect(
     run.mock.calls.some(([command, args]) => command === "systemctl" && args[1] === "core.service"),
   ).toBe(false);
   expect(state.dependencies.scheduleRestart).toHaveBeenCalledTimes(1);
   expect(state.dependencies.scheduleRestart).toHaveBeenCalledWith(
     expect.objectContaining({
-      catalogActions: actions,
+      catalogActions: [{ ...actions[0], operation: "reload-or-restart" }, actions[1]],
       status: expect.objectContaining({
-        steps: expect.arrayContaining([{ name: "reload rsyslog.service", status: "passed" }]),
+        steps: expect.arrayContaining([
+          { name: "reload-or-restart rsyslog.service", status: "passed" },
+        ]),
       }),
     }),
   );
@@ -189,13 +195,16 @@ test("passes catalog actions to recovery after a service reload fails", async ()
     if (command === "git" && args[0] === "branch") return { stdout: "main\n" };
     if (command === "git" && args[0] === "rev-parse") return { stdout: `${commit}\n` };
     if (command === "git" && args[0] === "diff") return { stdout: "M\0etc/named.conf\0" };
-    if (command === "systemctl" && args[0] === "reload") throw new Error("reload failed");
+    if (command === "systemctl" && args[0] === "reload-or-restart")
+      throw new Error("reload failed");
     return { stdout: "" };
   });
   const state = setup({ run, loadCatalog: () => catalog });
   await executeDeployment(state.dependencies);
   expect(state.dependencies.recover).toHaveBeenCalledWith(
-    expect.objectContaining({ catalogActions: [catalog.components[0].action] }),
+    expect.objectContaining({
+      catalogActions: [{ operation: "reload-or-restart", unit: "named.service" }],
+    }),
   );
 });
 

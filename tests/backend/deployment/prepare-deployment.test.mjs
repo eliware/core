@@ -1,6 +1,17 @@
 import { expect, jest, test } from "@jest/globals";
 import catalog from "../../../test-fixtures/deployment-catalog.mjs";
-import prepareDeployment from "../../../src/backend/deployment/prepare-deployment.mjs";
+let installed;
+jest.unstable_mockModule("node:fs", () => ({
+  ...jest.requireActual("node:fs"),
+  existsSync: (file) =>
+    Boolean(installed) && file === "/router/core/node_modules/.package-lock.json",
+  readFileSync: (file) => {
+    if (file.endsWith(".package-lock.json")) return installed;
+    throw Object.assign(new Error("No file"), { code: "ENOENT" });
+  },
+}));
+const { default: prepareDeployment } =
+  await import("../../../src/backend/deployment/prepare-deployment.mjs");
 
 test("validates the update before applying configuration", async () => {
   const steps = [];
@@ -70,7 +81,7 @@ test("records planned catalog actions for the restart worker", async () => {
     state,
     onStart: jest.fn(),
   });
-  expect(state.catalogActions).toEqual([{ operation: "reload", unit: "named.service" }]);
+  expect(state.catalogActions).toEqual([{ operation: "reload-or-restart", unit: "named.service" }]);
 });
 
 test("rejects a different checkout before running npm", async () => {
@@ -90,4 +101,29 @@ test("rejects a different checkout before running npm", async () => {
     prepareDeployment({ branch: "main", revision, run, runStep, state: {} }),
   ).rejects.toThrow("checkout differs");
   expect(runStep.mock.calls.map(([, command]) => command)).toEqual(["git", "git"]);
+});
+
+test("requests a Core restart when npm replaces dependencies at the same Core version", async () => {
+  const state = {};
+  const revision = "a".repeat(40);
+  installed = "previous";
+  await prepareDeployment({
+    repositoryPath: "/router/core",
+    branch: "main",
+    revision,
+    run: async (_, args) => ({
+      stdout: args[0] === "branch" ? "main" : args[0] === "rev-parse" ? revision : "",
+    }),
+    readVersion: async () => "27.0.0",
+    loadCatalog: () => catalog,
+    runStep: async (_, command, args) => {
+      if (command === "npm" && args[0] === "ci") installed = "updated";
+    },
+    verifyCleanWorktree: jest.fn(),
+    steps: [],
+    state,
+    onStart: jest.fn(),
+  });
+  expect(state.environmentChanged).toBe(true);
+  expect(state.catalogActions).toEqual([]);
 });

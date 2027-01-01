@@ -1,8 +1,15 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import deploySecrets from "../../sops/deploy.mjs";
 import approvedRevision from "./approved-revision.mjs";
 import router from "../../manifest/router.mjs";
 import validateDeploymentRepository from "./validate-repository.mjs";
 import reloadConfiguration from "./reload-configuration.mjs";
+
+function installedDependencies(repositoryPath) {
+  const lock = join(repositoryPath, "node_modules", ".package-lock.json");
+  return existsSync(lock) ? readFileSync(lock, "utf8") : null;
+}
 
 export default async function prepareDeployment({
   repositoryPath,
@@ -36,6 +43,7 @@ export default async function prepareDeployment({
       detail: review.changes.length + " differences require review.",
     });
   state.previousCoreVersion = await readVersion(repositoryPath);
+  const dependencies = installedDependencies(repositoryPath);
   state.dependenciesAttempted = true;
   await runStep("npm ci --include=dev", "npm", ["ci", "--include=dev"]);
   await verifyCleanWorktree("npm ci --include=dev");
@@ -43,7 +51,8 @@ export default async function prepareDeployment({
   await verifyCleanWorktree("npm test");
   await runStep("npm run preflight", "npm", ["run", "preflight"]);
   await verifyCleanWorktree("npm run preflight");
-  state.environmentChanged = deploySecrets(repositoryPath, target);
+  state.environmentChanged =
+    deploySecrets(repositoryPath, target) || dependencies !== installedDependencies(repositoryPath);
   await reloadConfiguration({
     previousCommit: state.previousCommit,
     repositoryPath,

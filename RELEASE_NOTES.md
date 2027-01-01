@@ -4,6 +4,9 @@
 
 ### Added
 
+- Deploy signed webhook updates independently on each router. Use `systemctl reload-or-restart` once for each affected unit.
+- Use the external Core worker for unit and dependency changes. Skip unit actions for catalog-only edits.
+
 - Add local maintenance commands with holds across restarts and verified switchover for all groups.
 
 - Check local VRRP readiness for each group before automatic or manual failback.

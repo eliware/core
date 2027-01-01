@@ -15,7 +15,7 @@ test("plans actions for changed catalog paths", async () => {
 
   await expect(
     planCatalogActions({ catalog, repositoryPath: "/router", previousCommit: "abc", run }),
-  ).resolves.toEqual([catalog.components[0].action]);
+  ).resolves.toEqual([{ operation: "reload-or-restart", unit: "named.service" }]);
   expect(run).toHaveBeenCalledWith("git", ["diff", "--name-status", "-z", "abc", "HEAD", "--"], {
     cwd: "/router",
     encoding: "utf8",
@@ -44,7 +44,9 @@ test.each(["R100", "C100"])(
         previousCommit: "abc",
         run,
       }),
-    ).resolves.toEqual(movedCatalog.components.map(({ action }) => action));
+    ).resolves.toEqual(
+      movedCatalog.components.map(({ action }) => ({ ...action, operation: "reload-or-restart" })),
+    );
   },
 );
 
@@ -53,4 +55,28 @@ test("returns no action when changed paths do not match", async () => {
   await expect(
     planCatalogActions({ catalog, repositoryPath: "/router", previousCommit: "abc", run }),
   ).resolves.toEqual([]);
+});
+
+test.each([
+  "package-lock.json",
+  "npm-shrinkwrap.json",
+  "node_modules/@eliware/core/bin/core-web.mjs",
+  "etc/systemd/system/core.service.d/env.conf",
+])("selects the external Core restart for %s", async (file) => {
+  const run = async () => ({ stdout: "M\0" + file + "\0" });
+  const actions = await planCatalogActions({ catalog, run });
+  expect(actions.filter((action) => action.unit)).toEqual([
+    { unit: "core.service", operation: "restart" },
+  ]);
+});
+
+test("reloads BIND once for multiple zones and ignores catalog metadata", async () => {
+  const run = async () => ({ stdout: "M\0var/named/a\0M\0var/named/b\0M\0core-catalog.yaml\0" });
+  const unrelated = {
+    configPaths: ["etc/frr/**"],
+    action: { unit: "frr.service", operation: "restart" },
+  };
+  expect(
+    await planCatalogActions({ catalog: { components: [...catalog.components, unrelated] }, run }),
+  ).toEqual([{ operation: "reload-or-restart", unit: "named.service" }]);
 });

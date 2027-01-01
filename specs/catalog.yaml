@@ -32,7 +32,11 @@ directives:
       - Keep explicit `restart` actions separate from the systemd reload.
       - Reload systemd after restoring previous unit files.
       - Include both paths when mapping committed file moves to catalog components.
-      - Run all component actions when the catalog file changes.
+      - Ignore catalog metadata changes when selecting services for deployment.
+      - Process signed webhooks independently on each router with local locking and recovery.
+      - Use systemd reload-or-restart once for each affected unit for configuration changes.
+      - Reload `named.service` once for all changed zones.
+      - Use the external worker for Core unit, executable, version and dependency changes.
       - Use `npm run reload` when a router repository has no catalog.
       - Use catalog paths and units to guide router bootstrap.
       - Keep DHCP lease identities out of metric snapshots.

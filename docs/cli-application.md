@@ -130,7 +130,7 @@ It does not store metrics in a database or keep historical samples.
 
 The web application reads health units from the catalog when it exists.
 During deployment, Core applies systemd actions to components with changed configuration paths.
-The catalog file itself selects every configured component during deployment.
+A catalog edit alone triggers no deployment action on services.
 Preflight fails when a maintained configuration path has no component mapping.
 If no catalog exists, deployment uses the repository `npm run reload` script.
 

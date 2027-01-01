@@ -24,12 +24,14 @@ function setup(stdout = "M\0etc/named.conf\0") {
 test("plans and runs actions for changed catalog paths", async () => {
   const options = setup();
   await expect(reloadCatalogConfiguration(options)).resolves.toEqual({
-    actions: [options.catalog.components[0].action],
+    actions: [{ operation: "reload-or-restart", unit: "named.service" }],
     started: true,
   });
-  expect(options.onPlan).toHaveBeenCalledWith([options.catalog.components[0].action]);
+  expect(options.onPlan).toHaveBeenCalledWith([
+    { operation: "reload-or-restart", unit: "named.service" },
+  ]);
   expect(options.onReloadStart).toHaveBeenCalledTimes(1);
-  expect(options.steps).toEqual([{ name: "reload named.service", status: "passed" }]);
+  expect(options.steps).toEqual([{ name: "reload-or-restart named.service", status: "passed" }]);
 });
 
 test("returns an empty plan without starting a reload", async () => {

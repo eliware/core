@@ -37,15 +37,17 @@ test("runs targeted actions from the catalog", async () => {
   const state = setup();
 
   await expect(reloadConfiguration(state)).resolves.toEqual({
-    actions: [catalog.components[0].action],
+    actions: [{ operation: "reload-or-restart", unit: "named.service" }],
     started: true,
   });
   expect(state.run).toHaveBeenCalledWith(
     "systemctl",
-    ["reload", "named.service"],
+    ["reload-or-restart", "named.service"],
     expect.objectContaining({ cwd: "/router" }),
   );
-  expect(state.onPlan).toHaveBeenCalledWith([catalog.components[0].action]);
+  expect(state.onPlan).toHaveBeenCalledWith([
+    { operation: "reload-or-restart", unit: "named.service" },
+  ]);
   expect(state.onReloadStart).toHaveBeenCalledTimes(1);
 });
 
@@ -69,10 +71,10 @@ test("skips catalog components with unchanged paths", async () => {
   expect(state.run).toHaveBeenCalledTimes(2);
   expect(state.run).toHaveBeenLastCalledWith(
     "systemctl",
-    ["reload", "named.service"],
+    ["reload-or-restart", "named.service"],
     expect.objectContaining({ cwd: "/router" }),
   );
-  expect(state.steps).toEqual([{ name: "reload named.service", status: "passed" }]);
+  expect(state.steps).toEqual([{ name: "reload-or-restart named.service", status: "passed" }]);
 });
 
 test("captures planned actions before attempting a reload", async () => {
@@ -84,9 +86,11 @@ test("captures planned actions before attempting a reload", async () => {
   const state = setup({ run });
 
   await expect(reloadConfiguration(state)).rejects.toMatchObject({
-    stepName: "reload named.service",
+    stepName: "reload-or-restart named.service",
   });
-  expect(state.onPlan).toHaveBeenCalledWith([catalog.components[0].action]);
+  expect(state.onPlan).toHaveBeenCalledWith([
+    { operation: "reload-or-restart", unit: "named.service" },
+  ]);
   expect(state.onReloadStart).toHaveBeenCalledTimes(1);
 });
 
