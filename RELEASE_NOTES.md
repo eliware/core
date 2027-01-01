@@ -4,6 +4,8 @@
 
 ### Added
 
+- Check local VRRP readiness for each group before automatic or manual failback.
+
 - Check routing and return traffic before permitting tunnel advertisements.
 
 - Check WireGuard before connection tracking and report incomplete transfers and replication measurements.

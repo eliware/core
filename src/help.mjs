@@ -25,6 +25,7 @@ export default function writeHelp(write) {
   write("Use --help or --version alone.");
   write("Other invalid arguments log an error and set exit code 2.");
   write("Validation, status, or reload failures set exit code 1.");
+  write("       core-cli election <group>");
   write("       core-cli routing <check|reconcile|withdraw>");
   write("       core-cli transition <group> <master|backup|fault|stop|address> <milliseconds>");
   write("       core-cli transition <group> <recover|maintenance|resume>");

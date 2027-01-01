@@ -11,6 +11,7 @@
 - [Configuration links](router-installation/configuration.md)
 - [Network access](router-installation/network-access.md)
 - [Connection tracking](replication.md)
+- [VRRP readiness and failback](elections.md)
 - [Route advertisements](routing.md)
 - [Local transitions](transitions.md)
 - [DHCP address changes](dhcp.md)

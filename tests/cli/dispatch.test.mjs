@@ -19,6 +19,7 @@ test("does not echo invalid access arguments", async () => {
   expect(JSON.stringify(write.mock.calls)).not.toContain("synthetic-secret");
 });
 test("validates route arguments without network access", async () => {
+  expect(await dispatchCliCommand(["election"], { write: jest.fn() })).toBe(2);
   expect(await dispatchCliCommand(["routing"], { write: jest.fn() })).toBe(2);
   expect(await dispatchCliCommand(["transition"], { write: jest.fn() })).toBe(2);
   expect(await dispatchCliCommand(["dhcp"], { write: jest.fn() })).toBe(2);

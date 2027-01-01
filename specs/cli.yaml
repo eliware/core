@@ -12,6 +12,9 @@ directives:
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
       - Keep Keepalived in control of elections.
+      - Use `core-cli election <group>` to check local readiness before promotion.
+      - Require stable local prerequisites without requiring address ownership or a peer API.
+      - Keep dashboard, notification and metrics checks outside elections.
       - Check BGP, BFD and forwarding with `core-cli routing check`.
       - Limit `core-cli routing reconcile` to the exact tunnel prefix and approved neighbors.
       - Require stable forwarding before Core permits a tunnel advertisement.
