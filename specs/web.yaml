@@ -16,8 +16,11 @@ directives:
       - Read the Discord webhook URL from the router environment file.
       - Keep environment files and secret values out of Git.
       - Authenticate each GitHub webhook before processing its deployment.
-      - Run `git pull` before deployment validation.
-      - Run `npm ci --include=dev` after `git pull` succeeds.
+      - Require the signed push revision to match the configured branch revision on `origin`.
+      - Allow only a fast-forward to that revision and verify `HEAD` before `npm ci --include=dev`.
+      - Keep Core under root with SELinux in enforcing mode.
+      - Record the caller, operation, target and result without secrets.
+      - Keep the peer API read-only.
       - Run `npm test` after dependency installation succeeds.
       - Run `npm run preflight` after tests pass.
       - Run catalog actions or `npm run reload` only after all earlier deployment steps pass.

@@ -37,7 +37,7 @@ async function setup({
 }
 
 test("accepts a signed push to the configured branch", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
+  const body = JSON.stringify({ ref: "refs/heads/main", after: "a".repeat(40) });
   const { server, deployment } = await setup();
   const response = await server.inject({
     method: "POST",
@@ -47,12 +47,15 @@ test("accepts a signed push to the configured branch", async () => {
   });
   expect(response.statusCode).toBe(202);
   expect(response.json()).toEqual({ accepted: true, runId: "run-1" });
-  expect(deployment.start).toHaveBeenCalledWith("delivery-1", { ref: "refs/heads/main" });
+  expect(deployment.start).toHaveBeenCalledWith("delivery-1", {
+    ref: "refs/heads/main",
+    after: "a".repeat(40),
+  });
   await server.close();
 });
 
 test("rejects bad signatures and handles missing webhook configuration", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
+  const body = JSON.stringify({ ref: "refs/heads/main", after: "a".repeat(40) });
   const invalid = await setup();
   const bad = await invalid.server.inject({
     method: "POST",
@@ -103,7 +106,7 @@ test.each([
 });
 
 test("rejects duplicate deliveries and busy deployment requests", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
+  const body = JSON.stringify({ ref: "refs/heads/main", after: "a".repeat(40) });
   const { server, deployment } = await setup({
     deployment: {
       start: jest
@@ -167,7 +170,7 @@ test("rejects duplicate deliveries and busy deployment requests", async () => {
 });
 
 test("returns unavailable when deployment admission cannot start", async () => {
-  const body = JSON.stringify({ ref: "refs/heads/main" });
+  const body = JSON.stringify({ ref: "refs/heads/main", after: "a".repeat(40) });
   const deployment = { start: jest.fn(() => ({ accepted: false, status: "unavailable" })) };
   const { server } = await setup({ deployment });
   const response = await server.inject({

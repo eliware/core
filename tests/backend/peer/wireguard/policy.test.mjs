@@ -15,6 +15,7 @@ test("requires an explicit valid endpoint policy", () => {
   for (const patch of [
     { interface: "../wg" },
     { interface: null },
+    { interface: "--help" },
     { group: "" },
     { group: null },
     { peerPublicKey: "bad" },

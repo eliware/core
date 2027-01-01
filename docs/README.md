@@ -11,3 +11,4 @@
 - [Web application guide](web-application.md)
 - [WireGuard endpoint recovery](wireguard-recovery.md)
 - [Core peer access](peer-access.md)
+- [Root access](root-access.md)

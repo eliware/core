@@ -107,7 +107,7 @@ test("stops after dependency scripts change the worktree and restores the prior 
     run,
   });
 
-  manager.start("dependency-script-change");
+  manager.start("dependency-script-change", { after: commit });
   for (let attempt = 0; attempt < 100 && manager.getStatus().status !== "failed"; attempt += 1)
     await Promise.resolve();
 

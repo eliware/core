@@ -1,5 +1,17 @@
 import { expect, jest, test } from "@jest/globals";
 
+const commit = "b".repeat(40);
+const enforce = jest.fn();
+const real = jest.fn((path) => path);
+jest.unstable_mockModule("../../../src/backend/enforcing.mjs", () => ({ default: enforce }));
+jest.unstable_mockModule("node:fs", () => ({
+  ...jest.requireActual("node:fs"),
+  realpathSync: real,
+  lstatSync: (path) =>
+    path.endsWith("/.git")
+      ? { isDirectory: () => true }
+      : jest.requireActual("node:fs").lstatSync(path),
+}));
 const execFile = jest.fn((command, args, options, callback) => {
   const stdout =
     command === "git" && args[0] === "branch"
@@ -34,9 +46,10 @@ test("uses the default command runner and clock in the deployment manager", asyn
   try {
     const manager = createDeploymentManager({
       repositoryPath: "/router/core1",
+      acquireLock: () => () => {},
       readVersion: jest.fn().mockResolvedValue(null),
     });
-    manager.start("default-delivery");
+    manager.start("default-delivery", { after: commit });
     for (
       let attempt = 0;
       attempt < 1000 && manager.getStatus().status !== "succeeded";
@@ -47,11 +60,17 @@ test("uses the default command runner and clock in the deployment manager", asyn
     expect(manager.getStatus().startedAt).toBe("2026-11-18T12:00:00.000Z");
     expect(execFile).toHaveBeenCalledWith(
       "git",
-      ["pull"],
+      ["fetch", "origin", "refs/heads/main"],
       expect.objectContaining({ cwd: "/router/core1" }),
       expect.any(Function),
     );
   } finally {
     jest.useRealTimers();
   }
+});
+
+test("rejects a linked checkout before fetching", () => {
+  real.mockReturnValueOnce("/other");
+  expect(() => runDeploymentCommand("git", ["fetch"], { cwd: "/router" })).toThrow("absolute");
+  expect(enforce).toHaveBeenCalledWith("deploy");
 });

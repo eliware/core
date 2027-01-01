@@ -11,6 +11,10 @@
 
 ### Changed
 
+- Require the signed GitHub revision to match the remote branch and local checkout before npm commands.
+- Require enforcing SELinux for deployment, unit changes, peer token installation and WireGuard promotion.
+- Record operation results without request bodies or credentials.
+- Reject invalid `X-GitHub-Delivery` values and option prefixes in unit and interface names.
 - Remove Windows-only preflight, path, lock-directory, command-runner, and test support because Core supports Enterprise Linux.
 - Keep monitor timer tests offline so aggregate checks do not invoke host collectors.
 - Use notification-only Knit push and version-tag workflows without SSH deployments.

@@ -20,7 +20,7 @@ function setup(overrides = {}) {
     event: "delivery",
     runId: "run-1",
     releaseLock: jest.fn(),
-    githubPayload: {},
+    githubPayload: { after: commit },
     repositoryPath: "/router/core",
     branch: "main",
     run,

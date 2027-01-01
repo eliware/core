@@ -37,6 +37,7 @@ test("inspects signed updates before dependency installation", async () => {
     run,
     repositoryPath: "/lab",
     branch: "main",
+    revision: "a".repeat(40),
     steps: [],
     state: {},
     runStep: jest.fn(),

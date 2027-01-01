@@ -112,3 +112,34 @@ test("checks promotion ownership and preserves newer local handshakes", async ()
     { timeout: 5000 },
   );
 });
+
+test("promotes from local state with the web process and peer API offline", async () => {
+  const run = jest.fn(async (command, args) => {
+    if (command === "ip")
+      return { stdout: JSON.stringify([{ addr_info: [{ local: policy.virtualAddress }] }]) };
+    if (command === "wg" && args[0] === "show") return { stdout: key + " 0" };
+    if (command === "wg" && args[0] === "set") return {};
+    throw new Error("Unexpected command");
+  });
+  const options = {
+    policy,
+    run,
+    now: () => now,
+    readCache: async () => observation,
+    readVrrp: async () => snapshot("MASTER").metrics.components[0].values,
+  };
+  await expect(applyWireguardEndpoint(options)).resolves.toBe("endpoint applied");
+  expect(run.mock.calls.map(([cmd, args]) => [cmd, args[0]])).toEqual([
+    ["wg", "show"],
+    ["ip", "-j"],
+    ["wg", "set"],
+  ]);
+  await expect(
+    applyWireguardEndpoint({
+      ...options,
+      run: async () => {
+        throw new Error("denied");
+      },
+    }),
+  ).rejects.toThrow("denied");
+});

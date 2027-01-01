@@ -48,7 +48,7 @@ test("keeps lock cleanup and busy state at the deployment coordination boundary"
       throw new Error("lock cleanup failed");
     },
   });
-  const started = manager.start("delivery-1");
+  const started = manager.start("delivery-1", { after: commit });
   expect(started).toEqual({ accepted: true, runId: expect.any(String) });
   for (let attempt = 0; attempt < 100 && !scheduleRestart.mock.calls.length; attempt += 1)
     await Promise.resolve();
@@ -56,7 +56,10 @@ test("keeps lock cleanup and busy state at the deployment coordination boundary"
     await Promise.resolve();
   expect(scheduleRestart).toHaveBeenCalled();
   expect(manager.getStatus().lockReleaseError).toBe("Deployment lock cleanup failed.");
-  expect(manager.start("next-delivery")).toEqual({ accepted: false, status: "busy" });
+  expect(manager.start("next-delivery", { after: commit })).toEqual({
+    accepted: false,
+    status: "busy",
+  });
 });
 test("rejects concurrent deployments for one repository and records notification failures", async () => {
   let finishStatus;
@@ -83,10 +86,15 @@ test("rejects concurrent deployments for one repository and records notification
   });
   const notify = jest.fn().mockRejectedValue(new Error("discord unavailable"));
   const manager = createManager({ repositoryPath: "/router/core1", run, notify, acquireLock });
-  manager.start("delivery-7");
-  expect(manager.start("delivery-8")).toEqual({ accepted: false, status: "busy" });
+  manager.start("delivery-7", { after: commit });
+  expect(manager.start("delivery-8", { after: commit })).toEqual({
+    accepted: false,
+    status: "busy",
+  });
   expect(
-    createManager({ repositoryPath: "/router/core1", acquireLock }).start("delivery-9"),
+    createManager({ repositoryPath: "/router/core1", acquireLock }).start("delivery-9", {
+      after: commit,
+    }),
   ).toEqual({
     accepted: false,
     status: "busy",
@@ -115,7 +123,7 @@ test("releases deployment state while setup failure notification is pending", as
     },
     notify,
   });
-  manager.start("delivery-11");
+  manager.start("delivery-11", { after: commit });
   const failed = await waitFor(manager, "failed");
   await Promise.resolve();
   await Promise.resolve();
@@ -124,7 +132,7 @@ test("releases deployment state while setup failure notification is pending", as
     error: "clock failed",
     finishedAt: expect.any(String),
   });
-  expect(manager.start("delivery-12")).toMatchObject({ accepted: true });
+  expect(manager.start("delivery-12", { after: commit })).toMatchObject({ accepted: true });
   await waitFor(manager, "succeeded");
 });
 
@@ -135,7 +143,7 @@ test("reports execution setup failures through the manager", async () => {
       throw new Error("clock unavailable");
     },
   });
-  manager.start("setup-failure");
+  manager.start("setup-failure", { after: commit });
   await waitFor(manager, "failed");
   expect(manager.getStatus()).toMatchObject({
     failedStep: "deployment setup",
@@ -146,7 +154,9 @@ test("reports execution setup failures through the manager", async () => {
 test("uses default configuration when no options are provided", () => {
   jest.useFakeTimers({ now: new Date("2026-11-18T12:00:00.000Z") });
   try {
-    expect(createDeploymentManager(undefined).start("unconfigured").status).toBe("unconfigured");
+    expect(createDeploymentManager(undefined).start("unconfigured", { after: commit }).status).toBe(
+      "unconfigured",
+    );
   } finally {
     jest.useRealTimers();
   }
@@ -162,7 +172,7 @@ test("uses the default Core version reader", async () => {
     acquireLock: () => () => {},
     now: () => new Date("2026-11-18T12:00:00.000Z"),
   });
-  manager.start("default-version-reader");
+  manager.start("default-version-reader", { after: "c".repeat(40) });
   for (let attempt = 0; attempt < 1000 && manager.getStatus().status !== "succeeded"; attempt += 1)
     await new Promise((resolve) => setImmediate(resolve));
   expect(manager.getStatus().status).toBe("succeeded");

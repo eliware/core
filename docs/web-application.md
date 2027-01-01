@@ -113,11 +113,18 @@ It retries admission for a request ID that received HTTP 409 earlier.
 
 ## Deployment behavior
 
+Read the [root access guide](root-access.md) for permissions, verification and recovery.
+Use an absolute path to the router checkout without symbolic links.
+Core requires a signed push with a full commit ID in `after`.
+A missing, invalid or deleted revision returns HTTP 400.
+Core fetches the configured branch from `origin` and compares its revision with `after`.
+Core runs `git merge --ff-only` for that commit and verifies `HEAD` before npm commands.
+
 The webhook accepts a valid push asynchronously and returns HTTP 202 while deployment runs.
 It returns HTTP 409 when deployment is in progress.
 It returns HTTP 401 for an invalid signature and HTTP 503 when deployment settings are missing.
 It requires a clean repository before it starts a deployment.
-It checks that the repository remains clean after Git pull and each npm validation command.
+It checks that the repository remains clean after the Git update and each npm validation command.
 If a check finds changes, the sequence stops and recovery restores the previous commit.
 
 The server rejects JSON request bodies larger than 1 MiB.
@@ -126,11 +133,11 @@ An older request ID can run again after the application removes it from that cac
 On a GitHub retry after a busy response, the server tries deployment admission again.
 While a deployment runs, it returns HTTP 409.
 
-The application records the local commit before `git pull` as its recovery target.
+The application records the local commit before the Git update as its recovery target.
 Check out `CORE_GITHUB_BRANCH` in the configuration repository before starting the application.
 
-It runs `git pull`, `npm ci --include=dev`, `npm test`, and `npm run preflight` in order.
-When the catalog exists, it compares the commit before pull with the commit after pull.
+It runs `npm ci --include=dev`, `npm test`, and `npm run preflight` in order.
+When the catalog exists, it compares the previous commit with the approved revision.
 It applies actions only to components that own changed paths.
 For file moves, Git reports both paths for component matching.
 If the catalog file changes, it runs every component action.

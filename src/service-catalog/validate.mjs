@@ -1,6 +1,6 @@
 import validateMetricDefinition from "./metric-definition.mjs";
 
-const serviceUnitPattern = /^[a-zA-Z0-9_.@-]+\.service$/u;
+const serviceUnitPattern = /^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*\.service$/u;
 const idPattern = /^[a-z][a-z0-9-]*$/u;
 
 function hasKeys(value, keys) {

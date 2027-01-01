@@ -1,3 +1,4 @@
+import approvedRevision from "./approved-revision.mjs";
 import router from "../../manifest/router.mjs";
 import validateDeploymentRepository from "./validate-repository.mjs";
 import reloadConfiguration from "./reload-configuration.mjs";
@@ -5,6 +6,7 @@ import reloadConfiguration from "./reload-configuration.mjs";
 export default async function prepareDeployment({
   repositoryPath,
   branch,
+  revision,
   run,
   readVersion,
   loadCatalog,
@@ -15,9 +17,14 @@ export default async function prepareDeployment({
   state,
   onStart,
 }) {
-  state.previousCommit = await validateDeploymentRepository({ run, repositoryPath, branch });
-  await runStep("git pull", "git", ["pull"]);
-  await verifyCleanWorktree("git pull");
+  const previousCommit = await validateDeploymentRepository({ run, repositoryPath, branch });
+  const target = await approvedRevision({ revision, branch, repositoryPath, run, runStep });
+  state.previousCommit = previousCommit;
+  await runStep("apply approved revision", "git", ["merge", "--ff-only", target]);
+  const head = await run("git", ["rev-parse", "HEAD"], { cwd: repositoryPath });
+  if (head.stdout.trim() !== target)
+    throw new Error("The checkout differs from the signed revision.");
+  await verifyCleanWorktree("apply approved revision");
   const review = await router(repositoryPath, "deployment", run).catch(() => {
     throw new Error("Router manifest validation or inspection failed.");
   });

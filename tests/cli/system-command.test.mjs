@@ -1,4 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
+jest.unstable_mockModule("../../src/backend/enforcing.mjs", () => ({ default: jest.fn() }));
 
 let failure;
 const execFile = jest.fn((command, args, callback) => {

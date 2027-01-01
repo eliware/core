@@ -1,7 +1,10 @@
 #!/usr/bin/env node
+import registerAuditOutput from "../src/backend/audit-output.mjs";
 import packageJson from "../package.json" with { type: "json" };
 import { runtimeDependencies } from "../src/backend/runtime/wiring.mjs";
 import startWebApplication from "../src/backend/main.mjs";
+
+registerAuditOutput(console.error);
 
 const [argument, ...extraArguments] = process.argv.slice(2);
 

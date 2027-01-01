@@ -8,7 +8,8 @@ export default function parseWireguardPolicy(value) {
   if (
     !policy ||
     (!dynamic && !fixed) ||
-    !/^[a-zA-Z0-9_.-]{1,15}$/u.test(policy.interface ?? "") ||
+    typeof policy.interface !== "string" ||
+    !/^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,14}$/u.test(policy.interface) ||
     !/^[a-zA-Z0-9_.-]{1,64}$/u.test(policy.group ?? "") ||
     !/^[A-Za-z0-9+/]{43}=$/u.test(policy.peerPublicKey ?? "") ||
     !isIP(policy.virtualAddress ?? "") ||

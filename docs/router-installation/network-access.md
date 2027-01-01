@@ -2,7 +2,7 @@
 
 ## Configure SELinux
 
-Keep SELinux in enforcing mode unless the system administrator approves a different policy.
+Keep SELinux in enforcing mode for [privileged operations](../root-access.md).
 Install `policycoreutils-python-utils` so the `semanage` command is available.
 Check recent denials when HAProxy cannot listen on its port or connect to a local backend:
 

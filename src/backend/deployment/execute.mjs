@@ -1,3 +1,4 @@
+import audit from "../audit.mjs";
 import handleDeploymentFailure from "./failure.mjs";
 import completeDeployment from "./completion.mjs";
 import createDeploymentOperations from "./operations.mjs";
@@ -33,6 +34,7 @@ export default async function executeDeployment({
     startedAt = now().toISOString();
     status.set({ runId, event, status: "running", startedAt, finishedAt: null, steps });
     await prepareDeployment({
+      revision: githubPayload?.after,
       repositoryPath,
       branch,
       run,
@@ -103,5 +105,6 @@ export default async function executeDeployment({
     });
   } finally {
     releaseLockSafely();
+    audit("github", "deploy", branch, status.get().status);
   }
 }

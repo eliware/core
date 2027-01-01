@@ -3,7 +3,7 @@ import { expect, test } from "@jest/globals";
 import validateWebhookRequest from "../../../src/backend/webhook/request-validation.mjs";
 
 const secret = "test-secret";
-const bodyText = Buffer.from('{"ref":"refs/heads/main"}');
+const bodyText = Buffer.from(JSON.stringify({ ref: "refs/heads/main", after: "a".repeat(40) }));
 
 function request(overrides = {}) {
   const rawBody = overrides.rawBody ?? bodyText;
@@ -19,7 +19,9 @@ function request(overrides = {}) {
   return {
     ...overrides,
     rawBody,
-    body: Object.hasOwn(overrides, "body") ? overrides.body : { ref: "refs/heads/main" },
+    body: Object.hasOwn(overrides, "body")
+      ? overrides.body
+      : { ref: "refs/heads/main", after: "a".repeat(40) },
     headers,
   };
 }

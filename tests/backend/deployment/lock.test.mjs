@@ -76,3 +76,9 @@ test("reports storage errors when recreating a recovered lock", () => {
     }),
   ).toThrow("lock storage unavailable");
 });
+
+test("uses the default filesystem and lock options for the router", () => {
+  const release = acquireDeploymentLock("/router/default");
+  expect(() => acquireDeploymentLock("/router/default")).toThrow("Another deployment process");
+  release();
+});

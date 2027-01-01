@@ -42,8 +42,8 @@ test("generates distinct Snowflake identities for active instances", async () =>
   const first = createManager(1, 2);
   const second = createManager(2, 1);
 
-  const firstStart = first.start("delivery-one");
-  const secondStart = second.start("delivery-two");
+  const firstStart = first.start("delivery-one", { after: commit });
+  const secondStart = second.start("delivery-two", { after: commit });
   expect(firstStart.runId).not.toBe(secondStart.runId);
   for (let attempt = 0; attempt < 1000; attempt += 1) {
     if (first.getStatus().status === "succeeded" && second.getStatus().status === "succeeded")

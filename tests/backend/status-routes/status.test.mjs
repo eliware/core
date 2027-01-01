@@ -82,3 +82,10 @@ test("uses default peer token checks and router names", async () => {
   const allowed = await server.inject({ method: "GET", url: "/api/peer/status" });
   expect(allowed.json()).toEqual({ name: "Core router" });
 });
+
+test("rejects unconfigured reads and peer writes", async () => {
+  server = Fastify({ logger: false });
+  registerStatusApiRoutes(server);
+  expect((await server.inject({ method: "GET", url: "/api/peer/status" })).statusCode).toBe(401);
+  expect((await server.inject({ method: "POST", url: "/api/peer/status" })).statusCode).toBe(404);
+});

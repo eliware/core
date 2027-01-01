@@ -1,3 +1,4 @@
+import audit from "../audit.mjs";
 import notifyDeployment from "./notify.mjs";
 import restore from "./restart-worker/restore.mjs";
 import createRestartStatusUpdater from "./restart-worker/status.mjs";
@@ -25,6 +26,7 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     payload.status.finishedAt = new Date().toISOString();
   }
   status.finish();
+  audit("worker", "restart", payload.serviceUnit, payload.status.status);
   await persistStatusSafely(saveStatus, payload.status, () =>
     notifyDeployment({
       status: createNotificationStatusAdapter(payload.status),
