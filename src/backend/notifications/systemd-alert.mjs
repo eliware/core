@@ -3,14 +3,21 @@ export default function createSystemdAlert({ notify, components, dashboardUrl })
   return function sendSystemdAlert(event) {
     const failed = event.event === "failed" || event.status === "unhealthy";
     const title =
-      event.event === "restarted"
-        ? "🔄 Core component restarted"
-        : failed
-          ? "❌ Core component failure"
-          : "⚠️ Core component stopped";
-    const color = failed ? 0xed4245 : event.event === "restarted" ? 0x57f287 : 0xfee75c;
+      event.event === "recovered"
+        ? "✅ Core component recovered"
+        : event.event === "restarted"
+          ? "🔄 Core component restarted"
+          : failed
+            ? "❌ Core component failure"
+            : "⚠️ Core component stopped";
+    const color = failed
+      ? 0xed4245
+      : ["restarted", "recovered"].includes(event.event)
+        ? 0x57f287
+        : 0xfee75c;
     return notify({
       title,
+      ...(event.operationId ? { footer: { text: event.operationId } } : {}),
       message: "A systemd component changed state.",
       color,
       url: dashboardUrl,

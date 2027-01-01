@@ -41,3 +41,22 @@ test("does not throw when status storage rejects a notification failure update",
   ).resolves.toBeUndefined();
   expect(status.update).toHaveBeenCalledWith({ notificationError: "Discord notification failed." });
 });
+test("omits sensitive arguments and raw errors from alerts", async () => {
+  const secret = "synthetic-secret";
+  const notify = jest.fn();
+  await notifyDeployment({
+    notify,
+    status: {
+      get: () => ({
+        runId: "42",
+        status: "failed",
+        error: secret,
+        recovery: secret,
+        steps: [{ name: secret, detail: secret, status: "failed" }],
+      }),
+    },
+    githubPayload: { commits: [{ message: secret }] },
+  });
+  expect(JSON.stringify(notify.mock.calls)).not.toContain(secret);
+  expect(notify.mock.calls[0][0].footer.text).toContain("42");
+});

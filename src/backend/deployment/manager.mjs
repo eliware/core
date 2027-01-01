@@ -1,3 +1,4 @@
+import operation from "../operation.mjs";
 import { createSnowflakeGenerator } from "@eliware/common";
 import createDeploymentStatus from "./status.mjs";
 import reportSetupFailure from "./setup-failure.mjs";
@@ -38,23 +39,25 @@ export default function assembleDeploymentManager({
       reportSetupFailure({ error, event, runId, githubPayload, branch, status, notify, now }),
   });
   const execute = (event, runId, releaseLock, githubPayload) =>
-    executeDeployment({
-      event,
-      runId,
-      releaseLock,
-      githubPayload,
-      repositoryPath,
-      branch,
-      run,
-      recover,
-      now,
-      readVersion,
-      loadCatalog,
-      scheduleRestart,
-      serviceUnit,
-      dashboardPort,
-      status,
-      notify,
-    });
+    operation(runId, () =>
+      executeDeployment({
+        event,
+        runId,
+        releaseLock,
+        githubPayload,
+        repositoryPath,
+        branch,
+        run,
+        recover,
+        now,
+        readVersion,
+        loadCatalog,
+        scheduleRestart,
+        serviceUnit,
+        dashboardPort,
+        status,
+        notify,
+      }),
+    );
   return { start: (event, payload) => admit(event, execute, payload), getStatus: status.get };
 }

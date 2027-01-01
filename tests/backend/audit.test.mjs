@@ -8,6 +8,7 @@ test("records only the operation fields", () => {
     audit("peer", "read", "status", "denied", "private");
     expect(JSON.parse(log.mock.calls[0][0])).toEqual({
       event: "core.operation",
+      operationId: expect.any(String),
       caller: "peer",
       operation: "read",
       target: "status",

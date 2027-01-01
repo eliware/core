@@ -9,6 +9,7 @@ function createUnitEventUpdate(checks, event) {
   const result = {
     ...previous,
     status,
+    event: event.event,
     checkedAt: event.checkedAt,
     state: event.state,
     detail: event.detail,

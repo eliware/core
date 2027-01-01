@@ -1,3 +1,4 @@
+import createWarning from "../warning.mjs";
 import audit from "../audit.mjs";
 export default function registerStatusApiRoutes(
   server,
@@ -12,6 +13,7 @@ export default function registerStatusApiRoutes(
     routerName = "Core router",
   } = {},
 ) {
+  const denied = createWarning(() => audit("peer", "read", "status", "denied"));
   server.get("/api/status", async (_request, reply) => {
     const routers = getRouterStatus();
     return reply
@@ -26,10 +28,9 @@ export default function registerStatusApiRoutes(
   server.get("/api/peer/status", async (request, reply) => {
     reply.header("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     if (!isPeerConfigured() || !matchesPeerToken(request.headers.authorization)) {
-      audit("peer", "read", "status", "denied");
+      denied("denied");
       return reply.code(401).send({ error: "Unauthorized" });
     }
-    audit("peer", "read", "status", "allowed");
     return reply.send({ name: routerName, ...getPeerSnapshot() });
   });
 }

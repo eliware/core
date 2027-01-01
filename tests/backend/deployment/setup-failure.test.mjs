@@ -37,7 +37,7 @@ test("records setup failure and sends a notification", async () => {
       fields: expect.arrayContaining([
         expect.objectContaining({
           name: "Failure",
-          value: "Failed at deployment setup.\nsetup failed",
+          value: "Deployment failed.\nCheck the local status.",
         }),
       ]),
     }),

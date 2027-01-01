@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { execFile as nodeExecFile } from "node:child_process";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { promisify } from "node:util";
@@ -40,12 +41,20 @@ export default function createHealthMonitor({
       if (!isCurrent()) return getStatus();
       const previous = new Map(checks.map((item) => [item.name, item]));
       checks = results;
+      let operationId;
       for (const result of results) {
         if (!isCurrent()) break;
-        if (result.status === "unhealthy" && previous.get(result.name)?.status !== "unhealthy") {
+        const wasDown = previous.get(result.name)?.status === "unhealthy";
+        const recovered = wasDown && result.status === "healthy";
+        if (recovered || (result.status === "unhealthy" && !wasDown)) {
+          operationId ??= randomUUID();
           try {
             const activeCheck = polling.getActiveCheck();
-            await notificationContext.run(activeCheck, () => onUnhealthy(result));
+            await notificationContext.run(activeCheck, () =>
+              recovered
+                ? onSystemdEvent({ ...result, event: "recovered", operationId })
+                : onUnhealthy({ ...result, operationId }),
+            );
           } catch {
             // Notification failures do not change health results or stop future checks.
           }

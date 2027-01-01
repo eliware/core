@@ -11,6 +11,9 @@
 
 ### Changed
 
+- Omit peer checks that pass from system logs and limit repeated warnings.
+- Match failures and recovery across services with operation IDs. Omit sensitive details from alerts.
+
 - Require the signed GitHub revision to match the remote branch and local checkout before npm commands.
 - Require enforcing SELinux for deployment, unit changes, peer token installation and WireGuard promotion.
 - Record operation results without request bodies or credentials.

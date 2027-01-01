@@ -1,3 +1,4 @@
+import createWarning from "./warning.mjs";
 import { spawn as nodeSpawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import createSystemdEventTransitions from "./systemd/event/transitions.mjs";
@@ -15,6 +16,7 @@ export default function createSystemdEventMonitor({
   restartDelayMs = 1000,
   shutdownTimeoutMs = 5000,
 } = {}) {
+  const warn = createWarning((message) => log.warn(message));
   const uniqueUnits = [...new Set(units)];
   const transitionJournalLine = createSystemdEventTransitions(uniqueUnits, now);
   const eventDelivery = createSystemdEventDelivery({ onEvent, log });
@@ -31,7 +33,7 @@ export default function createSystemdEventMonitor({
 
   function scheduleRestart(message, failedChild) {
     if (stopped || (failedChild && child !== failedChild)) return;
-    log.warn(message);
+    warn(message);
     const active = child;
     child = undefined;
     reader?.close();

@@ -265,8 +265,25 @@ The host must link the managed unit files to the router checkout.
 Preflight fails when a file under `etc/`, `var/`, or `scripts/` has no component mapping.
 If no catalog exists, it runs `npm run reload` for compatibility.
 
-Deployment embeds list the repository, branch, commit links, changed files, elapsed time, and deployment steps.
-A green check marks a completed deployment. A red cross marks a failed deployment and includes recovery details when available.
+Deployment alerts show the operation ID, branch, commit count, elapsed time and numbered steps.
+Core omits command arguments, file contents, commit messages and raw errors.
+
+## System logs
+
+Core updates peer status and metrics without a log entry for each check that passes.
+Core reports repeated access failures and the same journal warnings once every five minutes.
+Core records each unit failure and recovery before it contacts Discord.
+If Discord fails, Core continues to forward packets.
+
+Run `journalctl -u core.service` to inspect local events.
+Match `operationId` across services and alerts.
+If one unit recovers, check the other units before you close the incident.
+
+To restore the previous logs, install the previous approved package on one router.
+Run `systemctl restart core.service`.
+Verify peer status and journal entries before you change the other router.
+
+## Status endpoints
 
 `/health` reports process liveness and `/ready` reports listener readiness.
 `/api/status` reports monitored unit health, the latest metric snapshot, the latest deployment result, and the optional router pair snapshot.

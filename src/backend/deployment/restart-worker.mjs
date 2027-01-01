@@ -1,3 +1,4 @@
+import operation from "../operation.mjs";
 import audit from "../audit.mjs";
 import notifyDeployment from "./notify.mjs";
 import restore from "./restart-worker/restore.mjs";
@@ -20,13 +21,17 @@ export default async function runRestartWorker(payload, { run, checkReady, saveS
     status.markSucceeded(new Date().toISOString());
   } catch (error) {
     activeStep = status.markFailed(activeStep, error);
-    const recovery = await restore(payload, steps, { run, checkReady });
+    const recovery = await operation(payload.status.runId, () =>
+      restore(payload, steps, { run, checkReady }),
+    );
     payload.status.recovery = recovery.message;
     if (recovery.recovered) payload.status.status = "recovered";
     payload.status.finishedAt = new Date().toISOString();
   }
   status.finish();
-  audit("worker", "restart", payload.serviceUnit, payload.status.status);
+  audit("worker", "restart", payload.serviceUnit, payload.status.status, {
+    operationId: payload.status.runId,
+  });
   await persistStatusSafely(saveStatus, payload.status, () =>
     notifyDeployment({
       status: createNotificationStatusAdapter(payload.status),

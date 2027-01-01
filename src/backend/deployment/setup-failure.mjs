@@ -1,4 +1,5 @@
-import createDeploymentDiscordNotification from "./discord-notification.mjs";
+import notifyDeployment from "./notify.mjs";
+import audit from "../audit.mjs";
 
 export default async function reportSetupFailure({
   error,
@@ -23,15 +24,6 @@ export default async function reportSetupFailure({
     finishedAt,
     steps: current.steps,
   });
-  try {
-    await notify(
-      createDeploymentDiscordNotification({
-        ...status.get(),
-        branch,
-        githubPayload,
-      }),
-    );
-  } catch {
-    status.update({ notificationError: "Discord notification failed." });
-  }
+  audit("github", "deploy", "setup", "failed", { operationId: runId });
+  await notifyDeployment({ status, notify, branch, githubPayload });
 }

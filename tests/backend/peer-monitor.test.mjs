@@ -1,3 +1,4 @@
+import register from "../../src/backend/audit-output.mjs";
 import { expect, jest, test } from "@jest/globals";
 import createPeerMonitor from "../../src/backend/peer-monitor.mjs";
 
@@ -88,17 +89,28 @@ test("publishes and caches endpoint observations without changing peer availabil
   await monitor.check();
   expect(cacheObservation).toHaveBeenCalledTimes(1);
   cacheObservation.mockRejectedValueOnce(new Error("cache unavailable"));
-  const warning = jest.spyOn(console, "warn").mockImplementation(() => {});
+  const lines = [];
+  const stop = register((line) => lines.push(JSON.parse(line)));
   await monitor.check();
-  expect(warning).toHaveBeenCalledTimes(1);
+  cacheObservation.mockRejectedValueOnce(new Error("synthetic-secret")).mockResolvedValueOnce(true);
+  await monitor.check();
+  await monitor.check();
+  stop();
+  expect(lines.map((row) => row.result)).toEqual(["failed", "recovered"]);
+  expect(lines[0].operationId).toBe(lines[1].operationId);
   expect(monitor.getRouters().routers[1].reachable).toBe(true);
-  warning.mockRestore();
+
   snapshot.metrics.components[0].values.instances[0].state = "BACKUP";
   expect(monitor.getPeerSnapshot()).toBe(snapshot);
 });
 
 test("fetches authenticated peer status and reports a fresh snapshot", async () => {
-  const fetcher = jest.fn().mockResolvedValue({ ok: true, json: async () => valid });
+  const error = new Error("synthetic-secret at 192.0.2.1");
+  const fetcher = jest
+    .fn()
+    .mockRejectedValueOnce(error)
+    .mockRejectedValueOnce(error)
+    .mockResolvedValue({ ok: true, json: async () => valid });
   const monitor = createPeerMonitor({
     routerName: "Router A",
     peerUrl: "https://router-b.example/api/peer/status",
@@ -107,7 +119,16 @@ test("fetches authenticated peer status and reports a fresh snapshot", async () 
     fetcher,
     now: () => new Date("2026-11-26T12:00:00.000Z"),
   });
-  await monitor.check();
+  const lines = [];
+  const stop = register((line) => lines.push(JSON.parse(line)));
+  try {
+    for (let i = 0; i < 4; i++) await monitor.check();
+  } finally {
+    stop();
+  }
+  expect(lines.map((row) => row.result)).toEqual(["failed", "recovered"]);
+  expect(lines[0].operationId).toBe(lines[1].operationId);
+  expect(JSON.stringify(lines)).not.toMatch(/secret|router-b|192[.]0[.]2[.]1/u);
   expect(monitor.isConfigured()).toBe(true);
   expect(fetcher).toHaveBeenCalledWith("https://router-b.example/api/peer/status", {
     method: "GET",

@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import { afterEach, expect, test } from "@jest/globals";
 import registerStatusApiRoutes from "../../../src/backend/status-routes/status.mjs";
+import register from "../../../src/backend/audit-output.mjs";
 
 let server;
 
@@ -88,4 +89,32 @@ test("rejects unconfigured reads and peer writes", async () => {
   registerStatusApiRoutes(server);
   expect((await server.inject({ method: "GET", url: "/api/peer/status" })).statusCode).toBe(401);
   expect((await server.inject({ method: "POST", url: "/api/peer/status" })).statusCode).toBe(404);
+});
+
+test("keeps successful peer polls silent and limits denied requests", async () => {
+  server = Fastify({ logger: false });
+  registerStatusApiRoutes(server, {
+    isPeerConfigured: () => true,
+    matchesPeerToken: (value) => value === "Bearer synthetic-secret",
+  });
+  const lines = [];
+  const stop = register((line) => lines.push(line));
+  try {
+    for (let i = 0; i < 100; i++)
+      expect(
+        (
+          await server.inject({
+            url: "/api/peer/status",
+            headers: { authorization: "Bearer synthetic-secret" },
+          })
+        ).statusCode,
+      ).toBe(200);
+    expect(lines).toEqual([]);
+    for (let i = 0; i < 10; i++) await server.inject({ url: "/api/peer/status" });
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0]).result).toBe("denied");
+    expect(lines[0]).not.toContain("synthetic-secret");
+  } finally {
+    stop();
+  }
 });

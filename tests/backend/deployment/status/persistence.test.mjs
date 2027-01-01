@@ -116,10 +116,7 @@ test.each(["writeFileSync", "renameSync"])("logs a failed atomic status %s", (op
   try {
     expect(() => persistence.save({ status: "new" })).not.toThrow();
     expect(persistence.load()).toEqual({ status: "previous" });
-    expect(logError).toHaveBeenCalledWith(
-      "Core could not save deployment status.",
-      expect.any(Error),
-    );
+    expect(logError).toHaveBeenCalledWith("Core could not save deployment status.");
   } finally {
     logError.mockRestore();
   }
@@ -138,10 +135,7 @@ test("logs a failed write when temporary file cleanup is unavailable", () => {
   const logError = jest.spyOn(console, "error").mockImplementation(() => {});
   try {
     expect(() => persistence.save({ status: "running" })).not.toThrow();
-    expect(logError).toHaveBeenCalledWith(
-      "Core could not save deployment status.",
-      expect.any(Error),
-    );
+    expect(logError).toHaveBeenCalledWith("Core could not save deployment status.");
   } finally {
     logError.mockRestore();
   }

@@ -20,7 +20,9 @@ export default function registerWebhookRoutes(
       return reply.code(202).send({ accepted: false, reason: "duplicate delivery" });
     }
     const result = deployment.start(delivery, request.body);
-    audit("github", "deploy", validation.body.after, result.accepted ? "accepted" : "denied");
+    audit("github", "deploy", validation.body.after, result.accepted ? "accepted" : "denied", {
+      operationId: result.runId,
+    });
     if (!result.accepted) {
       if (result.status === "busy") {
         deliveries.remember(delivery, "busy");

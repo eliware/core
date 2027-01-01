@@ -7,10 +7,7 @@ test("logs status persistence failures without throwing", async () => {
   const logError = jest.spyOn(console, "error").mockImplementation(() => {});
   try {
     await expect(persistStatusSafely(saveStatus, { status: "succeeded" })).resolves.toBeUndefined();
-    expect(logError).toHaveBeenCalledWith(
-      "Core could not save the final deployment status.",
-      error,
-    );
+    expect(logError).toHaveBeenCalledWith("Core could not save the final deployment status.");
   } finally {
     logError.mockRestore();
   }

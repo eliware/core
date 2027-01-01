@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import audit from "./audit.mjs";
 import bearerMatches from "./peer/token.mjs";
 import mapPeerStatus from "./peer/status-state.mjs";
 import createPeerRouterStatus from "./peer/router-status.mjs";
@@ -19,6 +21,8 @@ export default function createPeerMonitor({
   setIntervalFn = setInterval,
   clearIntervalFn = clearInterval,
 } = {}) {
+  let cacheFailure;
+  let peerFailure;
   let timer;
   let running;
   let peer = {
@@ -63,20 +67,35 @@ export default function createPeerMonitor({
         const snapshot = await response.json();
         const successAt = safeNow().toISOString();
         peer = mapPeerStatus({ previous: peer, snapshot, checkedAt, successAt, now: safeNow });
+        if (peerFailure) {
+          audit("peer", "poll", "status", "recovered", { operationId: peerFailure });
+          peerFailure = undefined;
+        }
         if (wireguardPolicy) {
           try {
-            await cacheObservation({
+            const updated = await cacheObservation({
               snapshot,
               local: getLocalStatus(),
               policy: wireguardPolicy,
               directory: cacheDirectory,
               now: safeNow().getTime(),
             });
+            if (updated && cacheFailure) {
+              audit("peer", "cache", "wireguard", "recovered", { operationId: cacheFailure });
+              cacheFailure = undefined;
+            }
           } catch {
-            console.warn("Core could not update the WireGuard endpoint cache.");
+            if (!cacheFailure) {
+              cacheFailure = randomUUID();
+              audit("peer", "cache", "wireguard", "failed", { operationId: cacheFailure });
+            }
           }
         }
       } catch (error) {
+        if (!peerFailure) {
+          peerFailure = randomUUID();
+          audit("peer", "poll", "status", "failed", { operationId: peerFailure });
+        }
         peer = mapPeerStatus({ previous: peer, checkedAt, error, now: safeNow });
       }
       return getRouters();
