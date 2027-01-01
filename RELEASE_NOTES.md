@@ -4,6 +4,8 @@
 
 ### Added
 
+- Check WAN DHCP ownership and manage the fixed reservation without reloading LAN DHCP.
+
 - Check the WAN default route and repair approved differences without changing healthy routes or tunnels.
 
 - Enroll an Enterprise Linux workstation and check CLI permissions against a trusted HTTPS address and an exact router revision.

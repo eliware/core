@@ -11,6 +11,9 @@ directives:
       - Run `preflight` without accessing a partner repository.
       - Validate required files, formatting, parsable data, and router settings in `preflight`.
       - Validate `core-catalog.yaml` during `preflight` when that file exists.
+      - Check WAN DHCP ownership with `core-cli dhcp check <interface> <address>`.
+      - Limit `core-cli dhcp reconcile <interface> <address>` to the local WAN reservation unit.
+      - Verify the WAN socket after each change without reloading LAN DHCP.
       - Check the WAN default route with `core-cli route check`.
       - Limit `core-cli route repair` to explicit local policy and the active WAN profile.
       - Keep healthy routes and unrelated routes unchanged.
